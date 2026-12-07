@@ -1,0 +1,140 @@
+{
+  "project": {
+    "name": "경기도 단독주택 150㎡ (예제)",
+    "city_id": "KR_Suwon",
+    "use": "house",
+    "project_type": "new",
+    "public": false,
+    "mode": "detailed",
+    "epw_override": null,
+    "households": null,
+    "design_heat": "99.6%",
+    "design_cool": "0.4%"
+  },
+  "geometry": {
+    "gfa": 150.0,
+    "floors": 2,
+    "floor_height": null,
+    "footprint": null,
+    "aspect_ratio": null,
+    "orientation": 0.0,
+    "wwr": null,
+    "cond_ratio": null,
+    "site_area": 330.0,
+    "shape": "rect",
+    "shape_params": {},
+    "footprint_xy": null,
+    "model_source": null
+  },
+  "spaces": [],
+  "operation": {
+    "op_start": null,
+    "op_end": null,
+    "op_days": null,
+    "heat_setback": null,
+    "cool_setback": null,
+    "heat_sp": null,
+    "cool_sp": null
+  },
+  "envelope": {
+    "wall_u": null,
+    "roof_u": null,
+    "floor_u": null,
+    "win_u": null,
+    "shgc": null,
+    "n50": null,
+    "materials": ""
+  },
+  "systems": {
+    "heat_type": null,
+    "heat_eff": null,
+    "cool_type": "chiller",
+    "cool_cop": null,
+    "cool_iplv": null,
+    "sfp": null,
+    "hr_eff": null,
+    "economizer": null,
+    "dhw_type": null,
+    "dhw_eff": null,
+    "lpd": null,
+    "epd": null,
+    "pv_kwp": 0.0,
+    "heat_cap_kw": null,
+    "cool_cap_kw": null,
+    "hvac_system": null,
+    "occupants": 4,
+    "process_kw": 0.0,
+    "process_gain_frac": null,
+    "light_ctrl": null,
+    "misc_kwh_m2": null,
+    "oa_mult": null,
+    "shading": false,
+    "bems": false,
+    "ess_kwh": 0.0,
+    "ess_kw": null,
+    "dcv": false,
+    "hr_lat": null,
+    "water_level": 0,
+    "cool_use_frac": null,
+    "vent_system": "",
+    "expected_elec_kwh": null,
+    "expected_fuel_kwh": null
+  },
+  "measured": {
+    "monthly_elec_kwh": null,
+    "monthly_fuel_kwh": null,
+    "annual_elec_kwh": null,
+    "annual_fuel_kwh": null,
+    "annual_dh_kwh": null,
+    "year": null
+  },
+  "datacenter": {
+    "it_kw": null,
+    "whitespace_m2": null,
+    "it_utilization": null,
+    "ups_eff": null,
+    "pue_target": null,
+    "supply_temp": 18.0,
+    "dc_cooling": null
+  },
+  "cost": {
+    "construction_cost": null,
+    "unit_overrides": {}
+  },
+  "prices": {
+    "elec_tariff": null,
+    "custom_elec_kwh": null,
+    "custom_demand_kw": null,
+    "custom_gas_kwh": null,
+    "include_vat": true
+  },
+  "econ": {
+    "discount_rate": null,
+    "inflation": null,
+    "escalation": "esc2",
+    "custom_escalation": 0.03,
+    "years": 30,
+    "indirect": false,
+    "rent_m2_year": null,
+    "rent_premium_pct": 3.0,
+    "value_premium_pct": 0.0
+  },
+  "site": {
+    "quality": "avg",
+    "zoning": {
+      "name": "제1종일반주거지역",
+      "bcr": 60,
+      "far": 200
+    }
+  },
+  "cert": {
+    "schemes": [
+      "LEED_v5",
+      "LEED_v41",
+      "GSEED_2016",
+      "BREEAM_NL_611"
+    ],
+    "objective": "lcc",
+    "lcc_years": 20
+  }
+}

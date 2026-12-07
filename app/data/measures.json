@@ -1,0 +1,796 @@
+{
+  "_meta": {
+    "description": "에너지 관련 설계개선 묶음(Bundle). 각 축(axis)에서 하나의 레벨을 선택하며, 축 간 조합은 하나의 설계안으로 '동시에' 시뮬레이션되어 상호작용·중복절감이 이중 계산되지 않습니다.",
+    "cost_note": "단가는 기준설계 대비 '증액분(incremental)'입니다. 기준연도 2025-2026, 각 국가 통화. status=추정은 공개 자료 범위에 기반한 엔지니어링 추정으로, 견적·실적단가로 교체해야 합니다.",
+    "cost_status": "추정"
+  },
+  "axes": {
+    "E": {
+      "label": "외피 성능 (Envelope)",
+      "levels": [
+        {
+          "name": "기준",
+          "desc": "기준설계 외피"
+        },
+        {
+          "name": "E1 고단열",
+          "desc": "벽·지붕 U×0.75, 창호 U≤1.3/SHGC≤0.40, 기밀 n50×0.75",
+          "wall_u_mult": 0.75,
+          "roof_u_mult": 0.75,
+          "win_u_max": 1.3,
+          "win_shgc_max": 0.4,
+          "n50_mult": 0.75,
+          "cost": {
+            "KR": {
+              "wall_m2": 15000,
+              "roof_m2": 12000,
+              "win_m2": 60000,
+              "env_m2": 3000,
+              "fixed": 3000000
+            },
+            "US": {
+              "wall_m2": 12,
+              "roof_m2": 10,
+              "win_m2": 60,
+              "env_m2": 3,
+              "fixed": 4000
+            },
+            "NL": {
+              "wall_m2": 15,
+              "roof_m2": 12,
+              "win_m2": 50,
+              "env_m2": 2,
+              "fixed": 2500
+            }
+          },
+          "life": 40,
+          "maint_pct": 0.0
+        },
+        {
+          "name": "E2 초고단열",
+          "desc": "벽·지붕 U×0.55, 창호 U≤1.0/SHGC≤0.35 (로이삼중), n50≤1.5",
+          "wall_u_mult": 0.55,
+          "roof_u_mult": 0.55,
+          "win_u_max": 1.0,
+          "win_shgc_max": 0.35,
+          "n50_max": 1.5,
+          "cost": {
+            "KR": {
+              "wall_m2": 35000,
+              "roof_m2": 30000,
+              "win_m2": 150000,
+              "env_m2": 8000,
+              "fixed": 3000000
+            },
+            "US": {
+              "wall_m2": 30,
+              "roof_m2": 25,
+              "win_m2": 140,
+              "env_m2": 7,
+              "fixed": 4000
+            },
+            "NL": {
+              "wall_m2": 35,
+              "roof_m2": 28,
+              "win_m2": 120,
+              "env_m2": 6,
+              "fixed": 2500
+            }
+          },
+          "life": 40,
+          "maint_pct": 0.0
+        },
+        {
+          "name": "E3 패시브급",
+          "desc": "벽 U≤0.12, 지붕 U≤0.10, 창호 U≤0.75/SHGC≤0.32, n50≤0.6",
+          "wall_u_max": 0.12,
+          "roof_u_max": 0.1,
+          "win_u_max": 0.75,
+          "win_shgc_max": 0.32,
+          "n50_max": 0.6,
+          "cost": {
+            "KR": {
+              "wall_m2": 70000,
+              "roof_m2": 60000,
+              "win_m2": 300000,
+              "env_m2": 15000,
+              "fixed": 3000000
+            },
+            "US": {
+              "wall_m2": 60,
+              "roof_m2": 50,
+              "win_m2": 280,
+              "env_m2": 14,
+              "fixed": 4000
+            },
+            "NL": {
+              "wall_m2": 65,
+              "roof_m2": 55,
+              "win_m2": 220,
+              "env_m2": 12,
+              "fixed": 2500
+            }
+          },
+          "life": 40,
+          "maint_pct": 0.0
+        }
+      ]
+    },
+    "S": {
+      "label": "외부 차양 (External shading)",
+      "levels": [
+        {
+          "name": "기준",
+          "desc": "차양 없음"
+        },
+        {
+          "name": "S1 외부차양",
+          "desc": "남·동·서측 외부 고정/가동 차양 (유효 SHGC×0.65, 연간 평균 근사)",
+          "shgc_mult": 0.65,
+          "cost": {
+            "KR": {
+              "win_m2": 180000
+            },
+            "US": {
+              "win_m2": 150
+            },
+            "NL": {
+              "win_m2": 160
+            }
+          },
+          "cost_window_fraction": 0.75,
+          "life": 20,
+          "maint_pct": 0.01
+        }
+      ]
+    },
+    "H": {
+      "label": "냉난방 열원 (Heating/Cooling plant)",
+      "levels": [
+        {
+          "name": "기준",
+          "desc": "기준설계 열원"
+        },
+        {
+          "name": "H1 고효율",
+          "desc": "고효율 냉동기(COP×1.25), 콘덴싱보일러(η0.95) 또는 고효율 히트펌프(COP×1.2)",
+          "cool_cop_mult": 1.25,
+          "boiler_eff": 0.95,
+          "hp_cop_mult": 1.2,
+          "cost": {
+            "KR": {
+              "kw_cool": 60000,
+              "kw_heat": 40000
+            },
+            "US": {
+              "kw_cool": 55,
+              "kw_heat": 78
+            },
+            "NL": {
+              "kw_cool": 60,
+              "kw_heat": 50
+            }
+          },
+          "cost_source": "US: EIA 'Updated Buildings Sector Appliance and Equipment Costs and Efficiencies'(2023) Appendix A — 원심식 냉동기 설치비 Typical $560/ton → High $740/ton(차이 $180/ton = $51/kW, 2022$) ×1.08(2025 환산), 업무용 가스보일러 800kBtu/h Typical(85%) $38,330 → High(99%, 콘덴싱) $55,230(차이 $72/kW) ×1.08. KR·NL: 추정(EIA 환산치와 범위 비교)",
+          "life": 20,
+          "maint_pct": 0.0
+        },
+        {
+          "name": "H2 공기열 히트펌프(전기화)",
+          "desc": "공기열원 히트펌프로 난방 전기화(계절 COP 3.2 이상), 냉방 COP×1.15",
+          "heat_type": "ashp",
+          "heat_cop_min": 3.2,
+          "hp_cop_mult": 1.1,
+          "cool_cop_mult": 1.15,
+          "cost": {
+            "KR": {
+              "kw_heat": 250000,
+              "kw_cool": 30000
+            },
+            "US": {
+              "kw_heat": 450,
+              "kw_cool": 30
+            },
+            "NL": {
+              "kw_heat": 120,
+              "kw_cool": 30
+            }
+          },
+          "cost_source": "US: EIA 2023 Appendix A 업무용 루프탑 히트펌프 설치비 $172~210/kBtu/h($587~717/kW, 2022$)에서 회피되는 보일러 설치비($164/kW)를 차감한 증액 근사. KR·NL: 추정",
+          "life": 20,
+          "maint_pct": 0.01
+        },
+        {
+          "name": "H3 지열 히트펌프",
+          "desc": "지중열 히트펌프(난방 계절 COP 4.2, 냉방 COP 5.0) - 신재생(지열) 인정 가능",
+          "heat_type": "gshp",
+          "heat_cop_min": 4.2,
+          "cool_cop_min": 5.0,
+          "cost": {
+            "KR": {
+              "kw_heat": 1000000
+            },
+            "US": {
+              "kw_heat": 1300
+            },
+            "NL": {
+              "kw_heat": 1000
+            }
+          },
+          "life": 25,
+          "replace_fraction": 0.4,
+          "maint_pct": 0.005
+        }
+      ]
+    },
+    "V": {
+      "label": "환기·공조 (Ventilation)",
+      "levels": [
+        {
+          "name": "기준",
+          "desc": "기준설계 환기"
+        },
+        {
+          "name": "V1 열회수환기",
+          "desc": "현열교환 열회수(효율 0.70) + 고효율 송풍기(SFP×0.8)",
+          "hr_eff": 0.7,
+          "hr_type": "Sensible",
+          "sfp_mult": 0.8,
+          "cost": {
+            "KR": {
+              "oa_lps": 25000
+            },
+            "US": {
+              "oa_lps": 20
+            },
+            "NL": {
+              "oa_lps": 18
+            }
+          },
+          "life": 20,
+          "maint_pct": 0.01
+        },
+        {
+          "name": "V2 전열교환+DCV",
+          "desc": "전열교환(현열 0.78/잠열 0.65) + CO2 기반 수요제어환기(DCV) + SFP×0.7",
+          "hr_eff": 0.78,
+          "hr_lat": 0.65,
+          "hr_type": "Enthalpy",
+          "sfp_mult": 0.7,
+          "dcv": true,
+          "cost": {
+            "KR": {
+              "oa_lps": 40000
+            },
+            "US": {
+              "oa_lps": 32
+            },
+            "NL": {
+              "oa_lps": 30
+            }
+          },
+          "life": 20,
+          "maint_pct": 0.015
+        }
+      ]
+    },
+    "L": {
+      "label": "조명 (Lighting)",
+      "levels": [
+        {
+          "name": "기준",
+          "desc": "기준 LPD"
+        },
+        {
+          "name": "L1 고효율 LED",
+          "desc": "LPD×0.75",
+          "lpd_mult": 0.75,
+          "cost": {
+            "KR": {
+              "gfa_m2": 8000
+            },
+            "US": {
+              "gfa_m2": 8
+            },
+            "NL": {
+              "gfa_m2": 7
+            }
+          },
+          "life": 15,
+          "maint_pct": 0.0
+        },
+        {
+          "name": "L2 LED+제어",
+          "desc": "LPD×0.6 + 재실·주광 연동 제어(사용률×0.8)",
+          "lpd_mult": 0.6,
+          "ctrl_factor": 0.8,
+          "cost": {
+            "KR": {
+              "gfa_m2": 20000
+            },
+            "US": {
+              "gfa_m2": 20
+            },
+            "NL": {
+              "gfa_m2": 18
+            }
+          },
+          "life": 15,
+          "maint_pct": 0.005
+        }
+      ]
+    },
+    "B": {
+      "label": "에너지관리 (BEMS)",
+      "levels": [
+        {
+          "name": "기준",
+          "desc": "기본 자동제어"
+        },
+        {
+          "name": "B1 BEMS",
+          "desc": "BEMS + 용도별 계량: 공조 5%, 조명 3% 운영 절감(문헌 범위 하한, 추정)",
+          "hvac_save": 0.05,
+          "light_save": 0.03,
+          "cost": {
+            "KR": {
+              "gfa_m2": 15000,
+              "fixed": 30000000
+            },
+            "US": {
+              "gfa_m2": 15,
+              "fixed": 25000
+            },
+            "NL": {
+              "gfa_m2": 12,
+              "fixed": 20000
+            }
+          },
+          "life": 12,
+          "replace_fraction": 0.6,
+          "maint_pct": 0.03
+        }
+      ]
+    },
+    "D": {
+      "label": "급탕 (DHW)",
+      "levels": [
+        {
+          "name": "기준",
+          "desc": "기준 급탕"
+        },
+        {
+          "name": "D1 히트펌프 급탕",
+          "desc": "히트펌프 급탕기 (COP 3.0)",
+          "dhw_type": "hp",
+          "dhw_cop": 3.0,
+          "cost": {
+            "KR": {
+              "kw_dhw": 1200000
+            },
+            "US": {
+              "kw_dhw": 1000
+            },
+            "NL": {
+              "kw_dhw": 900
+            }
+          },
+          "life": 15,
+          "maint_pct": 0.01
+        }
+      ]
+    },
+    "P": {
+      "label": "태양광 (PV)",
+      "levels": [
+        {
+          "name": "기준",
+          "desc": "법규 최소분(해당 시)만 설치"
+        },
+        {
+          "name": "P1 지붕 25%",
+          "roof_ratio": 0.25,
+          "desc": "지붕면적 25%에 태양광 설치"
+        },
+        {
+          "name": "P2 지붕 50%",
+          "roof_ratio": 0.5,
+          "desc": "지붕면적 50%에 태양광 설치"
+        },
+        {
+          "name": "P3 지붕 75%",
+          "roof_ratio": 0.75,
+          "desc": "지붕면적 75%에 태양광 설치"
+        }
+      ],
+      "kwp_per_m2": 0.15,
+      "performance_ratio": 0.8,
+      "tilt_deg": 20,
+      "cost": {
+        "KR": {
+          "kwp": 1500000
+        },
+        "US": {
+          "kwp": 1650
+        },
+        "NL": {
+          "kwp": 581
+        }
+      },
+      "cost_source": "NL: PBL 'Eindadvies basisbedragen SDE++ 2026' 표 8.4 건물형 15~1,000kWp(기준 250kWp) 투자비 €531/kWp + 표 8.3 계통연결 €50/kWp, 운영비 €15.2/kWp·년(공식). US: NREL 상업용 지붕형(200kWdc) 벤치마크 Q1-2021 $1.56/Wdc(공식), 2024 시리즈 약 $1.55/Wdc(2차 인용) → 관세·인건비 반영 $1.65/Wdc 적용. KR: 추정(참고: 2026 재생에너지보급 건물지원 지원단가 200kW 미만 414천원/kW - 설치업체 게시 2차자료) - 견적 확인 필요",
+      "life": 25,
+      "inverter_replace_year": 12,
+      "inverter_fraction": 0.1,
+      "maint_pct": 0.01,
+      "maint_pct_by_country": {
+        "NL": 0.026
+      },
+      "degradation": 0.005
+    },
+    "W": {
+      "label": "절수 (Water)",
+      "levels": [
+        {
+          "name": "기준",
+          "desc": "법정/일반 위생기구",
+          "reduction": 0.0
+        },
+        {
+          "name": "W1 절수기구",
+          "desc": "절수형 양변기·수전 (물 사용 30% 저감, 급탕 10% 저감)",
+          "reduction": 0.3,
+          "dhw_reduction": 0.1,
+          "cost": {
+            "KR": {
+              "gfa_m2": 3000
+            },
+            "US": {
+              "gfa_m2": 3
+            },
+            "NL": {
+              "gfa_m2": 3
+            }
+          },
+          "life": 15,
+          "maint_pct": 0.0
+        },
+        {
+          "name": "W2 고효율 절수",
+          "desc": "초절수 기구·센서수전 (물 사용 45% 저감, 급탕 15% 저감)",
+          "reduction": 0.45,
+          "dhw_reduction": 0.15,
+          "cost": {
+            "KR": {
+              "gfa_m2": 6000
+            },
+            "US": {
+              "gfa_m2": 6
+            },
+            "NL": {
+              "gfa_m2": 6
+            }
+          },
+          "life": 15,
+          "maint_pct": 0.0
+        },
+        {
+          "name": "W3 절수+빗물/중수",
+          "desc": "W2 + 빗물·중수 재이용 (상수 사용 60% 저감, 급탕 15% 저감)",
+          "reduction": 0.6,
+          "dhw_reduction": 0.15,
+          "rainwater": true,
+          "cost": {
+            "KR": {
+              "gfa_m2": 18000
+            },
+            "US": {
+              "gfa_m2": 15
+            },
+            "NL": {
+              "gfa_m2": 14
+            }
+          },
+          "life": 20,
+          "maint_pct": 0.02
+        }
+      ]
+    }
+  },
+  "datacenter_axes": {
+    "C": {
+      "label": "데이터센터 냉각 (DC cooling)",
+      "levels": [
+        {
+          "name": "기준",
+          "desc": "일반 CRAH + 냉동기, 프리쿨링 없음"
+        },
+        {
+          "name": "C1 프리쿨링+컨테인먼트",
+          "desc": "수/공기측 이코노마이저 + 열복도 컨테인먼트 (급기 22°C)",
+          "free_cooling": true,
+          "supply_t": 22.0,
+          "cool_cop_mult": 1.15,
+          "cost": {
+            "KR": {
+              "kw_it": 150000
+            },
+            "US": {
+              "kw_it": 120
+            },
+            "NL": {
+              "kw_it": 110
+            }
+          },
+          "life": 20,
+          "maint_pct": 0.01
+        },
+        {
+          "name": "C2 C1+고효율 냉동기",
+          "desc": "C1 + 고효율 인버터 냉동기 (COP×1.35)",
+          "free_cooling": true,
+          "supply_t": 24.0,
+          "cool_cop_mult": 1.35,
+          "cost": {
+            "KR": {
+              "kw_it": 260000
+            },
+            "US": {
+              "kw_it": 210
+            },
+            "NL": {
+              "kw_it": 190
+            }
+          },
+          "life": 20,
+          "maint_pct": 0.01
+        }
+      ]
+    },
+    "U": {
+      "label": "UPS 효율",
+      "levels": [
+        {
+          "name": "기준",
+          "desc": "UPS 효율 기준값"
+        },
+        {
+          "name": "U1 고효율 UPS",
+          "desc": "UPS 효율 97% (Eco-mode/모듈형)",
+          "ups_eff": 0.97,
+          "cost": {
+            "KR": {
+              "kw_it": 60000
+            },
+            "US": {
+              "kw_it": 50
+            },
+            "NL": {
+              "kw_it": 45
+            }
+          },
+          "life": 15,
+          "maint_pct": 0.0
+        }
+      ]
+    }
+  },
+  "continuous": {
+    "_note": "설계 대안 화면에서 임의로 바꾼 성능값의 증감 공사비 산정용. 기존 설계개선 레벨 단가를 '성능 변화량당 단가'로 환산한 값이며 모두 추정(견적으로 교체 권장). 성능을 기준안보다 낮추면 같은 단가로 감액된다.",
+    "wall_R": {
+      "KR": 11000,
+      "US": 13,
+      "NL": 9.5,
+      "unit": "외벽 m²당 · 추가 열저항 1 m²K/W당",
+      "basis": "E1~E2 레벨: 외벽 U×0.75(ΔR≈1.39) 15,000원/m² → 약 11,000원/(m²·R)"
+    },
+    "roof_R": {
+      "KR": 9000,
+      "US": 10,
+      "NL": 8,
+      "unit": "지붕 m²당 · 추가 열저항 1 m²K/W당",
+      "basis": "E1~E2 레벨 지붕 단가 환산"
+    },
+    "floor_R": {
+      "KR": 9000,
+      "US": 10,
+      "NL": 8,
+      "unit": "바닥 m²당 · 추가 열저항 1 m²K/W당",
+      "basis": "지붕 단가 준용(추정)"
+    },
+    "win_dU": {
+      "KR": 300000,
+      "US": 100,
+      "NL": 160,
+      "unit": "창 m²당 · 열관류율 1 W/m²K 저감당",
+      "basis": "E1: U 1.5→1.3 60,000원/m², E2: →1.0 150,000원/m² → 300,000원/(m²·ΔU)"
+    },
+    "win_dSHGC": {
+      "KR": 150000,
+      "US": 120,
+      "NL": 120,
+      "unit": "창 m²당 · SHGC 1.0 저감당",
+      "basis": "저일사 로이코팅 추가비 추정"
+    },
+    "airtight": {
+      "KR": 3500,
+      "US": 3.5,
+      "NL": 3.0,
+      "unit": "외피 m²당 · n50 1회/h 저감당",
+      "basis": "E1~E3 레벨 기밀 단가 환산"
+    },
+    "win_vs_wall": {
+      "KR": 200000,
+      "US": 250,
+      "NL": 220,
+      "unit": "창면적 증감 m²당(창호-외벽 단가 차)",
+      "basis": "커튼월·창호와 외벽 마감 단가 차이 추정"
+    },
+    "wall_area": {
+      "KR": 280000,
+      "US": 320,
+      "NL": 300,
+      "unit": "외벽 면적 증감 m²당",
+      "basis": "외벽(구조 제외 마감·단열) 단가 추정 - 형태·층고 변경 시"
+    },
+    "roof_area": {
+      "KR": 180000,
+      "US": 200,
+      "NL": 190,
+      "unit": "지붕·기초 면적 증감 m²당",
+      "basis": "지붕 방수·단열 및 기초 증감 추정 - 층수 변경 시"
+    },
+    "shading": {
+      "KR": 180000,
+      "US": 150,
+      "NL": 160,
+      "fraction": 0.75,
+      "unit": "차양 설치 창면적 m²당(창의 75%)",
+      "basis": "S1 레벨"
+    },
+    "boiler_eff": {
+      "KR": 40000,
+      "US": 78,
+      "NL": 50,
+      "per": 0.08,
+      "unit": "난방용량 kW당 · 효율 +8%p당",
+      "basis": "H1 레벨(0.87→0.95)"
+    },
+    "cool_cop": {
+      "KR": 60000,
+      "US": 55,
+      "NL": 60,
+      "per": 0.25,
+      "unit": "냉방용량 kW당 · COP +25%당",
+      "basis": "H1 레벨"
+    },
+    "hp_cop": {
+      "KR": 40000,
+      "US": 78,
+      "NL": 50,
+      "per": 0.2,
+      "unit": "난방용량 kW당 · 히트펌프 COP +20%당",
+      "basis": "H1 레벨"
+    },
+    "to_ashp": {
+      "KR": 250000,
+      "US": 450,
+      "NL": 120,
+      "unit": "히트펌프 용량 kW당(보일러 대비 증액)",
+      "basis": "H2 레벨"
+    },
+    "to_gshp": {
+      "KR": 1000000,
+      "US": 1300,
+      "NL": 1000,
+      "unit": "히트펌프 용량 kW당(지중열교환기 포함)",
+      "basis": "H3 레벨"
+    },
+    "to_electric": {
+      "KR": -30000,
+      "US": -40,
+      "NL": -30,
+      "unit": "난방용량 kW당(보일러 대비 감액)",
+      "basis": "전기히터는 보일러보다 저렴 - 추정"
+    },
+    "hr": {
+      "KR": 25000,
+      "US": 20,
+      "NL": 18,
+      "per": 0.7,
+      "unit": "외기량 L/s당 · 열회수 효율 0.70당",
+      "basis": "V1 레벨"
+    },
+    "dcv": {
+      "KR": 15000,
+      "US": 12,
+      "NL": 12,
+      "unit": "외기량 L/s당",
+      "basis": "V2−V1 차이"
+    },
+    "economizer": {
+      "KR": 5000,
+      "US": 4,
+      "NL": 4,
+      "unit": "외기량 L/s당(댐퍼·제어)",
+      "basis": "추정"
+    },
+    "lpd": {
+      "KR": 8000,
+      "US": 8,
+      "NL": 7,
+      "per": 0.25,
+      "unit": "연면적 m²당 · LPD −25%당",
+      "basis": "L1 레벨"
+    },
+    "light_ctrl": {
+      "KR": 12000,
+      "US": 12,
+      "NL": 11,
+      "per": 0.2,
+      "unit": "연면적 m²당 · 사용률 −20%당",
+      "basis": "L2−L1 차이"
+    },
+    "dhw_hp": {
+      "KR": 1200000,
+      "US": 1000,
+      "NL": 900,
+      "unit": "급탕 용량 kW당",
+      "basis": "D1 레벨"
+    },
+    "pv": {
+      "KR": 1500000,
+      "US": 1650,
+      "NL": 581,
+      "unit": "kWp당",
+      "basis": "P 축 단가",
+      "life": 25,
+      "maint_pct": 0.01
+    },
+    "ess": {
+      "KR": 600000,
+      "US": 450,
+      "NL": 500,
+      "unit": "kWh당(PCS·설치 포함)",
+      "life": 13,
+      "maint_pct": 0.015,
+      "round_trip": 0.88,
+      "basis": "추정: 상업·주택용 리튬이온 ESS 설치비 공개 범위(미국 NREL ATB 상업용 4시간 BESS 약 $400~500/kWh 수준) - 견적 확인 필요"
+    },
+    "bems": {
+      "KR": {
+        "gfa_m2": 15000,
+        "fixed": 30000000
+      },
+      "US": {
+        "gfa_m2": 15,
+        "fixed": 25000
+      },
+      "NL": {
+        "gfa_m2": 12,
+        "fixed": 20000
+      },
+      "unit": "연면적 m²당 + 고정비(연면적 3,000 m² 미만은 비례 축소)",
+      "basis": "B1 레벨"
+    },
+    "life": {
+      "envelope": 40,
+      "shading": 20,
+      "plant": 20,
+      "gshp": 25,
+      "vent": 20,
+      "light": 15,
+      "dhw": 15,
+      "bems": 12
+    },
+    "maint_pct": {
+      "shading": 0.01,
+      "to_ashp": 0.01,
+      "to_gshp": 0.005,
+      "hr": 0.01,
+      "dcv": 0.015,
+      "light_ctrl": 0.005,
+      "dhw_hp": 0.01,
+      "bems": 0.03
+    }
+  }
+}

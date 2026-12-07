@@ -1,0 +1,357 @@
+{
+ "n": 70,
+ "fails": [],
+ "skipped": [],
+ "log": [
+  {
+   "ok": true,
+   "check": "PMV/PPD ISO 기준값 (ta=22, tr=22, v=0.1, RH=60, met=1.2, clo=0.5)",
+   "detail": "PMV -0.75 (기준 -0.8), PPD 16.9 (기준 16.9)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ISO 기준값 (ta=27, tr=27, v=0.1, RH=60, met=1.2, clo=0.5)",
+   "detail": "PMV +0.76 (기준 +0.8), PPD 17.3 (기준 17.3)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ISO 기준값 (ta=27, tr=27, v=0.3, RH=60, met=1.2, clo=0.5)",
+   "detail": "PMV +0.43 (기준 +0.4), PPD 8.9 (기준 8.9)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ISO 기준값 (ta=23.5, tr=25.5, v=0.1, RH=60, met=1.2, clo=0.5)",
+   "detail": "PMV -0.01 (기준 -0.0), PPD 5.0 (기준 5.0)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ISO 기준값 (ta=23.5, tr=25.5, v=0.3, RH=60, met=1.2, clo=0.5)",
+   "detail": "PMV -0.56 (기준 -0.6), PPD 11.5 (기준 11.4)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ISO 기준값 (ta=19, tr=19, v=0.1, RH=40, met=1.2, clo=1.0)",
+   "detail": "PMV -0.60 (기준 -0.6), PPD 12.6 (기준 12.5)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ISO 기준값 (ta=23.5, tr=23.5, v=0.3, RH=40, met=1.2, clo=1.0)",
+   "detail": "PMV +0.12 (기준 +0.1), PPD 5.3 (기준 5.3)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ISO 기준값 (ta=23.0, tr=21.0, v=0.1, RH=40, met=1.2, clo=1.0)",
+   "detail": "PMV +0.05 (기준 +0.1), PPD 5.1 (기준 5.1)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ISO 기준값 (ta=23.0, tr=21.0, v=0.3, RH=40, met=1.2, clo=1.0)",
+   "detail": "PMV -0.17 (기준 -0.2), PPD 5.6 (기준 5.6)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ISO 기준값 (ta=22.0, tr=22.0, v=0.1, RH=60, met=1.6, clo=0.5)",
+   "detail": "PMV +0.05 (기준 +0.1), PPD 5.0 (기준 5.0)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ISO 기준값 (ta=27.0, tr=27.0, v=0.1, RH=60, met=1.6, clo=0.5)",
+   "detail": "PMV +1.17 (기준 +1.2), PPD 33.8 (기준 33.9)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ISO 기준값 (ta=27.0, tr=27.0, v=0.3, RH=60, met=1.6, clo=0.5)",
+   "detail": "PMV +0.95 (기준 +0.9), PPD 24.1 (기준 24.1)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ASHRAE 기준값 (ta=19.6, tr=19.6, v=0.1, RH=86, met=1.1, clo=1.0)",
+   "detail": "PMV -0.48 (기준 -0.5), PPD 9.8 (기준 9.7)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ASHRAE 기준값 (ta=23.9, tr=23.9, v=0.1, RH=66, met=1.1, clo=1.0)",
+   "detail": "PMV +0.47 (기준 +0.5), PPD 9.7 (기준 9.8)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ASHRAE 기준값 (ta=25.7, tr=25.7, v=0.1, RH=15, met=1.1, clo=1.0)",
+   "detail": "PMV +0.53 (기준 +0.5), PPD 10.8 (기준 10.8)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ASHRAE 기준값 (ta=21.2, tr=21.2, v=0.1, RH=20, met=1.1, clo=1.0)",
+   "detail": "PMV -0.48 (기준 -0.5), PPD 9.7 (기준 9.7)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ASHRAE 기준값 (ta=23.6, tr=23.6, v=0.1, RH=67, met=1.1, clo=0.5)",
+   "detail": "PMV -0.47 (기준 -0.5), PPD 9.7 (기준 9.7)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ASHRAE 기준값 (ta=26.8, tr=26.8, v=0.1, RH=56, met=1.1, clo=0.5)",
+   "detail": "PMV +0.52 (기준 +0.5), PPD 10.6 (기준 10.6)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ASHRAE 기준값 (ta=27.9, tr=27.9, v=0.1, RH=13, met=1.1, clo=0.5)",
+   "detail": "PMV +0.50 (기준 +0.5), PPD 10.2 (기준 10.2)"
+  },
+  {
+   "ok": true,
+   "check": "PMV/PPD ASHRAE 기준값 (ta=24.7, tr=24.7, v=0.1, RH=16, met=1.1, clo=0.5)",
+   "detail": "PMV -0.49 (기준 -0.5), PPD 10.0 (기준 9.9)"
+  },
+  {
+   "ok": true,
+   "check": "PMV 최대 오차 ±0.1 이내 (20건)",
+   "detail": "0.053"
+  },
+  {
+   "ok": true,
+   "check": "배열 입력(numpy) 결과가 개별 계산과 같음",
+   "detail": "[-0.75  0.76]"
+  },
+  {
+   "ok": true,
+   "check": "PPD 최솟값 5% (PMV=0 일 때)",
+   "detail": "6.13"
+  },
+  {
+   "ok": true,
+   "check": "SET(Gagge 2절점) 검증 데이터 51건(ASHRAE 55 2017 수록 37건 포함) 허용오차 0.5 K",
+   "detail": "최대 오차 0.05 K"
+  },
+  {
+   "ok": true,
+   "check": "상승 기류 냉각효과 CE 검증 데이터 52건 허용오차 0.1 K",
+   "detail": "최대 오차 0.048 K"
+  },
+  {
+   "ok": true,
+   "check": "ASHRAE 55-2023 PMV(상승 기류, SET 냉각효과) 검증 데이터 3건",
+   "detail": "PMV [-0.14 -0.43 -0.57], PPD [ 5.4  8.9 11.8]"
+  },
+  {
+   "ok": true,
+   "check": "ASHRAE PMV: 0.1 m/s 이하에서는 냉각효과 0 → ISO PMV 와 같음",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "상승 기류 0.6 m/s: ASHRAE(SET 냉각효과) PMV ≤ ISO PMV(풍속 직접 대입)",
+   "detail": "ASHRAE +0.05 vs ISO +0.49"
+  },
+  {
+   "ok": true,
+   "check": "SolarCal(ASHRAE 55) ERF·ΔMRT 검증 데이터 27건 허용오차 0.1",
+   "detail": "ERF 0.00, ΔMRT 0.00"
+  },
+  {
+   "ok": true,
+   "check": "ASHRAE 55 적응형 쾌적온도 0.31·Trm+17.8 (검증 데이터 5건, Trm<10 °C 적용 불가)",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "ASHRAE 적응형 80%/90% 범위 판정(Trm 16: 26 °C 는 80% 만족·90% 불만족, 30 °C 불만족 - 검증 데이터와 같음)",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "EN 16798-1 적응형 범주 I~III 경계(검증 데이터 2건 + 적용 범위)",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "SolarCal 하늘 형태계수 f_svv 식",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "DR = (34−ta)(v−0.05)^0.62(0.37·v·Tu+3.14) 손계산",
+   "detail": "35.30%"
+  },
+  {
+   "ok": true,
+   "check": "v < 0.05 m/s 이면 DR = 0",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "수직 온도차 3K 불만족률 식",
+   "detail": "3.95%"
+  },
+  {
+   "ok": true,
+   "check": "ISO 7730 범주 B 한계(3K)에서 PD < 5%, 4K 에서 초과",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "ADPI: 4점 중 3점 만족 → 75% (손계산)",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "ADPI: θ = −2.6 K 인 점은 불만족 → 50%",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "ISO 7730 범주 판정",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "dict → OpenFOAM 사전 형식(키 값; 중첩 블록, 벡터 목록)",
+   "detail": "{"
+  },
+  {
+   "ok": true,
+   "check": "잔차 해석: 반복 300회, Ux·Uy 를 U 로 묶어 최댓값",
+   "detail": "U[0]=1.0"
+  },
+  {
+   "ok": true,
+   "check": "수렴 판정: U 1e-6 < 1e-4, p_rgh 5e-5 < 1e-3 → 수렴",
+   "detail": "{'U': 1e-06, 'p_rgh': 5.179e-05}"
+  },
+  {
+   "ok": true,
+   "check": "수렴 판정: 잔차 큼 → 미수렴 + 사유",
+   "detail": "U 잔차 5.0e-03 > 1e-04; p_rgh 잔차 1.0e-02 > 1e-03"
+  },
+  {
+   "ok": true,
+   "check": "수렴 판정: 감시점 값이 진동(2%) → 미수렴",
+   "detail": "감시점 T1 변동 2.1% > 1%"
+  },
+  {
+   "ok": true,
+   "check": "Windows 경로 → WSL 경로 변환",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "실외 영역: 폐색률 3% 미만(COST 732)",
+   "detail": "1.52%"
+  },
+  {
+   "ok": true,
+   "check": "실외 정육면체 CFD 실행",
+   "detail": "0초 "
+  },
+  {
+   "ok": true,
+   "check": "실외 결과 해석(Cp·보행자 풍속비)",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "유입 대기경계층 유지: 풍상 기준점 풍속 ≈ 대수 법칙(±10%)",
+   "detail": "10.96 vs 11.19 m/s"
+  },
+  {
+   "ok": true,
+   "check": "정육면체 풍상면(서) 평균 Cp 0.4~0.9",
+   "detail": "0.6146779306758914"
+  },
+  {
+   "ok": true,
+   "check": "정육면체 풍하면(동) 평균 Cp −0.5~−0.1",
+   "detail": "-0.3056035411061251"
+  },
+  {
+   "ok": true,
+   "check": "정육면체 측면(북·남) 평균 Cp −0.9~−0.3",
+   "detail": "-0.5312760713850987, -0.5359790053909822"
+  },
+  {
+   "ok": true,
+   "check": "측면 대칭(북·남 Cp 차이 < 0.1)",
+   "detail": "-0.5312760713850987, -0.5359790053909822"
+  },
+  {
+   "ok": true,
+   "check": "정육면체 지붕 평균 Cp −1.0~−0.3",
+   "detail": "-0.6139847443971664"
+  },
+  {
+   "ok": true,
+   "check": "모서리 가속: 보행자 높이 최대 풍속 ≥ 교란 없는 풍속의 1.2배",
+   "detail": "K_max 1.00 / 자유류 0.68 = 1.47"
+  },
+  {
+   "ok": true,
+   "check": "실외 정육면체: 잔차 1e-4 이하 수렴",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "EnergyPlus 설계일 경계조건(최대부하 외주부 존) 추출",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "실내 cool·medium CFD 실행·해석",
+   "detail": "0초 "
+  },
+  {
+   "ok": true,
+   "check": "실내 cool·coarse CFD 실행·해석",
+   "detail": "0초 "
+  },
+  {
+   "ok": true,
+   "check": "실내 heat·medium CFD 실행·해석",
+   "detail": "0초 "
+  },
+  {
+   "ok": true,
+   "check": "실내 냉방: 열수지(발열+벽 열유속 = 급기 제거열) ±5%",
+   "detail": "-0.42%"
+  },
+  {
+   "ok": true,
+   "check": "실내 냉방: 천장 혼합 급기 공기교환 효율 ≈ 0.5(완전혼합 이론값)",
+   "detail": "0.457"
+  },
+  {
+   "ok": true,
+   "check": "실내 냉방: 재실 영역 평균 온도 ≈ 설정온도(±1 K)",
+   "detail": "26.15 vs 26.0"
+  },
+  {
+   "ok": true,
+   "check": "실내: 반복 후반 평균장으로 평가",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "실내 냉방(서측 17.5시): SolarCal 직달 노출 시 PMV 가 블라인드 가정보다 높음",
+   "detail": "직달 면적 100%, PMV +0.91 → +2.62, ΔMRT 최대 12.7 K"
+  },
+  {
+   "ok": true,
+   "check": "실내 냉방: 수렴(엄격 또는 통계적 정상상태)",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "실내 난방: 열수지 ±10%(부하 작음)",
+   "detail": "-9.13% (-9 W)"
+  },
+  {
+   "ok": true,
+   "check": "실내 난방: 수렴(엄격 또는 통계적 정상상태)",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "격자 민감도: 평균 PMV 차이(15 cm vs 10 cm) ≤ 0.2",
+   "detail": "+0.95 vs +0.91"
+  }
+ ]
+}

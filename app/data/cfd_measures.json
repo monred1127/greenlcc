@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "description": "CFD 연동(v4)에서 쓰는 쾌적 판정 기준과 CFD 기반 추가 절약안의 가정·단가. 단가는 기준설계 대비 증액분, 기준연도 2025-2026, 각 국가 통화.",
+    "cost_status": "추정",
+    "cost_note": "공개 자료 범위를 바탕으로 한 엔지니어링 추정입니다. 견적·실적단가로 교체해야 합니다."
+  },
+  "criteria": {
+    "pmv_area_pct": {"value": 90, "source": "ISO 7730:2005 범주 B(|PMV|≤0.5)를 재실 영역 면적의 90% 이상에서 충족(설계 검토용 면적 기준은 GreenLCC 가정)", "status": "공식+가정"},
+    "dr_max_pct": {"value": 20, "source": "ISO 7730:2005 표 A.1 범주 B 드래프트율 DR < 20%", "status": "공식"},
+    "dt_v_max_k": {"value": 3, "source": "ISO 7730:2005 표 A.1 범주 B 수직 공기온도차(0.1→1.1 m) < 3 K", "status": "공식"},
+    "vent_eff_min": {"value": 0.8, "source": "재실 영역 공기교환지수(명목 시간상수 / 재실 영역 평균 공기연령) ≥ 0.8 - ASHRAE 62.1 표 6-4 공기분배효과 Ez(천장 온풍 공급·천장 배기 0.8)와 같은 수준을 하한으로 사용(지표 정의는 REHVA Guidebook 2)", "status": "공식 기준값 준용"},
+    "near_window_pmv_abs": {"value": 1.0, "source": "창가 좌석대(창에서 0.5~1.0 m) PMV 절댓값 1.0 초과 시 '창가 과열/냉복사' 표시(GreenLCC 가정)", "status": "가정"}
+  },
+  "measures": {
+    "mixed_mode": {
+      "name": "자연환기 혼합운전 (Mixed-mode ventilation)",
+      "desc": "외기 16~26 °C 운영 시간에 외주부 창을 열고, 실내가 ASHRAE 55 적응형 쾌적 80% 상한(0.31·Trm+17.8+3.5 °C)을 넘으면 냉방으로 전환하는 혼합운전(창 개폐기 자동화 + 공조 연동). 효과는 EnergyPlus ZoneVentilation:WindandStackOpenArea 로 계산.",
+      "comfort_basis": "ASHRAE 55-2023 §5.4 적응형 모델(자연환기 시간에 적용), 혼합운전 해석 방식은 문헌 조사(적응형=자연환기 시간, PMV=공조 시간) 제안",
+      "open_area_frac_of_window": 0.15,
+      "t_out_min": 16.0,
+      "t_out_max": 26.0,
+      "delta_t_min": 1.0,
+      "cost": {"KR": {"perim_m2": 9000, "fixed": 5000000}, "US": {"perim_m2": 9, "fixed": 5000}, "NL": {"perim_m2": 8, "fixed": 4000}},
+      "life": 20,
+      "maint_pct": 0.01,
+      "cost_basis": "외주부 바닥면적당(창 개폐기·센서·제어 연동) + 고정비(제어 프로그래밍). 추정"
+    },
+    "elevated_air": {
+      "name": "실내 기류속도 상승 + 냉방 설정온도 완화 (Ceiling fans + setpoint +2 K)",
+      "desc": "천장팬으로 재실 영역 기류속도를 높여(ASHRAE 55 상승 기류) 냉방 설정온도를 올린다. CFD 로 PMV 범주 B 유지 여부를 확인한 경우에만 제안.",
+      "setpoint_offset_k": 2.0,
+      "air_speed_ms": 0.6,
+      "fan_w_per_m2": 2.0,
+      "fan_area_m2_each": 15.0,
+      "fan_t_on": 24.0,
+      "cost": {"KR": {"cond_m2": 20000, "fixed": 0}, "US": {"cond_m2": 25, "fixed": 0}, "NL": {"cond_m2": 22, "fixed": 0}},
+      "life": 15,
+      "maint_pct": 0.02,
+      "cost_basis": "천장팬 1대/15 m², 대당 설치비 KR 30만 원·US $375·NL €330 수준. 추정",
+      "source": "ASHRAE 55-2023 상승 기류(Elevated air speed) - PMV 는 SET 냉각효과를 공기·복사온도에서 빼고 0.1 m/s 로 계산(comfort.pmv_ashrae, 공개 검증 데이터로 시험)",
+      "literature_saving": "Hoyt, Arens & Zhang 2015 (Building and Environment 88:89-96, DOI 10.1016/j.buildenv.2014.09.010): 냉방 설정온도 22.2 °C 대비 HVAC 절감 26.7 °C 37%, 27.8 °C 42%(7개 기후 평균) → 26→28 °C 약 14%(표 보간, 문헌 조사 노트)"
+    }
+  }
+}

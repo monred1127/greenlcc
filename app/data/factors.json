@@ -1,0 +1,41 @@
+{
+  "_meta": {"note": "탄소배출계수(kgCO2eq/kWh)·1차에너지 환산계수. status 표기를 확인하고 최신 고시값으로 갱신하세요.", "updated": "2026-11-01"},
+  "co2": {
+    "KR": {"electricity": 0.4173, "gas": 0.2020, "district_heat": 0.1500,
+           "source": "전력: 기후에너지환경부 국가 온실가스 통계 관리위원회 확정 2023년도 전력배출계수 0.4173 tCO2eq/MWh (2025-12-17 공표, 종전 0.4541; 갱신주기 1년으로 단축 - 에너지신문 2025-12-18). 가스: LNG 56.1 kgCO2/GJ (IPCC 2006) 환산. 지역난방: 추정",
+           "status": "공식(전력) / 표준(가스) / 추정(지역난방)"},
+    "US": {"electricity": 0.350, "gas": 0.181, "district_heat": 0.200,
+           "source": "전력: EPA eGRID2023 Summary Tables Rev 2(2025-06-12) 미국 평균 총출력 배출률 770.884 lb CO2e/MWh = 0.3497 kg/kWh (2026-11-11 epa.gov/egrid/summary-data 확인, 종전 Rev 1 값 775.2에서 갱신) - 지역(subregion)별 값 사용 권장. 가스: EPA 53.06 kgCO2/MMBtu 환산(이번에 원문 재확인 못 함)",
+           "status": "공식(전력, 국가 평균) / 확인 필요(가스)"},
+    "NL": {"electricity": 0.483, "gas": 0.213, "district_heat": 0.100,
+           "source": "전력: CO2emissiefactoren.nl 2026 회색전력(grijze stroom) 0.483 kgCO2eq/kWh (발전 0.401 + 연료 공급망 0.082, CE Delft 2023) — 공급망 포함(WTW) 값. 가스: 동 목록 2026 변경표 aardgas 2.085 kg/Nm³ ÷ 9.769 kWh/Nm³ (2차 확인). 지역난방: 추정",
+           "status": "공식(전력) / 2차확인(가스) / 추정(지역난방)"}
+  },
+  "co2_meta": {
+    "KR": {"year": "2023년 전력(소비단), 가스 IPCC 2006", "scope": "전력: 발전·송배전 손실 포함 소비단 직접배출. 연료 공급망(상류) 제외"},
+    "US": {"year": "eGRID2023", "scope": "전력: 발전단 총출력 배출률(송배전 손실·상류 제외)"},
+    "NL": {"year": "2026 목록", "scope": "전력: 공급망 포함(WTW) 회색전력"}
+  },
+  "embodied": {
+    "_note": "내재탄소 벤치마크(kgCO2e/m², 연면적 GIA 기준). 범위: RICS Whole Life Carbon 모듈 A1-A5(자재·운송·시공), B1-B5(사용 중 유지·교체), C1-C4(해체·폐기), 격리 포함. 운영에너지(B6)는 제외. 영국 기준 벤치마크이며 한국·미국·네덜란드의 구조·자재·전력 여건 차이는 반영되지 않는다 → 본 프로그램 적용 상태는 '추정'.",
+    "source": "RIBA 2030 Climate Challenge version 2 (2021), https://www.riba.org/media/rqtb35wb/riba-2030-climate-challenge.pdf (2026-11-11 원문 확인)",
+    "levels": {"bau": "일반 수준 (Business as usual)", "t2025": "저탄소 설계 (RIBA 2025 목표)", "t2030": "고도 저탄소 설계 (RIBA 2030 목표)"},
+    "values": {
+      "office": {"bau": 1400, "t2025": 970, "t2030": 750, "basis": "Non-domestic new build office"},
+      "education": {"bau": 1000, "t2025": 675, "t2030": 540, "basis": "Non-domestic schools"},
+      "domestic": {"bau": 1200, "t2025": 800, "t2030": 625, "basis": "Domestic / residential"}
+    },
+    "use_map": {"house": "domestic", "residential": "domestic", "office": "office", "education": "education",
+                "retail": "office", "hotel": "office", "hospital": "office", "warehouse": "office", "datacenter": "office"},
+    "proxy_uses": ["retail", "hotel", "hospital", "warehouse", "datacenter"],
+    "study_period": 60
+  },
+  "primary": {
+    "KR": {"electricity": 2.75, "gas": 1.1, "district_heat": 0.728,
+           "source": "건축물 에너지효율등급 인증기준 1차에너지 환산계수(전력 2.75, 연료 1.1, 지역난방 0.728)", "status": "공식(참고)"},
+    "NL": {"electricity": 1.45, "gas": 1.0, "district_heat": 1.0,
+           "source": "NTA 8800 1차 화석에너지 계수(전력 1.45, 가스 1.0). 지역난방은 공급사별 인증값 사용 - 1.0은 추정", "status": "공식(전력·가스) / 추정(지역난방)"},
+    "US": {"electricity": 2.80, "gas": 1.05, "district_heat": 1.20,
+           "source": "ENERGY STAR Portfolio Manager source-site ratio (전력 2.80, 가스 1.05). ※ LEED v5 EAc3는 별도로 '미래 1차에너지' 전력 2.0 적용", "status": "공식(참고)"}
+  }
+}

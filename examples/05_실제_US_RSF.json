@@ -1,0 +1,118 @@
+{
+  "project": {
+    "name": "NREL Research Support Facility (RSF I), Golden CO [실제 프로젝트 검증]",
+    "city_id": "US_Denver",
+    "use": "office",
+    "project_type": "new",
+    "public": true,
+    "mode": "detailed",
+    "epw_override": null
+  },
+  "geometry": {
+    "gfa": 20624.0,
+    "floors": 4,
+    "floor_height": 4.0,
+    "footprint": null,
+    "aspect_ratio": 15.0,
+    "orientation": 0.0,
+    "wwr": 0.28,
+    "cond_ratio": 0.95,
+    "site_area": null
+  },
+  "spaces": [],
+  "operation": {
+    "op_start": 7,
+    "op_end": 18,
+    "op_days": 250,
+    "heat_setback": null,
+    "cool_setback": null
+  },
+  "envelope": {
+    "wall_u": 0.28,
+    "roof_u": 0.15,
+    "floor_u": 0.3,
+    "win_u": 0.97,
+    "shgc": 0.23,
+    "n50": 2.0,
+    "materials": ""
+  },
+  "systems": {
+    "heat_type": "district",
+    "heat_eff": 0.95,
+    "cool_type": "district_cooling",
+    "cool_cop": 5.0,
+    "cool_iplv": null,
+    "sfp": 1.5,
+    "hr_eff": 0.7,
+    "economizer": true,
+    "dhw_type": "electric",
+    "dhw_eff": 0.95,
+    "lpd": 5.4,
+    "epd": 5.8,
+    "pv_kwp": 0.0,
+    "heat_cap_kw": null,
+    "cool_cap_kw": null,
+    "hvac_system": "doas_radiant",
+    "occupants": 800,
+    "process_kw": 90.0,
+    "process_gain_frac": 0.0,
+    "light_ctrl": 0.45,
+    "misc_kwh_m2": null,
+    "vent_system": "",
+    "expected_elec_kwh": null,
+    "expected_fuel_kwh": null
+  },
+  "measured": {
+    "monthly_elec_kwh": null,
+    "monthly_fuel_kwh": null,
+    "annual_elec_kwh": null,
+    "annual_fuel_kwh": null,
+    "annual_dh_kwh": null,
+    "year": null,
+    "annual_site_kwh": 2303700.8000000003
+  },
+  "datacenter": {
+    "it_kw": null,
+    "whitespace_m2": null,
+    "it_utilization": null,
+    "ups_eff": null,
+    "pue_target": null,
+    "supply_temp": 18.0,
+    "dc_cooling": null
+  },
+  "cost": {
+    "construction_cost": 57400000,
+    "unit_overrides": {}
+  },
+  "prices": {
+    "elec_tariff": null,
+    "custom_elec_kwh": null,
+    "custom_demand_kw": null,
+    "custom_gas_kwh": null,
+    "include_vat": true
+  },
+  "econ": {
+    "discount_rate": null,
+    "inflation": null,
+    "escalation": "esc2",
+    "custom_escalation": 0.03,
+    "years": 30,
+    "indirect": false,
+    "rent_m2_year": null,
+    "rent_premium_pct": 3.0,
+    "value_premium_pct": 0.0
+  },
+  "site": {
+    "quality": "avg"
+  },
+  "cert": {
+    "schemes": [
+      "LEED_v5",
+      "LEED_v41",
+      "GSEED_2016",
+      "BREEAM_NL_611"
+    ],
+    "objective": "lcc",
+    "lcc_years": 20
+  }
+}

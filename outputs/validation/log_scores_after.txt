@@ -1,0 +1,60 @@
+﻿{
+ "gseed_mix_vs_bench": {
+  "토지이용 및 교통": {
+   "program": 4.48,
+   "bench": 5.35,
+   "max": 10
+  },
+  "에너지 및 환경오염": {
+   "program": 22.77,
+   "bench": 18.8,
+   "max": 30
+  },
+  "재료 및 자원": {
+   "program": 7.28,
+   "bench": 10.43,
+   "max": 15
+  },
+  "물순환 관리": {
+   "program": 3.17,
+   "bench": 6.63,
+   "max": 10
+  },
+  "유지관리": {
+   "program": 7.0,
+   "bench": 6.5,
+   "max": 7
+  },
+  "생태환경": {
+   "program": 3.16,
+   "bench": 2.7,
+   "max": 10
+  },
+  "실내환경": {
+   "program": 7.14,
+   "bench": 10.21,
+   "max": 18
+  },
+  "혁신적인 설계": {
+   "program": 2.51,
+   "bench": 1.6,
+   "max": null
+  }
+ },
+ "premium_us": {
+  "LEED_v41|Certified": 1.13,
+  "LEED_v41|Silver": 1.22,
+  "LEED_v41|Gold": 1.6,
+  "LEED_v41|Platinum": 2.56,
+  "LEED_v5|Certified": 1.36,
+  "LEED_v5|Silver": 1.68,
+  "LEED_v5|Gold": 2.44,
+  "LEED_v5|Platinum": 5.01
+ },
+ "kats": {
+  "Certified": 0.66,
+  "Silver": 2.11,
+  "Gold": 1.82,
+  "Platinum": 6.5
+ }
+}

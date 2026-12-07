@@ -1,0 +1,16 @@
+{
+  "project": {"name": "예제2 서울 데이터센터 (가상 테스트 데이터)", "city_id": "KR_Seoul", "use": "datacenter", "project_type": "new", "public": false, "mode": "detailed", "epw_override": null},
+  "geometry": {"gfa": 12000.0, "floors": 4, "floor_height": 6.0, "footprint": null, "aspect_ratio": 1.4, "orientation": 0.0, "wwr": 0.10, "cond_ratio": 0.95, "site_area": 9000.0},
+  "spaces": [],
+  "operation": {"op_start": 0, "op_end": 24, "op_days": 365},
+  "envelope": {"wall_u": null, "roof_u": null, "floor_u": null, "win_u": null, "shgc": null, "n50": null, "materials": "PC 패널 + 샌드위치 패널 지붕"},
+  "systems": {"heat_type": null, "heat_eff": null, "cool_type": "chiller", "cool_cop": 5.0, "cool_iplv": null, "sfp": 2.0, "hr_eff": 0.0, "economizer": false,
+              "dhw_type": null, "dhw_eff": null, "lpd": 8.0, "epd": 5.0, "pv_kwp": 0.0, "heat_cap_kw": null, "cool_cap_kw": null, "vent_system": "CRAH + 수냉식 냉동기",
+              "expected_elec_kwh": null, "expected_fuel_kwh": null},
+  "datacenter": {"it_kw": 8000, "whitespace_m2": 5500, "it_utilization": 0.65, "ups_eff": 0.94, "pue_target": 1.4, "supply_temp": 20.0},
+  "cost": {"construction_cost": null, "unit_overrides": {}},
+  "prices": {"elec_tariff": null, "custom_elec_kwh": null, "custom_demand_kw": null, "custom_gas_kwh": null, "include_vat": true},
+  "econ": {"discount_rate": null, "inflation": null, "escalation": "esc2", "custom_escalation": 0.03, "years": 30, "indirect": false, "rent_m2_year": null, "rent_premium_pct": 3.0, "value_premium_pct": 0.0},
+  "site": {"quality": "avg"},
+  "cert": {"schemes": ["LEED_v5", "LEED_v41", "GSEED_2016"], "objective": "lcc", "lcc_years": 20}
+}

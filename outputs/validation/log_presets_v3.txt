@@ -1,0 +1,31 @@
+﻿국가  용도      수준               EUI          난방
+KR  house   auto           112.7        45.4
+KR  house   kr_old         248.3       138.3
+KR  house   kr_2013        119.1        51.2
+KR  house   kr_2016        106.5        39.6
+KR  house   passive         74.9         9.1
+KR  office  auto           175.0         4.9
+KR  office  kr_old         235.2        37.8
+KR  office  kr_2013        175.0         4.6
+KR  office  kr_2016        176.2         2.6
+KR  office  passive        144.5         0.0
+US  house   auto           178.4        75.8
+US  house   us_old         285.6       157.1
+US  house   passive        105.3        17.4
+US  office  auto           177.7        40.2
+US  office  us_old         265.9        58.8
+US  office  passive        125.8         0.2
+NL  house   auto            47.0        31.6
+NL  house   nl_1965        120.5       274.8
+NL  house   nl_1975         78.1       134.8
+NL  house   nl_1992         52.5        50.6
+NL  house   nl_2012         49.1        39.0
+NL  house   passive         40.6        10.1
+NL  office  auto            96.1         2.2
+NL  office  nl_1965        137.4        57.0
+NL  office  nl_1975        103.0        22.8
+NL  office  nl_1992         94.8         4.0
+NL  office  nl_2012         95.5         2.8
+NL  office  passive         90.1         0.0
+
+점검 828건, 실패 0건

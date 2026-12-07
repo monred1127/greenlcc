@@ -1,0 +1,307 @@
+{
+  "_meta": {
+    "설명": "입력칸 선택값(프리셋). 비전문가가 숫자를 몰라도 '상황'을 골라 입력할 수 있게 한다. 모든 선택값은 출처와 상태를 가진다.",
+    "상태 구분": {
+      "공식": "법규·공공기관 문서 원문에서 직접 확인한 값",
+      "문헌": "논문·기관 자료에서 직접 확인한 값(표본·조건 한정)",
+      "2차 인용": "원문이 아닌 해설·요약 자료에서 확인한 값 — 원문 확인 필요",
+      "추정": "업계 통념·경험값 또는 기억에 의존한 값 — 원문 미확인, 참고용"
+    },
+    "조사일": "2026-11-11",
+    "약칭": {"KJACR2017": "설비공학논문집 2017(법규 개정 전후 비교)", "KIEAE2016": "KIEAE Journal 2016", "YOON2013": "윤재옥 2013 아파트 실측", "KIEAE2014": "KIEAE Journal 2014 원룸 실측",
+             "STIMULAR": "Stimular 건축연도별 단열표", "MILIEU": "Milieu Centraal", "IECC2021": "2021 IECC(해설 자료)", "NIST2025": "NIST 2025",
+             "PHI": "패시브하우스 기준(해설 자료)", "II": "Insulation Institute", "통념": "실무 통념값"},
+    "출처": {
+      "KJACR2017": "대한설비공학회 설비공학논문집 29(2), 2017, pp.89-95 '공동주택에서 외피단열성능기준 강화에 따른 건축물에너지 효율등급 변화에 관한 연구' Table 1·본문 3.1 (doi:10.6110/KJACR.2017.29.2.089) — 에너지절약설계기준 별표1 중부지역, 2013.10 시행분과 2015.12 개정분",
+      "KIEAE2016": "KIEAE Journal(한국생태환경건축학회) 2016, 공동주택 에너지 사용량과 절약기준 개정 연관성 연구 (koreascience JAKO201610235351582) — '2001년 이전 창 열관류율 기준 2.9 kcal/m²·h·℃ 이하'",
+      "YOON2013": "윤재옥, '신축 공동주택에서 감압법을 이용한 기밀성능 실측 연구', 한국생태환경건축학회논문집 13(3), 2013 — 27세대 평균 ACH50 3.51 (59㎡ 3.98 / 84㎡ 3.82 / 114㎡ 2.73)",
+      "KIEAE2014": "KIEAE Journal 2014, 대전 다가구 원룸주택 20세대 기밀성능 실측 (koreascience JAKO201433552234221) — 창호 미밀봉 평균 ACH50 감압 12.8 / 가압 19.2, 본문 인용 '선행연구 아파트 평균 3.2'",
+      "STIMULAR": "Stichting Stimular, 'Isolatiewaarden bestaande bouw' 및 'Wettelijke eisen en streefwaarden voor isolatie' (stimular.nl/maatregelen/grootschalige-isolatiemaatregelen) — 건축연도별 Rc 추정표, 신축 요구 Rc 4.7/6.3/3.7. U값은 U=1/(Rc+표면저항)으로 환산(외벽 0.17, 지붕 0.14, 바닥 0.21 m²K/W)",
+      "MILIEU": "Milieu Centraal, 'Dubbel glas, HR-glas en triple glas' — Enkelglas U 5.8, Tripleglas U 0.4~0.9 (유리 중앙부 값)",
+      "IECC2021": "2021 IECC Table R402.1.2 주거 최대 U-factor — ICC 원문 접근 불가(403)로 해설 자료(open-exam-prep.com, 2026-09)에서 확인. Btu/h·ft²·°F × 5.678 = W/m²K 환산",
+      "NIST2025": "NIST IR 85-3273-40, Energy Price Indices and Discount Factors for Life-Cycle Cost Analysis – 2025 Annual Supplement to NIST Handbook 135: DOE 실질 할인율 3.0%, 명목 4.5%",
+      "PHI": "Passive House Institute 기준(난방요구량 15 kWh/m²a, n50 ≤ 0.6 h⁻¹, 창 U 약 0.8, 열회수 75% 이상) — 해설 자료에서 확인(2차 인용)",
+      "II": "Insulation Institute 코드 해설: 2021 IECC 기밀 상한은 기후대에 따라 3 또는 5 ACH50",
+      "통념": "설계 실무 통념값 — 원문 미확인"
+    }
+  },
+  "fields": {
+    "geometry.wwr": {
+      "title": "창면적비 (벽 중 창이 차지하는 비율)",
+      "unit": "",
+      "plain": "외벽 면적 중 창이 차지하는 비율입니다. 0.3이면 벽의 30%가 창입니다. 창이 많을수록 채광은 좋지만 냉난방 에너지가 늘어납니다.",
+      "options": [
+        {"name": "창이 적은 건물 (창고·물류)", "v": 0.10, "src": "통념", "st": "추정"},
+        {"name": "일반 주택·아파트", "v": 0.25, "src": "통념", "st": "추정"},
+        {"name": "일반 사무소·학교·병원", "v": 0.40, "src": "통념", "st": "추정"},
+        {"name": "유리 커튼월 건물", "v": 0.70, "src": "통념", "st": "추정"}
+      ]
+    },
+    "envelope.wall_u": {
+      "title": "외벽 단열 (열관류율 U)",
+      "unit": "W/m²K",
+      "plain": "벽을 통해 빠져나가는 열의 양입니다. 숫자가 작을수록 단열이 좋습니다. 오래된 건물은 0.5 이상, 최근 신축은 0.2 안팎입니다.",
+      "options": [
+        {"name": "1990년대 이전 건물", "v": 0.58, "c": ["KR"], "src": "통념", "st": "추정"},
+        {"name": "2000년대 건물", "v": 0.47, "c": ["KR"], "src": "통념", "st": "추정"},
+        {"name": "2013~2015년 허가 (당시 법규, 중부)", "v": 0.27, "c": ["KR"], "src": "KJACR2017", "st": "문헌"},
+        {"name": "2016~2018년 허가 (당시 법규, 중부)", "v": 0.21, "c": ["KR"], "src": "KJACR2017", "st": "문헌"},
+        {"name": "1965~1975년 건물 (Rc 0.43)", "v": 1.67, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "1975~1988년 건물 (Rc 1.3)", "v": 0.68, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "1988~1992년 건물 (Rc 2.0)", "v": 0.46, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "1992~2012년 건물 (Rc 2.5)", "v": 0.37, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "2012~2015년 건물 (Rc 3.5)", "v": 0.27, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "2015년 이후 신축 (Rc 4.5~4.7)", "v": 0.21, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "오래된 건물 (단열 약함)", "v": 0.50, "c": ["US"], "src": "통념", "st": "추정"},
+        {"name": "IECC 2021 주택 — 더운 지역(기후대 0~2)", "v": 0.48, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "IECC 2021 주택 — 기후대 3", "v": 0.34, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "IECC 2021 주택 — 기후대 4~8", "v": 0.26, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "패시브하우스 수준 (초고단열)", "v": 0.15, "src": "통념", "st": "추정"}
+      ]
+    },
+    "envelope.roof_u": {
+      "title": "지붕 단열 (열관류율 U)",
+      "unit": "W/m²K",
+      "plain": "지붕을 통해 빠져나가는 열의 양입니다. 숫자가 작을수록 단열이 좋습니다.",
+      "options": [
+        {"name": "1990년대 이전 건물", "v": 0.41, "c": ["KR"], "src": "통념", "st": "추정"},
+        {"name": "2013~2015년 허가 (당시 법규, 중부)", "v": 0.18, "c": ["KR"], "src": "KJACR2017", "st": "문헌"},
+        {"name": "2016~2018년 허가 (당시 법규, 중부)", "v": 0.15, "c": ["KR"], "src": "KJACR2017", "st": "문헌"},
+        {"name": "1965~1975년 건물 (Rc 0.86)", "v": 1.00, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "1975~1988년 건물 (Rc 1.3)", "v": 0.69, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "1988~1992년 건물 (Rc 2.0)", "v": 0.47, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "1992~2012년 건물 (Rc 2.5)", "v": 0.38, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "2012~2015년 건물 (Rc 3.5)", "v": 0.27, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "2015년 이후 신축 (Rc 6.0~6.3)", "v": 0.16, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "오래된 건물 (단열 약함)", "v": 0.30, "c": ["US"], "src": "통념", "st": "추정"},
+        {"name": "IECC 2021 주택 — 기후대 0~1", "v": 0.20, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "IECC 2021 주택 — 기후대 2~3", "v": 0.15, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "IECC 2021 주택 — 기후대 4~8", "v": 0.14, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "패시브하우스 수준 (초고단열)", "v": 0.10, "src": "통념", "st": "추정"}
+      ]
+    },
+    "envelope.floor_u": {
+      "title": "바닥 단열 (열관류율 U)",
+      "unit": "W/m²K",
+      "plain": "1층 바닥을 통해 땅·외기로 빠져나가는 열의 양입니다. 숫자가 작을수록 단열이 좋습니다.",
+      "options": [
+        {"name": "1990년대 이전 건물", "v": 0.58, "c": ["KR"], "src": "통념", "st": "추정"},
+        {"name": "2013~2015년 허가 (당시 법규, 중부·바닥난방)", "v": 0.23, "c": ["KR"], "src": "KJACR2017", "st": "문헌"},
+        {"name": "2016~2018년 허가 (당시 법규, 중부·바닥난방)", "v": 0.18, "c": ["KR"], "src": "KJACR2017", "st": "문헌"},
+        {"name": "1975년 이전 건물 (Rc 0.17, 무단열)", "v": 2.63, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "1975~1983년 건물 (Rc 0.52)", "v": 1.37, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "1983~1992년 건물 (Rc 1.3)", "v": 0.66, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "1992~2003년 건물 (Rc 2.5)", "v": 0.37, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "2012년 이후 신축 (Rc 3.5~3.7)", "v": 0.27, "c": ["NL"], "src": "STIMULAR", "st": "문헌"},
+        {"name": "오래된 건물 (단열 약함)", "v": 0.50, "c": ["US"], "src": "통념", "st": "추정"},
+        {"name": "IECC 2021 주택 — 기후대 3~4", "v": 0.27, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "IECC 2021 주택 — 기후대 5~6", "v": 0.19, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "IECC 2021 주택 — 기후대 7~8", "v": 0.16, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "패시브하우스 수준 (초고단열)", "v": 0.15, "src": "통념", "st": "추정"}
+      ]
+    },
+    "envelope.win_u": {
+      "title": "창호 단열 (열관류율 U)",
+      "unit": "W/m²K",
+      "plain": "창을 통해 빠져나가는 열의 양입니다. 숫자가 작을수록 좋습니다. 단판유리는 약 5.8, 일반 이중창은 2~3, 삼중 로이유리는 1 이하입니다.",
+      "options": [
+        {"name": "단판유리 창 (아주 오래된 창)", "v": 5.8, "src": "MILIEU", "st": "문헌"},
+        {"name": "구형 이중창 (2001년 이전 법규 수준)", "v": 3.37, "c": ["KR"], "src": "KIEAE2016", "st": "문헌"},
+        {"name": "일반 복층유리 창", "v": 2.8, "src": "통념", "st": "추정"},
+        {"name": "2013~2015년 허가 아파트 (당시 법규, 중부)", "v": 1.5, "c": ["KR"], "src": "KJACR2017", "st": "문헌"},
+        {"name": "2016~2018년 허가 아파트 (당시 법규, 중부)", "v": 1.2, "c": ["KR"], "src": "KJACR2017", "st": "문헌"},
+        {"name": "IECC 2021 주택 — 기후대 0~1", "v": 2.84, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "IECC 2021 주택 — 기후대 2", "v": 2.27, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "IECC 2021 주택 — 기후대 3~8", "v": 1.70, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "로이 복층유리 (HR++ 급)", "v": 1.2, "c": ["NL"], "src": "통념", "st": "추정"},
+        {"name": "삼중유리 창 (패시브하우스 수준)", "v": 0.8, "src": "PHI", "st": "2차 인용"}
+      ]
+    },
+    "envelope.shgc": {
+      "title": "창 일사획득계수 (SHGC)",
+      "unit": "",
+      "plain": "햇빛의 열이 창을 통과해 실내로 들어오는 비율입니다(0~1). 값이 크면 겨울 난방에 유리하고 여름 냉방에 불리합니다.",
+      "options": [
+        {"name": "투명 복층유리 (햇빛 많이 통과)", "v": 0.70, "src": "통념", "st": "추정"},
+        {"name": "로이 복층유리 (일반 신축)", "v": 0.45, "src": "통념", "st": "추정"},
+        {"name": "IECC 2021 주택 — 기후대 4", "v": 0.40, "c": ["US"], "src": "IECC2021", "st": "2차 인용"},
+        {"name": "차양 성능 높은 유리 (IECC 2021 기후대 0~3 상한)", "v": 0.25, "src": "IECC2021", "st": "2차 인용"}
+      ]
+    },
+    "envelope.n50": {
+      "title": "기밀성능 (틈새바람, n50)",
+      "unit": "회/h",
+      "plain": "건물에 틈이 얼마나 많은지 나타냅니다. 실내외 압력차 50 Pa에서 1시간에 공기가 몇 번 바뀌는지로, 숫자가 작을수록 틈이 적고 난방 손실이 작습니다.",
+      "options": [
+        {"name": "패시브하우스 인증 기준 (매우 기밀)", "v": 0.6, "src": "PHI", "st": "2차 인용"},
+        {"name": "미국 IECC 2021 신축 주택 상한 (추운 지역)", "v": 3.0, "c": ["US"], "src": "II", "st": "2차 인용"},
+        {"name": "미국 IECC 2021 신축 주택 상한 (더운 지역)", "v": 5.0, "c": ["US"], "src": "II", "st": "2차 인용"},
+        {"name": "신축 아파트 실측 평균 (국내 27세대)", "v": 3.5, "src": "YOON2013", "st": "문헌"},
+        {"name": "노후 단독주택 (틈이 많음)", "v": 10.0, "src": "통념", "st": "추정"},
+        {"name": "다가구·원룸 실측 평균 (대전 20세대)", "v": 12.8, "src": "KIEAE2014", "st": "문헌"}
+      ]
+    },
+    "systems.heat_eff": {
+      "title": "난방기기 효율 (η 또는 COP)",
+      "unit": "",
+      "plain": "쓴 에너지 대비 만들어 내는 난방열의 비율입니다. 보일러는 0.8~0.95(1 미만), 히트펌프는 3~5(쓴 전기의 3~5배 열)입니다.",
+      "options": [
+        {"name": "노후 일반 보일러 (15년 이상)", "v": 0.80, "k": "gas_boiler", "src": "통념", "st": "추정"},
+        {"name": "일반 보일러", "v": 0.85, "k": "gas_boiler", "src": "통념", "st": "추정"},
+        {"name": "콘덴싱 보일러 (고효율)", "v": 0.92, "k": "gas_boiler", "src": "통념", "st": "추정"},
+        {"name": "구형 공기열 히트펌프", "v": 2.5, "k": "ashp", "src": "통념", "st": "추정"},
+        {"name": "일반 공기열 히트펌프", "v": 3.2, "k": "ashp", "src": "통념", "st": "추정"},
+        {"name": "고효율 공기열 히트펌프", "v": 4.0, "k": "ashp", "src": "통념", "st": "추정"},
+        {"name": "일반 지열 히트펌프", "v": 4.2, "k": "gshp", "src": "통념", "st": "추정"},
+        {"name": "고효율 지열 히트펌프", "v": 5.0, "k": "gshp", "src": "통념", "st": "추정"},
+        {"name": "지역난방 열교환기", "v": 0.98, "k": "district", "src": "통념", "st": "추정"},
+        {"name": "전기 히터·전기보일러", "v": 1.0, "k": "electric", "src": "통념", "st": "추정"}
+      ]
+    },
+    "systems.cool_cop": {
+      "title": "냉방기기 효율 (COP)",
+      "unit": "",
+      "plain": "쓴 전기 대비 만들어 내는 냉방열의 비율입니다. 숫자가 클수록 전기를 덜 씁니다. 구형 에어컨은 3 미만, 최신 인버터는 4 이상입니다.",
+      "options": [
+        {"name": "구형 정속형 에어컨·노후 냉동기", "v": 2.8, "src": "통념", "st": "추정"},
+        {"name": "일반 에어컨·냉동기", "v": 3.5, "src": "통념", "st": "추정"},
+        {"name": "고효율 인버터 에어컨·고효율 냉동기", "v": 4.5, "src": "통념", "st": "추정"},
+        {"name": "최고 효율급", "v": 5.5, "src": "통념", "st": "추정"}
+      ]
+    },
+    "systems.hr_eff": {
+      "title": "환기 열회수 효율 (전열교환기)",
+      "unit": "",
+      "plain": "환기할 때 버려지는 실내 공기의 열을 되찾는 비율입니다(0~1). 0은 열회수 장치 없음, 0.7이면 버려질 열의 70%를 회수합니다.",
+      "options": [
+        {"name": "열회수 장치 없음", "v": 0.0, "src": "통념", "st": "추정"},
+        {"name": "일반 전열교환기", "v": 0.70, "src": "통념", "st": "추정"},
+        {"name": "패시브하우스 최소 수준", "v": 0.75, "src": "PHI", "st": "2차 인용"},
+        {"name": "고효율 전열교환기", "v": 0.85, "src": "통념", "st": "추정"}
+      ]
+    },
+    "systems.lpd": {
+      "title": "조명 전력 (면적당 W)",
+      "unit": "W/m²",
+      "plain": "바닥 1 m²당 설치된 조명의 소비전력입니다. LED로 바꾸면 형광등의 절반 수준으로 줄어듭니다.",
+      "options": [
+        {"name": "LED 위주 주택", "v": 2.5, "u": "resi", "src": "통념", "st": "추정"},
+        {"name": "형광등·백열등 혼합 주택", "v": 5.0, "u": "resi", "src": "통념", "st": "추정"},
+        {"name": "고효율 LED + 낮은 조도 설계", "v": 5.0, "u": "nonresi", "src": "통념", "st": "추정"},
+        {"name": "LED 조명 (최근 신축)", "v": 7.0, "u": "nonresi", "src": "통념", "st": "추정"},
+        {"name": "일반 형광등 (2000년대)", "v": 11.0, "u": "nonresi", "src": "통념", "st": "추정"},
+        {"name": "구형 형광등 (1990년대 이전)", "v": 15.0, "u": "nonresi", "src": "통념", "st": "추정"}
+      ]
+    },
+    "systems.light_ctrl": {
+      "title": "조명 제어 (사용 줄임 계수)",
+      "unit": "",
+      "plain": "센서로 조명을 자동으로 끄거나 줄여 실제 사용량이 얼마나 줄어드는지 나타냅니다. 1은 제어 없음, 0.7이면 30% 절감입니다.",
+      "options": [
+        {"name": "제어 없음 (수동 스위치)", "v": 1.0, "src": "통념", "st": "추정"},
+        {"name": "재실 감지 센서", "v": 0.8, "src": "통념", "st": "추정"},
+        {"name": "재실 감지 + 창가 주광 연동", "v": 0.6, "src": "통념", "st": "추정"}
+      ]
+    },
+    "systems.cool_use_frac": {
+      "title": "주거 냉방 사용 정도",
+      "unit": "",
+      "plain": "집 전체를 여름 내내 26°C로 냉방하면 1입니다. 더울 때 일부 방만 켜는 일반 가정은 0.3~0.6입니다.",
+      "options": [
+        {"name": "아껴 쓰는 가정 (더울 때 일부 방만)", "v": 0.3, "src": "통념", "st": "추정"},
+        {"name": "일반 가정 (한국·네덜란드 기본)", "v": 0.5, "src": "통념", "st": "추정"},
+        {"name": "집 전체 상시 냉방 (미국 중앙냉방 기본)", "v": 1.0, "src": "통념", "st": "추정"}
+      ]
+    },
+    "operation.heat_sp": {
+      "title": "난방 설정온도",
+      "unit": "°C",
+      "plain": "겨울에 실내를 몇 도로 유지할지입니다. 1°C 낮추면 난방 에너지가 눈에 띄게 줄어듭니다.",
+      "options": [
+        {"name": "절약형 (공공기관 권장 수준)", "v": 18.0, "src": "통념", "st": "추정"},
+        {"name": "일반", "v": 20.0, "src": "통념", "st": "추정"},
+        {"name": "따뜻하게", "v": 22.0, "src": "통념", "st": "추정"}
+      ]
+    },
+    "operation.cool_sp": {
+      "title": "냉방 설정온도",
+      "unit": "°C",
+      "plain": "여름에 실내를 몇 도로 유지할지입니다. 1°C 높이면 냉방 에너지가 줄어듭니다.",
+      "options": [
+        {"name": "시원하게", "v": 24.0, "src": "통념", "st": "추정"},
+        {"name": "일반", "v": 26.0, "src": "통념", "st": "추정"},
+        {"name": "절약형 (공공기관 권장 수준)", "v": 28.0, "src": "통념", "st": "추정"}
+      ]
+    },
+    "econ.discount_rate": {
+      "title": "할인율 (명목)",
+      "unit": "",
+      "plain": "미래에 아낄 돈을 현재 가치로 환산할 때 쓰는 연 이자율입니다. 높을수록 먼 미래의 절감액 가치를 낮게 봅니다. 0.045 = 연 4.5%.",
+      "options": [
+        {"name": "미국 연방 에너지사업 2025 (DOE/FEMP 명목 4.5%, 실질 3.0%)", "v": 0.045, "src": "NIST2025", "st": "공식"},
+        {"name": "공공 투자 (낮은 할인율)", "v": 0.03, "src": "통념", "st": "추정"},
+        {"name": "민간 투자 일반", "v": 0.07, "src": "통념", "st": "추정"}
+      ]
+    }
+  },
+  "levels": [
+    {"id": "auto", "name": "신축 — 현행 법규 최소 수준 (자동, 기본)",
+     "desc": "모든 성능 항목을 비워 두고 프로그램이 위치·용도에 맞는 현행 법규 기준값을 넣습니다. 새로 짓는 건물이면 이것을 고르세요.",
+     "src": "프로그램 기본값(화면 3 '기본 사양 제안'에 출처 표시)", "st": "공식·추정 혼합",
+     "set": {"envelope.wall_u": null, "envelope.roof_u": null, "envelope.floor_u": null, "envelope.win_u": null, "envelope.shgc": null, "envelope.n50": null,
+             "systems.heat_eff": null, "systems.cool_cop": null, "systems.hr_eff": null, "systems.lpd": null}},
+    {"id": "kr_old", "c": ["KR"], "name": "오래된 건물 — 1990년대 이전 준공",
+     "desc": "단열이 약하고 창이 구형 이중창이며 틈이 많은 건물. 노후 보일러·구형 에어컨·형광등 가정.",
+     "src": "창호: KIEAE2016(2001년 이전 기준). 그 외: 통념", "st": "문헌·추정 혼합",
+     "set": {"envelope.wall_u": 0.58, "envelope.roof_u": 0.41, "envelope.floor_u": 0.58, "envelope.win_u": 3.37, "envelope.shgc": 0.70, "envelope.n50": 10.0,
+             "systems.heat_eff@gas_boiler": 0.80, "systems.cool_cop": 2.8, "systems.hr_eff": 0.0, "systems.lpd@resi": 5.0, "systems.lpd@nonresi": 15.0}},
+    {"id": "kr_2013", "c": ["KR"], "name": "2013~2015년 허가 건물 (당시 법규 수준)",
+     "desc": "2013년 10월 시행 에너지절약설계기준(중부지역, 공동주택 기준값)의 단열 수준.",
+     "src": "KJACR2017. 기밀: YOON2013", "st": "문헌",
+     "set": {"envelope.wall_u": 0.27, "envelope.roof_u": 0.18, "envelope.floor_u": 0.23, "envelope.win_u": 1.5, "envelope.n50": 3.5}},
+    {"id": "kr_2016", "c": ["KR"], "name": "2016~2018년 허가 건물 (당시 법규 수준)",
+     "desc": "2015년 12월 개정 에너지절약설계기준(중부지역, 공동주택 기준값)의 단열 수준.",
+     "src": "KJACR2017. 기밀: YOON2013", "st": "문헌",
+     "set": {"envelope.wall_u": 0.21, "envelope.roof_u": 0.15, "envelope.floor_u": 0.18, "envelope.win_u": 1.2, "envelope.n50": 3.5}},
+    {"id": "nl_1965", "c": ["NL"], "name": "오래된 건물 — 1965~1975년 준공",
+     "desc": "단열이 거의 없는 시기의 건물. 창은 이후 일반 복층유리로 교체된 것으로 가정.",
+     "src": "외벽·지붕·바닥: STIMULAR. 창·기밀·설비: 통념", "st": "문헌·추정 혼합",
+     "set": {"envelope.wall_u": 1.67, "envelope.roof_u": 1.00, "envelope.floor_u": 2.63, "envelope.win_u": 2.8, "envelope.shgc": 0.70, "envelope.n50": 10.0,
+             "systems.heat_eff@gas_boiler": 0.85, "systems.hr_eff": 0.0, "systems.lpd@nonresi": 15.0}},
+    {"id": "nl_1975", "c": ["NL"], "name": "1975~1988년 준공 건물",
+     "desc": "최초 단열 규제 시기(Rc 1.3). 창은 일반 복층유리 가정.",
+     "src": "외벽·지붕·바닥: STIMULAR. 창: 통념", "st": "문헌·추정 혼합",
+     "set": {"envelope.wall_u": 0.68, "envelope.roof_u": 0.69, "envelope.floor_u": 1.37, "envelope.win_u": 2.8, "envelope.shgc": 0.70, "systems.hr_eff": 0.0}},
+    {"id": "nl_1992", "c": ["NL"], "name": "1992~2012년 준공 건물 (Bouwbesluit Rc 2.5)",
+     "desc": "Bouwbesluit 도입 이후 Rc 2.5 수준.",
+     "src": "STIMULAR", "st": "문헌",
+     "set": {"envelope.wall_u": 0.37, "envelope.roof_u": 0.38, "envelope.floor_u": 0.37}},
+    {"id": "nl_2012", "c": ["NL"], "name": "2012~2015년 준공 건물 (Rc 3.5)",
+     "desc": "Bouwbesluit 2012 수준(Rc 3.5).",
+     "src": "STIMULAR", "st": "문헌",
+     "set": {"envelope.wall_u": 0.27, "envelope.roof_u": 0.27, "envelope.floor_u": 0.27}},
+    {"id": "us_old", "c": ["US"], "name": "오래된 건물 — 단열 약함",
+     "desc": "단열·창호가 약하고 틈이 많은 건물의 대략적인 수준. 미국 건물 통계에서 확인한 값이 아니라 참고용 가정입니다.",
+     "src": "통념", "st": "추정",
+     "set": {"envelope.wall_u": 0.50, "envelope.roof_u": 0.30, "envelope.floor_u": 0.50, "envelope.win_u": 2.8, "envelope.shgc": 0.70, "envelope.n50": 10.0,
+             "systems.cool_cop": 2.8, "systems.hr_eff": 0.0, "systems.lpd@nonresi": 15.0}},
+    {"id": "passive", "name": "초고효율 — 패시브하우스 수준",
+     "desc": "두꺼운 단열, 삼중유리, 매우 기밀한 시공, 고효율 열회수 환기. 공사비가 늘어나므로 화면 4·6에서 경제성을 확인하세요.",
+     "src": "기밀·창·열회수: PHI. 외벽·지붕·바닥: 통념", "st": "2차 인용·추정 혼합",
+     "set": {"envelope.wall_u": 0.15, "envelope.roof_u": 0.10, "envelope.floor_u": 0.15, "envelope.win_u": 0.8, "envelope.shgc": 0.45, "envelope.n50": 0.6,
+             "systems.hr_eff": 0.80, "systems.lpd@resi": 2.5, "systems.lpd@nonresi": 5.0}}
+  ],
+  "starters": [
+    {"name": "단독주택 — 150 m², 2층, 4인 가족", "use": "house", "gfa": 150, "floors": 2, "occupants": 4, "households": 1},
+    {"name": "소형 단독주택 — 85 m², 1층, 2인", "use": "house", "gfa": 85, "floors": 1, "occupants": 2, "households": 1},
+    {"name": "아파트 1개 동 — 60세대(전용 84 m²급), 15층", "use": "residential", "gfa": 7200, "floors": 15, "occupants": null, "households": 60},
+    {"name": "소규모 사무소 — 1,000 m², 4층", "use": "office", "gfa": 1000, "floors": 4, "occupants": null, "households": null},
+    {"name": "중형 사무소 — 5,000 m², 8층", "use": "office", "gfa": 5000, "floors": 8, "occupants": null, "households": null},
+    {"name": "대형 오피스 — 30,000 m², 20층", "use": "office", "gfa": 30000, "floors": 20, "occupants": null, "households": null},
+    {"name": "근린상가 — 1,500 m², 3층", "use": "retail", "gfa": 1500, "floors": 3, "occupants": null, "households": null},
+    {"name": "학교 — 8,000 m², 4층", "use": "education", "gfa": 8000, "floors": 4, "occupants": null, "households": null},
+    {"name": "비즈니스호텔 — 10,000 m², 12층", "use": "hotel", "gfa": 10000, "floors": 12, "occupants": null, "households": null},
+    {"name": "병원 — 20,000 m², 8층", "use": "hospital", "gfa": 20000, "floors": 8, "occupants": null, "households": null},
+    {"name": "물류창고 — 20,000 m², 2층", "use": "warehouse", "gfa": 20000, "floors": 2, "occupants": null, "households": null}
+  ]
+}

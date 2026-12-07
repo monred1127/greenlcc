@@ -1,0 +1,257 @@
+{
+ "Alabama": {
+  "IECC-R": "15",
+  "IECC-C": "15",
+  "IBC": "21"
+ },
+ "Alaska": {
+  "IECC-R": "X",
+  "IECC-C": "X",
+  "IBC": "21"
+ },
+ "Arizona": {
+  "IECC-R": "X",
+  "IECC-C": "X",
+  "IBC": "X"
+ },
+ "Arkansas": {
+  "IECC-R": "09",
+  "IECC-C": "09",
+  "IBC": "21"
+ },
+ "California": {
+  "IECC-R": "specific",
+  "IECC-C": "specific",
+  "IBC": "24"
+ },
+ "Colorado": {
+  "IECC-R": "X",
+  "IECC-C": "X",
+  "IBC": "X"
+ },
+ "Connecticut": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Delaware": {
+  "IECC-R": "18",
+  "IECC-C": "90.1-2016",
+  "IBC": "X"
+ },
+ "District of Columbia": {
+  "IECC-R": "15",
+  "IECC-C": "15",
+  "IBC": "15"
+ },
+ "Florida": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Georgia": {
+  "IECC-R": "15",
+  "IECC-C": "15",
+  "IBC": "24"
+ },
+ "Hawaii": {
+  "IECC-R": "18",
+  "IECC-C": "18",
+  "IBC": "18"
+ },
+ "Idaho": {
+  "IECC-R": "18",
+  "IECC-C": "18",
+  "IBC": "18"
+ },
+ "Illinois": {
+  "IECC-R": "24",
+  "IECC-C": "24",
+  "IBC": "X"
+ },
+ "Indiana": {
+  "IECC-R": "18",
+  "IECC-C": "90.1-2007 min.",
+  "IBC": "12"
+ },
+ "Iowa": {
+  "IECC-R": "12",
+  "IECC-C": "12",
+  "IBC": "24"
+ },
+ "Kansas": {
+  "IECC-R": "X",
+  "IECC-C": "X",
+  "IBC": "X"
+ },
+ "Kentucky": {
+  "IECC-R": "09",
+  "IECC-C": "12",
+  "IBC": "15"
+ },
+ "Louisiana": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Maine": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Maryland": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Massachusetts": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Michigan": {
+  "IECC-R": "15",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Minnesota": {
+  "IECC-R": "12",
+  "IECC-C": "X",
+  "IBC": "18"
+ },
+ "Mississippi": {
+  "IECC-R": "18",
+  "IECC-C": "18 & 90.1-2010",
+  "IBC": "24"
+ },
+ "Missouri": {
+  "IECC-R": "X",
+  "IECC-C": "X",
+  "IBC": "X"
+ },
+ "Montana": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Nebraska": {
+  "IECC-R": "18",
+  "IECC-C": "18",
+  "IBC": "18"
+ },
+ "Nevada": {
+  "IECC-R": "24",
+  "IECC-C": "24",
+  "IBC": "X"
+ },
+ "New Hampshire": {
+  "IECC-R": "18",
+  "IECC-C": "18",
+  "IBC": "21"
+ },
+ "New Jersey": {
+  "IECC-R": "21",
+  "IECC-C": "90.1-2019",
+  "IBC": "21"
+ },
+ "New Mexico": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "New York": {
+  "IECC-R": "24",
+  "IECC-C": "24",
+  "IBC": "24"
+ },
+ "North Carolina": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "North Dakota": {
+  "IECC-R": "24",
+  "IECC-C": "X",
+  "IBC": "24"
+ },
+ "Ohio": {
+  "IECC-R": "18",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Oklahoma": {
+  "IECC-R": "09",
+  "IECC-C": "06",
+  "IBC": "18"
+ },
+ "Oregon": {
+  "IECC-R": "24",
+  "IECC-C": "90.1-2022",
+  "IBC": "24"
+ },
+ "Pennsylvania": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Rhode Island": {
+  "IECC-R": "24",
+  "IECC-C": "24",
+  "IBC": "21"
+ },
+ "South Carolina": {
+  "IECC-R": "09",
+  "IECC-C": "09",
+  "IBC": "21"
+ },
+ "South Dakota": {
+  "IECC-R": "",
+  "IECC-C": "X",
+  "IBC": "21"
+ },
+ "Tennessee": {
+  "IECC-R": "09",
+  "IECC-C": "12",
+  "IBC": "21"
+ },
+ "Texas": {
+  "IECC-R": "15",
+  "IECC-C": "15",
+  "IBC": "12"
+ },
+ "Utah": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Vermont": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Virginia": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Washington": {
+  "IECC-R": "21",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "West Virginia": {
+  "IECC-R": "15",
+  "IECC-C": "90.1-2013",
+  "IBC": "18"
+ },
+ "Wisconsin": {
+  "IECC-R": "09",
+  "IECC-C": "21",
+  "IBC": "21"
+ },
+ "Wyoming": {
+  "IECC-R": "X",
+  "IECC-C": "X",
+  "IBC": "24"
+ }
+}

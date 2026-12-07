@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "description": "도시별 기상데이터(EPW)·기후대 매핑",
+    "weather_source": "Climate.OneBuilding.Org TMYx 2011-2025 (KR, NL), 다운로드 2026-10-31; US TMY3 (EnergyPlus 26.2.0 배포본 WeatherData 폴더)",
+    "note": "사용자는 화면에서 다른 EPW 파일을 직접 업로드할 수 있습니다."
+  },
+  "cities": [
+    {"id": "KR_Seoul", "country": "KR", "name": "서울 (Seoul)", "epw": "KOR_SO_Seoul.WS.471080_TMYx.2011-2025.epw", "climate_zone": "중부2"},
+    {"id": "KR_Suwon", "country": "KR", "name": "수원·경기 남부 (Suwon)", "epw": "KOR_KG_Suwon.WS.471190_TMYx.2011-2025.epw", "climate_zone": "중부2"},
+    {"id": "KR_Incheon","country": "KR", "name": "인천 (Incheon)", "epw": "KOR_IN_Incheon.WS.471120_TMYx.2011-2025.epw", "climate_zone": "중부2"},
+    {"id": "KR_Daejeon", "country": "KR", "name": "대전 (Daejeon)", "epw": "KOR_TJ_Daejeon.WS.471330_TMYx.2011-2025.epw", "climate_zone": "중부2"},
+    {"id": "KR_Daegu", "country": "KR", "name": "대구 (Daegu)", "epw": "KOR_TG_Daegu.471430_TMYx.2011-2025.epw", "climate_zone": "남부"},
+    {"id": "KR_Gwangju", "country": "KR", "name": "광주 (Gwangju)", "epw": "KOR_KJ_Gwangju.471560_TMYx.2011-2025.epw", "climate_zone": "남부"},
+    {"id": "KR_Busan", "country": "KR", "name": "부산 (Busan)", "epw": "KOR_PU_Busan-Daecheongdong.WS.471590_TMYx.2011-2025.epw", "climate_zone": "남부"},
+    {"id": "KR_Jeju", "country": "KR", "name": "제주 (Jeju)", "epw": "KOR_CJ_Jeju.WS.471840_TMYx.2011-2025.epw", "climate_zone": "제주"},
+    {"id": "US_Chicago", "country": "US", "name": "Chicago, IL", "epw": "USA_IL_Chicago-OHare.Intl.AP.725300_TMY3.epw", "climate_zone": "5A"},
+    {"id": "US_Washington", "country": "US", "name": "Washington DC (Dulles), VA", "epw": "USA_VA_Sterling-Washington.Dulles.Intl.AP.724030_TMY3.epw", "climate_zone": "4A"},
+    {"id": "US_SanFrancisco", "country": "US", "name": "San Francisco, CA", "epw": "USA_CA_San.Francisco.Intl.AP.724940_TMY3.epw", "climate_zone": "3C"},
+    {"id": "US_Tampa", "country": "US", "name": "Tampa, FL", "epw": "USA_FL_Tampa.Intl.AP.722110_TMY3.epw", "climate_zone": "2A"},
+    {"id": "US_Denver", "country": "US", "name": "Denver (Golden), CO", "epw": "USA_CO_Golden-NREL.724666_TMY3.epw", "climate_zone": "5B"},
+    {"id": "NL_Amsterdam", "country": "NL", "name": "Amsterdam (Schiphol)", "epw": "NLD_NH_Amsterdam-Schipol.AP.062400_TMYx.2011-2025.epw", "climate_zone": "NL"},
+    {"id": "NL_Rotterdam", "country": "NL", "name": "Rotterdam / Den Haag", "epw": "NLD_ZH_Rotterdam.The.Hague.AP.063440_TMYx.2011-2025.epw", "climate_zone": "NL"},
+    {"id": "NL_Utrecht", "country": "NL", "name": "Utrecht (De Bilt)", "epw": "NLD_UT_De.Bilt.062600_TMYx.2011-2025.epw", "climate_zone": "NL"},
+    {"id": "NL_Eindhoven", "country": "NL", "name": "Eindhoven", "epw": "NLD_NB_Eindhoven.AP.063700_TMYx.2011-2025.epw", "climate_zone": "NL"},
+    {"id": "NL_Groningen", "country": "NL", "name": "Groningen (Eelde)", "epw": "NLD_DR_Eelde-Groningen.AP.062800_TMYx.2011-2025.epw", "climate_zone": "NL"}
+  ]
+}

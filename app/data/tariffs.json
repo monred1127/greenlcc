@@ -1,0 +1,511 @@
+{
+  "_meta": {
+    "description": "국가별 에너지 요금체계. 실제 계약 단가가 있으면 화면에서 '사용자 지정 단가'로 덮어쓸 수 있습니다.",
+    "updated": "2026-11-10"
+  },
+  "KR": {
+    "currency": "KRW",
+    "electricity": {
+      "general_eul_hvA_opt2": {
+        "label": "한전 일반용(을) 고압A 선택Ⅱ (계약전력 300kW 이상)",
+        "type": "tou",
+        "basic_per_kw_month": 8320,
+        "energy": {
+          "summer": {
+            "off": 87.3,
+            "mid": 140.2,
+            "peak": 222.3
+          },
+          "spring_fall": {
+            "off": 87.3,
+            "mid": 109.8,
+            "peak": 140.5
+          },
+          "winter": {
+            "off": 94.3,
+            "mid": 140.4,
+            "peak": 197.9
+          }
+        },
+        "seasons": {
+          "summer": [
+            6,
+            7,
+            8
+          ],
+          "spring_fall": [
+            3,
+            4,
+            5,
+            9,
+            10
+          ],
+          "winter": [
+            11,
+            12,
+            1,
+            2
+          ]
+        },
+        "periods": {
+          "summer_spring_fall": {
+            "off": [
+              22,
+              23,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "mid": [
+              8,
+              9,
+              10,
+              12,
+              18,
+              19,
+              20,
+              21
+            ],
+            "peak": [
+              11,
+              13,
+              14,
+              15,
+              16,
+              17
+            ]
+          },
+          "winter": {
+            "off": [
+              22,
+              23,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "mid": [
+              8,
+              12,
+              13,
+              14,
+              15,
+              19,
+              20,
+              21
+            ],
+            "peak": [
+              9,
+              10,
+              11,
+              16,
+              17,
+              18
+            ]
+          }
+        },
+        "adders_per_kwh": {
+          "climate_env": 9.0,
+          "fuel_adjust": 5.0
+        },
+        "billing_demand_rule": "12개월 중 12·1·2·7·8·9월 및 당월 최대수요전력 중 최댓값 (요금적용전력)",
+        "taxes": {
+          "vat": 0.1,
+          "power_fund": 0.027
+        },
+        "source": "한국전력공사 전기요금표 - 공공요금 거래가격(2025년 1월 1일 시행) 일반용 전력(을) 고압A 선택Ⅱ; 시간대 구분 동 자료",
+        "source_url": "https://data.cmpi.or.kr/program/board/2025.01.01%20%EC%8B%9C%ED%96%89.pdf",
+        "base_date": "2025-01-01",
+        "status": "공식(요금표) / 기후환경요금 9.0원(2023.1.1~), 연료비조정 +5.0원(2026년 3분기 유지 발표), 전력기금 2.7%(2025.7~) 언론보도로 확인",
+        "adders_source": "기후환경요금: 한전 2023.1.1 조정(9.0원/kWh) / 연료비조정단가: 한전 2026년 1·3분기 +5원 유지 발표(파이낸셜뉴스 2025-12-22, 에너지뉴스 2026) / 전력산업기반기금: 3.7%→3.2%(2024.7)→2.7%(2025.7) 기획재정부 부담금 정비",
+        "weekend_offpeak": true
+      },
+      "general_gap1_low": {
+        "label": "한전 일반용(갑)Ⅰ 저압 (계약전력 300kW 미만)",
+        "type": "seasonal",
+        "basic_per_kw_month": 6160,
+        "energy": {
+          "summer": 132.4,
+          "spring_fall": 91.9,
+          "winter": 119.0
+        },
+        "seasons": {
+          "summer": [
+            6,
+            7,
+            8
+          ],
+          "spring_fall": [
+            3,
+            4,
+            5,
+            9,
+            10
+          ],
+          "winter": [
+            11,
+            12,
+            1,
+            2
+          ]
+        },
+        "adders_per_kwh": {
+          "climate_env": 9.0,
+          "fuel_adjust": 5.0
+        },
+        "taxes": {
+          "vat": 0.1,
+          "power_fund": 0.027
+        },
+        "source": "한국전력공사 전기요금표 - 공공요금 거래가격(2025년 1월 1일 시행) 일반용 전력(갑)Ⅰ 저압",
+        "source_url": "https://data.cmpi.or.kr/program/board/2025.01.01%20%EC%8B%9C%ED%96%89.pdf",
+        "base_date": "2025-01-01",
+        "status": "공식(요금표) / 부가항목(기후환경·연료비조정·기금)은 일반용(을)과 동일 근거"
+      },
+      "residential_low": {
+        "label": "한전 주택용 전력(저압) 누진제",
+        "type": "kr_residential",
+        "tiers_other": [
+          [
+            200,
+            910,
+            120.0
+          ],
+          [
+            400,
+            1600,
+            214.6
+          ],
+          [
+            1e+18,
+            7300,
+            307.3
+          ]
+        ],
+        "tiers_summer": [
+          [
+            300,
+            910,
+            120.0
+          ],
+          [
+            450,
+            1600,
+            214.6
+          ],
+          [
+            1e+18,
+            7300,
+            307.3
+          ]
+        ],
+        "summer_months": [
+          7,
+          8
+        ],
+        "adders_per_kwh": {
+          "climate_env": 9.0,
+          "fuel_adjust": 5.0
+        },
+        "taxes": {
+          "vat": 0.1,
+          "power_fund": 0.027
+        },
+        "net_metering": true,
+        "source": "한전 주택용 전력(저압) 누진 3단계: 기타계절 200/400 kWh, 하계(7~8월) 300/450 kWh, 기본요금 910/1,600/7,300원, 전력량 120.0/214.6/307.3원/kWh (2023.5.16 이후 동결, 2026년 뉴스·요금계산 자료로 확인한 2차자료). 기후환경 9.0원·연료비조정 +5.0원·전력기금 2.7%·부가세 10%. 슈퍼유저(동·하계 1,000 kWh 초과 736.2원) 요금과 복지할인은 미반영. 태양광은 상계거래(월 단위 순사용량 정산) 가정",
+        "base_date": "2023-05-16",
+        "status": "2차자료(요금 수치) - 한전ON 요금표로 확인 권장"
+      }
+    },
+    "gas": {
+      "label": "도시가스 업무난방용 (서울도시가스 소매)",
+      "per_mj": 29.8989,
+      "fixed_month": 0,
+      "taxes": {
+        "vat": 0.1
+      },
+      "source": "서울도시가스 요금표 업무난방용 29.8989원/MJ (2026-10-01, 변경전 29.0762). 다른 공급사 예: 코원에너지서비스 30.0869원/MJ, 한국가스공사 도매 28.5466원/MJ(2026-11-01). 부가세 별도 기준으로 적용",
+      "source_url": "https://www.seoulgas.co.kr/mobile/payment/gasPayTable",
+      "base_date": "2026-10-01",
+      "status": "공식(공급사 요금표) - 지방은 해당 공급사 단가로 교체 필요"
+    },
+    "district_heat": {
+      "label": "지역난방 업무용 (참고)",
+      "per_kwh": 95.0,
+      "fixed_month": 0,
+      "taxes": {
+        "vat": 0.1
+      },
+      "source": "추정: 한국지역난방공사 업무용 사용요금 수준(약 110원/Mcal 내외) 환산값 - 검토 필요",
+      "status": "추정"
+    },
+    "water": {
+      "per_m3": 2500.0,
+      "source": "추정: 상수도 일반용 + 하수도 요금 합계 수준",
+      "status": "추정"
+    },
+    "pv_export_per_kwh": 0.0,
+    "pv_note": "업무시설 자가소비 가정(잉여전력 판매수익 미반영)",
+    "gas_residential": {
+      "label": "도시가스 주택용(난방·취사) 서울 소매",
+      "per_mj": 22.2954,
+      "fixed_month": 1250,
+      "taxes": {
+        "vat": 0.1
+      },
+      "source": "서울 주택용 도시가스 소매요금 22.2954원/MJ (2024.8.1 인상 보도 기준, 이후 변동 미확인). 참고: 삼천리 경기 22.6226원/MJ(2026.9, 2차자료). 기본요금 1,250원/월은 추정",
+      "base_date": "2024-08-01",
+      "status": "2차자료 - 공급사 요금표 확인 필요"
+    }
+  },
+  "US": {
+    "currency": "USD",
+    "electricity": {
+      "eia_commercial_avg": {
+        "label": "EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 평균수입단가)",
+        "type": "flat",
+        "per_kwh": 0.1385,
+        "basic_per_kw_month": 0.0,
+        "taxes": {},
+        "source": "U.S. EIA Electric Power Monthly - 상업 부문 평균 소매가격 12개월(2026년 7월까지) 13.85¢/kWh (2차 인용 자료)",
+        "source_url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_3",
+        "base_date": "2026-07",
+        "status": "공식 통계(평균값) - 실제 유틸리티 요금표 아님"
+      },
+      "demand_template": {
+        "label": "수요요금형 예시 요금제 (Demand-charge template)",
+        "type": "flat",
+        "per_kwh": 0.095,
+        "basic_per_kw_month": 15.0,
+        "fixed_month": 50.0,
+        "taxes": {
+          "sales_tax": 0.0
+        },
+        "source": "추정: 미국 상업용 수요요금 일반 범위($10-20/kW-month). 실제 유틸리티 요금표로 교체 권장",
+        "status": "추정"
+      },
+      "eia_residential_avg": {
+        "label": "EIA 주거용 평균 단가 (전국 평균)",
+        "type": "flat",
+        "per_kwh": 0.1804,
+        "basic_per_kw_month": 0.0,
+        "fixed_month": 0.0,
+        "taxes": {},
+        "source": "U.S. EIA Electric Power Monthly Table 5.3 - Residential 12개월 이동평균(2026년 8월까지) 18.04¢/kWh (2026.10.23 발표, 잠정치)",
+        "source_url": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_3",
+        "base_date": "2026-08",
+        "status": "공식 통계(전국 평균) - 실제 유틸리티 요금표 아님"
+      }
+    },
+    "gas": {
+      "label": "천연가스 상업용 평균 (EIA)",
+      "per_kwh": 0.0361,
+      "fixed_month": 0,
+      "taxes": {},
+      "source": "U.S. EIA Natural Gas Prices - Commercial 2025 연평균 $10.98/Mcf (1 Mcf ≈ 303.9 kWh로 환산)",
+      "source_url": "https://www.eia.gov/dnav/ng/hist/n3020us3A.htm",
+      "base_date": "2025",
+      "status": "공식 통계(평균값)"
+    },
+    "district_heat": {
+      "label": "지역난방 (참고)",
+      "per_kwh": 0.06,
+      "fixed_month": 0,
+      "taxes": {},
+      "source": "추정",
+      "status": "추정"
+    },
+    "water": {
+      "per_m3": 5.0,
+      "source": "추정: 미국 상하수도 합산 평균 수준",
+      "status": "추정"
+    },
+    "pv_export_per_kwh": 0.04,
+    "pv_note": "순계량(Net metering)은 주별로 상이 - 잉여전력은 회피원가 수준으로 가정(추정)",
+    "gas_residential": {
+      "label": "천연가스 주거용 평균 (EIA)",
+      "per_kwh": 0.0505,
+      "fixed_month": 0,
+      "taxes": {},
+      "source": "U.S. EIA Natural Gas Prices - Residential 2025 연평균 $15.34/Mcf (1 Mcf ≈ 303.9 kWh 환산), 2026.10.30 발표",
+      "source_url": "https://www.eia.gov/dnav/ng/hist/n3010us3A.htm",
+      "base_date": "2025",
+      "status": "공식 통계(전국 평균)"
+    }
+  },
+  "NL": {
+    "currency": "EUR",
+    "electricity": {
+      "nl_business": {
+        "label": "네덜란드 업무용 전력 (공급가 + 에너지세 2026 + 계통요금)",
+        "type": "nl_banded",
+        "supply_per_kwh": 0.11,
+        "eb_bands": [
+          [
+            10000,
+            0.09161
+          ],
+          [
+            50000,
+            0.06671
+          ],
+          [
+            10000000,
+            0.03735
+          ],
+          [
+            1e+18,
+            0.00379
+          ]
+        ],
+        "network_per_kw_year": 40.0,
+        "fixed_year": 600.0,
+        "tax_reduction_year": 519.8,
+        "taxes": {
+          "vat": 0.0
+        },
+        "vat_note": "사업자는 부가세(21%) 환급 가정 - 화면에서 포함 가능",
+        "source": "에너지세(Energiebelasting) 2026 구간별 세율(부가세 제외): Meijburg & Co 'Wijzigingen Belastingplan 2026' 표; Belastingvermindering €519.80. 공급단가·계통요금은 추정",
+        "source_url": "https://www.meijburg.com/sites/default/files/2025-12/wijzigingen-belastingplan-2026_esg.pdf",
+        "base_date": "2026-01-01",
+        "status": "공식(에너지세) / 추정(공급가·계통요금)"
+      },
+      "nl_household": {
+        "label": "네덜란드 가정용 전력 (공급가 + 에너지세 2026 + 부가세 21%)",
+        "type": "nl_banded",
+        "supply_per_kwh": 0.1323,
+        "eb_bands": [
+          [
+            10000,
+            0.09161
+          ],
+          [
+            50000,
+            0.06671
+          ],
+          [
+            10000000,
+            0.03735
+          ],
+          [
+            1e+18,
+            0.00379
+          ]
+        ],
+        "network_per_kw_year": 0.0,
+        "fixed_year": 400.0,
+        "tax_reduction_year": 519.8,
+        "taxes": {
+          "vat": 0.21
+        },
+        "force_vat": true,
+        "source": "CBS StatLine 85592NED '소비자 평균 에너지요금' 2026년 10월(잠정) 변동 공급단가 €0.1601/kWh(부가세 포함 → 제외 €0.1323), Belastingdienst 에너지세 2026 €0.09161/kWh·감면 €519.80(부가세 제외). 계통·고정비 €400/년(부가세 제외)은 추정",
+        "source_url": "https://www.cbs.nl/nl-nl/cijfers/detail/85592NED",
+        "base_date": "2026-10",
+        "status": "공식 통계(공급가·에너지세) / 추정(계통요금)"
+      }
+    },
+    "gas": {
+      "label": "네덜란드 업무용 가스 (공급가 + 에너지세 2026)",
+      "type": "nl_banded",
+      "supply_per_m3": 0.45,
+      "eb_bands_m3": [
+        [
+          170000,
+          0.60066
+        ],
+        [
+          1000000,
+          0.33085
+        ],
+        [
+          10000000,
+          0.21396
+        ],
+        [
+          1e+18,
+          0.05313
+        ]
+      ],
+      "kwh_per_m3": 9.769,
+      "fixed_year": 250.0,
+      "taxes": {
+        "vat": 0.0
+      },
+      "source": "에너지세 2026 가스 세율(부가세 제외): Meijburg & Co 표. 공급단가 €0.45/m³·고정비는 추정. 발열량 35.17 MJ/m³ (Groningen 기준 상위)",
+      "base_date": "2026-01-01",
+      "status": "공식(에너지세) / 추정(공급가)"
+    },
+    "district_heat": {
+      "label": "Stadsverwarming (참고)",
+      "per_kwh": 0.14,
+      "fixed_month": 40,
+      "taxes": {},
+      "source": "추정: ACM 상한 요금 수준",
+      "status": "추정"
+    },
+    "water": {
+      "per_m3": 2.5,
+      "source": "추정: 상수도 + 하수(rioolheffing) 수준",
+      "status": "추정"
+    },
+    "pv_export_per_kwh": 0.05,
+    "pv_note": "사업자 잉여전력 판매단가 추정",
+    "gas_residential": {
+      "label": "네덜란드 가정용 가스 (공급가 + 에너지세 2026 + 부가세 21%)",
+      "type": "nl_banded",
+      "supply_per_m3": 0.5756,
+      "eb_bands_m3": [
+        [
+          170000,
+          0.60066
+        ],
+        [
+          1000000,
+          0.33085
+        ],
+        [
+          10000000,
+          0.21396
+        ],
+        [
+          1e+18,
+          0.05313
+        ]
+      ],
+      "kwh_per_m3": 9.769,
+      "fixed_year": 220.0,
+      "taxes": {
+        "vat": 0.21
+      },
+      "force_vat": true,
+      "source": "CBS 85592NED 2026년 10월(잠정) 가스 변동 공급단가 €0.6965/m³(부가세 포함 → 제외 €0.5756), Belastingdienst 에너지세 2026 €0.60066/m³. 고정비는 추정",
+      "base_date": "2026-10",
+      "status": "공식 통계(공급가·에너지세) / 추정(고정비)"
+    }
+  },
+  "scenarios": {
+    "freeze": {
+      "label": "에너지 가격 동결 (0%/년)",
+      "rate": 0.0
+    },
+    "esc2": {
+      "label": "연 2% 상승",
+      "rate": 0.02
+    },
+    "esc5": {
+      "label": "연 5% 상승",
+      "rate": 0.05
+    },
+    "_note": "시나리오는 미래 가격의 확정적 예측이 아니라 가정에 따른 민감도 분석입니다."
+  }
+}

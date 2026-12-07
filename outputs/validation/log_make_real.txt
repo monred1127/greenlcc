@@ -1,0 +1,7 @@
+﻿05_실제_US_RSF EUI 96.6 calib (12.1, 7.1) rec LEED v4.1 BD+C: New Construction — Silver
+06_실제_US_ESIF_DC EUI 5473.7 calib None rec LEED v5 BD+C: New Construction — Certified
+07_실제_KR_MEDIUM_OFFICE_STAT EUI 158.1 calib (-25.7, -0.2) rec LEED v5 BD+C: New Construction — Silver
+08_실제_US_FCS1202 EUI 71.4 calib (32.1, 15.7) rec LEED v4.1 BD+C: New Construction — Silver
+09_실제_NL_THE_EDGE EUI 67.3 calib None rec LEED v4.1 BD+C: New Construction — Certified
+10_실제_NL_CBS_OFFICE_STAT EUI 117.4 calib (31.9, 21.1) rec BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit) — Pass
+11_실제_US_ESTAR_MEDIAN EUI 179.3 calib (28.0, 14.6) rec LEED v4.1 BD+C: New Construction — Gold

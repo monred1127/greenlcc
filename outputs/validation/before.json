@@ -1,0 +1,3739 @@
+{
+ "tag": "before",
+ "app": "C:\\GreenLCC\\versions\\v1_before_validation\\app",
+ "time": "2026-11-01 08:34",
+ "eplus": "EnergyPlus, Version 26.2.0-4bd7a1f26f",
+ "projects": {
+  "US_RSF|quick": {
+   "id": "US_RSF",
+   "mode": "quick",
+   "notes": [
+    "process_kw 미지원 → EPD +8.8 W/m² 환산",
+    "occupants 입력 미지원 → 제외",
+    "light_ctrl 입력 미지원 → 제외"
+   ],
+   "elapsed_s": 2.3,
+   "site_eui": 125.62298945723015,
+   "elec_eui": 88.47207047202274,
+   "fuel_eui": 0.0,
+   "dh_eui": 37.15091898520742,
+   "end_use": {
+    "heating": 0.56183714927408,
+    "cooling": 36.58908183593334,
+    "pumps": 0.9280706781935922,
+    "fans": 4.946220487348768,
+    "dhw": 3.5939013157894593,
+    "lighting": 15.543090000000099,
+    "plug": 63.460787990690804,
+    "process_it": 0.0,
+    "other": 0.0
+   },
+   "energy_cost": 298685.7786150309,
+   "energy_cost_m2": 14.482436899487535,
+   "currency": "USD",
+   "tariff": "EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 평균수입단가)",
+   "co2_t": 795.5162000882624,
+   "pue": null,
+   "calib": null,
+   "eplus_ok": 0,
+   "eplus_n": 0,
+   "construction_cost_m2_default": null,
+   "reliability": "보통",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 1690400.5803549476,
+     "capex_pct": 2.944948746262975,
+     "energy_saving": 121735.22952904418,
+     "saving_pct": 7.031704623105595,
+     "payback": 11.613801919849067,
+     "lcc10": 60584799.73382647,
+     "lcc20": 62537534.24703294,
+     "lcc30": 64015890.38060021,
+     "npv20": 345528.7163828955,
+     "feasibility": 0.46530000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 2006010.9803549475,
+     "capex_pct": 3.494792648701999,
+     "energy_saving": 121735.22952904418,
+     "saving_pct": 7.031704623105595,
+     "payback": 13.316362933304656,
+     "lcc10": 60788064.266316205,
+     "lcc20": 62740210.49638561,
+     "lcc30": 64272874.780671544,
+     "npv20": 142852.46703023094,
+     "feasibility": 0.47124000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 2332526.580354947,
+     "capex_pct": 4.0636351574128,
+     "energy_saving": 121735.22952904418,
+     "saving_pct": 7.031704623105595,
+     "payback": 15.483848692638029,
+     "lcc10": 61114579.8663162,
+     "lcc20": 63066726.096385606,
+     "lcc30": 64599390.38067154,
+     "npv20": -183663.13296976866,
+     "feasibility": 0.4752,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "infeasible": [
+      "EAc3 최소 8점을 만족하는 에너지/설비 조합이 없음"
+     ]
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 1346482.7118602667,
+     "capex_pct": 2.345788696620674,
+     "energy_saving": 108265.41080477298,
+     "saving_pct": 2.0908138626836825,
+     "payback": 10.19435633150746,
+     "lcc10": 60387631.71975284,
+     "lcc20": 62340137.317058004,
+     "lcc30": 63825975.95188018,
+     "npv20": 542925.6463578348,
+     "feasibility": 0.44550000000000006,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 1565037.1118602664,
+     "capex_pct": 2.7265454910457603,
+     "energy_saving": 121735.22952904418,
+     "saving_pct": 7.031704623105595,
+     "payback": 10.75249927478209,
+     "lcc10": 60459436.2653318,
+     "lcc20": 62412170.778538264,
+     "lcc30": 63890526.91210553,
+     "npv20": 470892.18487757666,
+     "feasibility": 0.4554,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1717336.1803549477,
+     "capex_pct": 2.9918748786671565,
+     "energy_saving": 121735.22952904418,
+     "saving_pct": 7.031704623105595,
+     "payback": 11.798861441614376,
+     "lcc10": 60611735.333826475,
+     "lcc20": 62564469.84703294,
+     "lcc30": 64042825.98060021,
+     "npv20": 318593.1163828954,
+     "feasibility": 0.4620000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 2511860.5803549476,
+     "capex_pct": 4.376063728841372,
+     "energy_saving": 121735.22952904418,
+     "saving_pct": 7.031704623105595,
+     "payback": 17.257596554062907,
+     "lcc10": 61406259.73382647,
+     "lcc20": 63358994.24703294,
+     "lcc30": 64837350.38060021,
+     "npv20": -475931.2836171043,
+     "feasibility": 0.47025,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    }
+   ],
+   "legal_label": "기준설계 (Baseline)",
+   "recommendation": "LEED v4.1 BD+C: New Construction — Silver",
+   "construction_cost_m2_used": 2783.1652443754847,
+   "max_scores": {
+    "LEED_v5": 60.0,
+    "LEED_v41": 80.0
+   }
+  },
+  "US_ESIF_DC|quick": {
+   "id": "US_ESIF_DC",
+   "mode": "quick",
+   "notes": [
+    "dc_cooling 입력 미지원 → 제외"
+   ],
+   "elapsed_s": 4.0,
+   "site_eui": 6850.6147737281435,
+   "elec_eui": 6850.6147737281435,
+   "fuel_eui": 0.0,
+   "dh_eui": 0.0,
+   "end_use": {
+    "heating": 66.09590615040995,
+    "cooling": 1.5937300185058845,
+    "pumps": 1.7949526342973032,
+    "fans": 8.92731799192647,
+    "dhw": 0.4020763157894778,
+    "lighting": 39.42,
+    "plug": 15.768000000000184,
+    "process_it": 6716.612790617214,
+    "other": 0.0
+   },
+   "energy_cost": 1423215.2192420193,
+   "energy_cost_m2": 948.8101461613462,
+   "currency": "USD",
+   "tariff": "EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 평균수입단가)",
+   "co2_t": 3617.1246005284597,
+   "pue": 1.32100278710974,
+   "calib": null,
+   "eplus_ok": 0,
+   "eplus_n": 0,
+   "construction_cost_m2_default": null,
+   "reliability": "낮음",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 671590.0408090056,
+     "capex_pct": 3.7310557822722537,
+     "energy_saving": 253627.45360361226,
+     "saving_pct": 15.446875551431027,
+     "payback": 2.693351449074474,
+     "lcc10": 28341308.949302766,
+     "lcc20": 35904281.81166408,
+     "lcc30": 41584774.689535834,
+     "npv20": 2981792.531263822,
+     "feasibility": 0.46530000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 707990.0408090056,
+     "capex_pct": 3.9332780044944755,
+     "energy_saving": 253627.45360361226,
+     "saving_pct": 15.446875551431027,
+     "payback": 2.839330374890904,
+     "lcc10": 28377708.949302766,
+     "lcc20": 35940681.81166408,
+     "lcc30": 41621174.689535834,
+     "npv20": 2945392.531263822,
+     "feasibility": 0.47124000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 756465.0408090056,
+     "capex_pct": 4.202583560050031,
+     "energy_saving": 253627.45360361226,
+     "saving_pct": 15.446875551431027,
+     "payback": 3.0374659622127345,
+     "lcc10": 28423688.284445412,
+     "lcc20": 35990865.5398524,
+     "lcc30": 41678486.698597245,
+     "npv20": 2895208.8030755017,
+     "feasibility": 0.4752,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "infeasible": [
+      "EAc3 최소 8점을 만족하는 에너지/설비 조합이 없음"
+     ]
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 668940.0408090056,
+     "capex_pct": 3.7163335600500313,
+     "energy_saving": 253627.45360361226,
+     "saving_pct": 15.446875551431027,
+     "payback": 2.682723862442234,
+     "lcc10": 28338658.949302766,
+     "lcc20": 35901631.81166408,
+     "lcc30": 41582124.689535834,
+     "npv20": 2984442.531263822,
+     "feasibility": 0.44550000000000006,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 703840.0408090056,
+     "capex_pct": 3.91022244893892,
+     "energy_saving": 253627.45360361226,
+     "saving_pct": 15.446875551431027,
+     "payback": 2.822687173183811,
+     "lcc10": 28373558.949302766,
+     "lcc20": 35936531.81166408,
+     "lcc30": 41617024.689535834,
+     "npv20": 2949542.531263822,
+     "feasibility": 0.4554,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 763565.0408090056,
+     "capex_pct": 4.242028004494475,
+     "energy_saving": 253627.45360361226,
+     "saving_pct": 15.446875551431027,
+     "payback": 3.062208913414203,
+     "lcc10": 28433283.949302766,
+     "lcc20": 35996256.81166408,
+     "lcc30": 41676749.689535834,
+     "npv20": 2889817.531263822,
+     "feasibility": 0.4620000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 1093159.0809761523,
+     "capex_pct": 6.073106005423068,
+     "energy_saving": 256738.3429125182,
+     "saving_pct": 15.66545734193231,
+     "payback": 4.335254829384474,
+     "lcc10": 28686946.37781022,
+     "lcc20": 36262561.430873446,
+     "lcc30": 41948996.90289924,
+     "npv20": 2623512.912054461,
+     "feasibility": 0.47025,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    }
+   ],
+   "legal_label": "기준설계 (Baseline)",
+   "recommendation": "LEED v4.1 BD+C: New Construction — Certified",
+   "construction_cost_m2_used": 12000.0,
+   "max_scores": {
+    "LEED_v5": 60.0,
+    "LEED_v41": 80.0
+   }
+  },
+  "KR_MEDIUM_OFFICE_STAT|quick": {
+   "id": "KR_MEDIUM_OFFICE_STAT",
+   "mode": "quick",
+   "notes": [],
+   "elapsed_s": 2.6,
+   "site_eui": 128.10737194359803,
+   "elec_eui": 128.10737194359803,
+   "fuel_eui": 0.0,
+   "dh_eui": 0.0,
+   "end_use": {
+    "heating": 10.267267603104314,
+    "cooling": 24.238688683868904,
+    "pumps": 2.547272078197023,
+    "fans": 12.292392262638655,
+    "dhw": 3.5939013157894903,
+    "lighting": 31.66184999999962,
+    "plug": 43.506,
+    "process_it": 0.0,
+    "other": 0.0
+   },
+   "energy_cost": 185881110.866656,
+   "energy_cost_m2": 30980.18514444267,
+   "currency": "KRW",
+   "tariff": "한전 일반용(을) 고압A 선택Ⅱ (계약전력 300kW 이상)",
+   "co2_t": 320.7552378723807,
+   "pue": null,
+   "calib": null,
+   "eplus_ok": 0,
+   "eplus_n": 0,
+   "construction_cost_m2_default": null,
+   "reliability": "보통",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 854712840.2054443,
+     "capex_pct": 4.451629376070023,
+     "energy_saving": 76565111.1403686,
+     "saving_pct": 29.572346745622056,
+     "payback": 10.852603901196387,
+     "lcc10": 20844807974.349777,
+     "lcc20": 21903780129.41478,
+     "lcc30": 22727847824.752125,
+     "npv20": 318271407.41335297,
+     "feasibility": 0.46530000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 952593762.1602906,
+     "capex_pct": 4.961425844584847,
+     "energy_saving": 76565111.1403686,
+     "saving_pct": 29.572346745622056,
+     "payback": 12.095434037227257,
+     "lcc10": 20942688896.304623,
+     "lcc20": 22001661051.369625,
+     "lcc30": 22825728746.70697,
+     "npv20": 220390485.4585067,
+     "feasibility": 0.47124000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1066428762.1602906,
+     "capex_pct": 5.554316469584847,
+     "energy_saving": 76565111.1403686,
+     "saving_pct": 29.572346745622056,
+     "payback": 13.54083898141382,
+     "lcc10": 21056523896.304623,
+     "lcc20": 22115496051.369625,
+     "lcc30": 22939563746.70697,
+     "npv20": 106555485.4585067,
+     "feasibility": 0.4752,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 1552768762.1602905,
+     "capex_pct": 8.08733730291818,
+     "energy_saving": 108390946.01208459,
+     "saving_pct": 33.75217111339537,
+     "payback": 14.90697146251187,
+     "lcc10": 21271275673.72713,
+     "lcc20": 22211717247.19164,
+     "lcc30": 22969927102.68395,
+     "npv20": 10334289.636491299,
+     "feasibility": 0.48014999999999997,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 799700340.2054443,
+     "capex_pct": 4.165105938570022,
+     "energy_saving": 76565111.1403686,
+     "saving_pct": 29.572346745622056,
+     "payback": 10.154089916112156,
+     "lcc10": 20789795474.349777,
+     "lcc20": 21848767629.41478,
+     "lcc30": 22672835324.752125,
+     "npv20": 373283907.41335297,
+     "feasibility": 0.44550000000000006,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 857027840.2054443,
+     "capex_pct": 4.46368666773669,
+     "energy_saving": 76565111.1403686,
+     "saving_pct": 29.572346745622056,
+     "payback": 10.881998309294,
+     "lcc10": 20847122974.349777,
+     "lcc20": 21906095129.41478,
+     "lcc30": 22730162824.752125,
+     "npv20": 315956407.41335297,
+     "feasibility": 0.4554,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 965665340.2054443,
+     "capex_pct": 5.02950698023669,
+     "energy_saving": 76565111.1403686,
+     "saving_pct": 29.572346745622056,
+     "payback": 12.261408680656656,
+     "lcc10": 20955760474.349777,
+     "lcc20": 22014732629.41478,
+     "lcc30": 22838800324.752125,
+     "npv20": 207318907.41335297,
+     "feasibility": 0.4620000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 1238705340.2054443,
+     "capex_pct": 6.451590313570023,
+     "energy_saving": 76565111.1403686,
+     "saving_pct": 29.572346745622056,
+     "payback": 15.728298178268988,
+     "lcc10": 21228800474.349777,
+     "lcc20": 22287772629.41478,
+     "lcc30": 23111840324.752125,
+     "npv20": -65721092.586647004,
+     "feasibility": 0.47025,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "score": 45.04692307692308,
+     "min": 45,
+     "achieved": true,
+     "capex_inc": 759084675.7014444,
+     "capex_pct": 3.953566019278356,
+     "energy_saving": 76486232.07165386,
+     "saving_pct": 29.52792819527894,
+     "payback": 9.853511311366214,
+     "lcc10": 20769187193.46756,
+     "lcc20": 21826695442.059402,
+     "lcc30": 22650836291.570812,
+     "npv20": 395356094.76872575,
+     "feasibility": 0.47148846153846175,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "score": 55.23692307692308,
+     "min": 55,
+     "achieved": true,
+     "capex_inc": 819987636.6788676,
+     "capex_pct": 4.270768941035769,
+     "energy_saving": 76486232.07165386,
+     "saving_pct": 29.52792819527894,
+     "payback": 10.64407925997115,
+     "lcc10": 20830090154.444984,
+     "lcc20": 21887598403.036827,
+     "lcc30": 22711739252.548237,
+     "npv20": 334453133.79130256,
+     "feasibility": 0.49285384615384614,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "score": 65.06692307692308,
+     "min": 65,
+     "achieved": true,
+     "capex_inc": 897520597.6562907,
+     "capex_pct": 4.674586446126513,
+     "energy_saving": 76486232.07165386,
+     "saving_pct": 29.52792819527894,
+     "payback": 11.650517582927405,
+     "lcc10": 20907623115.42241,
+     "lcc20": 21965131364.01425,
+     "lcc30": 22789272213.52566,
+     "npv20": 256920172.8138795,
+     "feasibility": 0.48175295857988154,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "score": 75.00384615384615,
+     "min": 75,
+     "achieved": true,
+     "capex_inc": 1038670597.6562907,
+     "capex_pct": 5.409742696126514,
+     "energy_saving": 76565111.1403686,
+     "saving_pct": 29.572346745622056,
+     "payback": 13.188383337581735,
+     "lcc10": 21028765731.800625,
+     "lcc20": 22087737886.865627,
+     "lcc30": 22911805582.202972,
+     "npv20": 134313649.96250665,
+     "feasibility": 0.4788346153846155,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    }
+   ],
+   "legal_label": "기준설계 (Baseline)",
+   "recommendation": "G-SEED 2016 신축 비주거용 (녹색건축 인증) — 일반(그린4등급)",
+   "construction_cost_m2_used": 3200000.0,
+   "max_scores": {
+    "LEED_v5": 80.0,
+    "LEED_v41": 80.0,
+    "GSEED_2016": 75.00384615384615
+   }
+  },
+  "US_FCS1202|quick": {
+   "id": "US_FCS1202",
+   "mode": "quick",
+   "notes": [],
+   "elapsed_s": 2.3,
+   "site_eui": 74.40912797746532,
+   "elec_eui": 74.40912797746532,
+   "fuel_eui": 0.0,
+   "dh_eui": 0.0,
+   "end_use": {
+    "heating": 0.20063458864896114,
+    "cooling": 3.9360194568887628,
+    "pumps": 0.5756895632546256,
+    "fans": 3.887608052883983,
+    "dhw": 3.5939013157894695,
+    "lighting": 18.70927500000012,
+    "plug": 43.505999999999396,
+    "process_it": 0.0,
+    "other": 0.0
+   },
+   "energy_cost": 200105.08225447586,
+   "energy_cost_m2": 10.305664224879017,
+   "currency": "USD",
+   "tariff": "EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 평균수입단가)",
+   "co2_t": 508.5703173543323,
+   "pue": null,
+   "calib": null,
+   "eplus_ok": 0,
+   "eplus_n": 0,
+   "construction_cost_m2_default": null,
+   "reliability": "보통",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 1290955.5563271332,
+     "capex_pct": 1.8984640534222548,
+     "energy_saving": 73420.95293241012,
+     "saving_pct": 3.529866495794587,
+     "payback": 13.330241315682555,
+     "lcc10": 70423390.57458381,
+     "lcc20": 71888804.61063123,
+     "lcc30": 73005282.15072584,
+     "npv20": 83997.42357061329,
+     "feasibility": 0.46530000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 1561543.3521889038,
+     "capex_pct": 2.2963872826307408,
+     "energy_saving": 73420.95293241012,
+     "saving_pct": 3.529866495794587,
+     "payback": 15.363820709431677,
+     "lcc10": 70588207.43806355,
+     "lcc20": 72053067.61968543,
+     "lcc30": 73220674.97758959,
+     "npv20": -80265.5854835879,
+     "feasibility": 0.47124000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1820626.902188904,
+     "capex_pct": 2.677392503218976,
+     "energy_saving": 73420.95293241012,
+     "saving_pct": 3.529866495794587,
+     "payback": 17.91290985600155,
+     "lcc10": 70847290.98806354,
+     "lcc20": 72312151.16968542,
+     "lcc30": 73479758.52758959,
+     "npv20": -339349.135483588,
+     "feasibility": 0.4752,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "infeasible": [
+      "EAc3 최소 8점을 만족하는 에너지/설비 조합이 없음"
+     ]
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 1315791.5563271332,
+     "capex_pct": 1.9349875828340195,
+     "energy_saving": 86900.67975067833,
+     "saving_pct": 10.409679730185184,
+     "payback": 11.926628145933936,
+     "lcc10": 70303369.5921489,
+     "lcc20": 71763988.50605781,
+     "lcc30": 72869671.70378953,
+     "npv20": 208813.52814403892,
+     "feasibility": 0.44550000000000006,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 1382233.2563271332,
+     "capex_pct": 2.0326959651869605,
+     "energy_saving": 86900.67975067833,
+     "saving_pct": 10.409679730185184,
+     "payback": 12.528870534155104,
+     "lcc10": 70369811.2921489,
+     "lcc20": 71830430.20605782,
+     "lcc30": 72936113.40378954,
+     "npv20": 142371.82814403897,
+     "feasibility": 0.4554,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1539000.3688555704,
+     "capex_pct": 2.2632358365523095,
+     "energy_saving": 86900.67975067833,
+     "saving_pct": 10.409679730185184,
+     "payback": 13.949842608073478,
+     "lcc10": 70526578.40467733,
+     "lcc20": 71987197.31858625,
+     "lcc30": 73092880.51631796,
+     "npv20": -14395.284384398314,
+     "feasibility": 0.4620000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 2399185.8188555706,
+     "capex_pct": 3.5282144394934862,
+     "energy_saving": 101043.80191378234,
+     "saving_pct": 17.782815727462186,
+     "payback": 19.58115040914758,
+     "lcc10": 71236735.62188728,
+     "lcc20": 72740494.26818337,
+     "lcc30": 73867652.55937319,
+     "npv20": -767692.233981533,
+     "feasibility": 0.47025,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    }
+   ],
+   "legal_label": "기준설계 (Baseline)",
+   "recommendation": "LEED v4.1 BD+C: New Construction — Certified",
+   "construction_cost_m2_used": 3502.085801102127,
+   "max_scores": {
+    "LEED_v5": 60.0,
+    "LEED_v41": 80.0
+   }
+  },
+  "NL_THE_EDGE|quick": {
+   "id": "NL_THE_EDGE",
+   "mode": "quick",
+   "notes": [],
+   "elapsed_s": 2.5,
+   "site_eui": 72.05337830533541,
+   "elec_eui": 72.05337830533541,
+   "fuel_eui": 0.0,
+   "dh_eui": 0.0,
+   "end_use": {
+    "heating": 0.00022692361082712927,
+    "cooling": 6.288994584856072,
+    "pumps": 1.3490736518341309,
+    "fans": 5.801781829244915,
+    "dhw": 3.5939013157894553,
+    "lighting": 11.5134,
+    "plug": 43.506,
+    "process_it": 0.0,
+    "other": 0.0
+   },
+   "energy_cost": 594136.2115685275,
+   "energy_cost_m2": 14.853405289213187,
+   "currency": "EUR",
+   "tariff": "네덜란드 업무용 전력 (공급가 + 에너지세 2026 + 계통요금)",
+   "co2_t": 1392.07126885908,
+   "pue": null,
+   "calib": null,
+   "eplus_ok": 0,
+   "eplus_n": 0,
+   "construction_cost_m2_default": null,
+   "reliability": "보통",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 709226.2375311764,
+     "capex_pct": 0.6819483053184389,
+     "energy_saving": 13802.814451500075,
+     "saving_pct": 2.0871040792431628,
+     "payback": 15.214447137733586,
+     "lcc10": 108815973.64247777,
+     "lcc20": 112457605.70042123,
+     "lcc30": 115465742.56677018,
+     "npv20": -40186.12009045991,
+     "feasibility": 0.46530000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 912963.0064573517,
+     "capex_pct": 0.8778490446705305,
+     "energy_saving": 13802.814451500075,
+     "saving_pct": 2.0871040792431628,
+     "payback": 19.585044468749103,
+     "lcc10": 109019710.41140395,
+     "lcc20": 112661342.46934742,
+     "lcc30": 115669479.33569637,
+     "npv20": -243922.88901663522,
+     "feasibility": 0.47124000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1281445.5064573518,
+     "capex_pct": 1.2321591408243768,
+     "energy_saving": 13802.814451500075,
+     "saving_pct": 2.0871040792431628,
+     "payback": 27.48979646572169,
+     "lcc10": 109388192.91140395,
+     "lcc20": 113029824.96934742,
+     "lcc30": 116037961.83569637,
+     "npv20": -612405.3890166351,
+     "feasibility": 0.4752,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "infeasible": [
+      "EAc3 최소 8점을 만족하는 에너지/설비 조합이 없음"
+     ]
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 42.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 648392.9041978432,
+     "capex_pct": 0.6234547155748492,
+     "energy_saving": 13802.814451500075,
+     "saving_pct": 2.0871040792431628,
+     "payback": 13.909439672930876,
+     "lcc10": 108755140.30914444,
+     "lcc20": 112396772.3670879,
+     "lcc30": 115404909.23343685,
+     "npv20": 20647.213242873404,
+     "feasibility": 0.6075,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 52.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 726047.904197843,
+     "capex_pct": 0.6981229848056183,
+     "energy_saving": 13802.814451500075,
+     "saving_pct": 2.0871040792431628,
+     "payback": 15.575308516973415,
+     "lcc10": 108832795.30914444,
+     "lcc20": 112474427.3670879,
+     "lcc30": 115482564.23343685,
+     "npv20": -57007.78675712654,
+     "feasibility": 0.621,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 62.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1052612.1731240186,
+     "capex_pct": 1.0121270895423256,
+     "energy_saving": 13802.814451500075,
+     "saving_pct": 2.0871040792431628,
+     "payback": 22.580823180313132,
+     "lcc10": 109159359.57807061,
+     "lcc20": 112800991.63601407,
+     "lcc30": 115809128.50236303,
+     "npv20": -383572.055683302,
+     "feasibility": 0.63,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 82.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 2560404.6731240186,
+     "capex_pct": 2.4619275703115564,
+     "energy_saving": 13802.814451500075,
+     "saving_pct": 2.0871040792431628,
+     "payback": 54.92625552891932,
+     "lcc10": 110667152.07807061,
+     "lcc20": 114308784.13601407,
+     "lcc30": 117316921.00236303,
+     "npv20": -1891364.5556833015,
+     "feasibility": 0.64125,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "score": 25.256567398119124,
+     "min": 25,
+     "achieved": true,
+     "capex_inc": 695178.0422511764,
+     "capex_pct": 0.6684404252415158,
+     "energy_saving": 13802.814451500075,
+     "saving_pct": 2.0871040792431628,
+     "payback": 14.913082758981703,
+     "lcc10": 108801925.44719777,
+     "lcc20": 112443557.50514123,
+     "lcc30": 115451694.37149018,
+     "npv20": -26137.924810459866,
+     "feasibility": 0.47915573724707916,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "score": 40.00587774294671,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 1279278.0422511764,
+     "capex_pct": 1.2300750406261312,
+     "energy_saving": 21357.096700256574,
+     "saving_pct": 3.2881330278113574,
+     "payback": 32.659974827946,
+     "lcc10": 109395433.55952567,
+     "lcc20": 113327232.51627244,
+     "lcc30": 116551668.4194693,
+     "npv20": -909812.9359416678,
+     "feasibility": 0.47225415004274723,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "score": 55.0058777429467,
+     "min": 55,
+     "achieved": true,
+     "capex_inc": 1653526.4778440185,
+     "capex_pct": 1.5899293056192487,
+     "energy_saving": 21357.096700256574,
+     "saving_pct": 3.2881330278113574,
+     "payback": 42.214539263642386,
+     "lcc10": 109769681.99511851,
+     "lcc20": 113701480.95186529,
+     "lcc30": 116925916.85506216,
+     "npv20": -1284061.3715345096,
+     "feasibility": 0.4786018355397803,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "score": 70.00587774294671,
+     "min": 70,
+     "achieved": true,
+     "capex_inc": 2308693.1445106855,
+     "capex_pct": 2.2198972543371975,
+     "energy_saving": 21357.096700256574,
+     "saving_pct": 3.2881330278113574,
+     "payback": 58.94094754607373,
+     "lcc10": 110424848.66178519,
+     "lcc20": 114356647.61853196,
+     "lcc30": 117581083.52172881,
+     "npv20": -1939228.038201176,
+     "feasibility": 0.4822290843952286,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "infeasible": [
+      "ENE01a 최소 8점을 만족하는 에너지/설비 조합이 없음"
+     ]
+    }
+   ],
+   "legal_label": "L2 LED+제어 + D1 히트펌프 급탕 + P3 지붕 75%",
+   "recommendation": "LEED v4.1 BD+C: New Construction — Certified",
+   "construction_cost_m2_used": 2600.0,
+   "max_scores": {
+    "LEED_v5": 60.0,
+    "LEED_v41": 82.0,
+    "BREEAM_NL_611": 70.00587774294671
+   }
+  },
+  "NL_CBS_OFFICE_STAT|quick": {
+   "id": "NL_CBS_OFFICE_STAT",
+   "mode": "quick",
+   "notes": [],
+   "elapsed_s": 2.6,
+   "site_eui": 110.49472790529197,
+   "elec_eui": 100.20163714002638,
+   "fuel_eui": 10.293090765265594,
+   "dh_eui": 0.0,
+   "end_use": {
+    "heating": 10.293090765265594,
+    "cooling": 10.240197914886005,
+    "pumps": 1.1465121022688558,
+    "fans": 7.174825807082044,
+    "dhw": 3.593901315789467,
+    "lighting": 34.5402,
+    "plug": 43.506,
+    "process_it": 0.0,
+    "other": 0.0
+   },
+   "energy_cost": 163672.21495017727,
+   "energy_cost_m2": 21.82296199335697,
+   "currency": "EUR",
+   "tariff": "네덜란드 업무용 전력 (공급가 + 에너지세 2026 + 계통요금)",
+   "co2_t": 379.4236430372573,
+   "pue": null,
+   "calib": null,
+   "eplus_ok": 0,
+   "eplus_n": 0,
+   "construction_cost_m2_default": null,
+   "reliability": "보통",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 627032.6351698556,
+     "capex_pct": 3.2155519752300283,
+     "energy_saving": 65449.16617670236,
+     "saving_pct": 27.923555524907083,
+     "payback": 9.368632610616944,
+     "lcc10": 20974022.387794223,
+     "lcc20": 21991266.299177542,
+     "lcc30": 22831131.098352708,
+     "npv20": 362492.77671091026,
+     "feasibility": 0.46530000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 712885.1351698556,
+     "capex_pct": 3.6558212059992594,
+     "energy_saving": 65449.16617670236,
+     "saving_pct": 27.923555524907083,
+     "payback": 10.651373709068878,
+     "lcc10": 21059874.887794223,
+     "lcc20": 22077118.799177542,
+     "lcc30": 22916983.598352708,
+     "npv20": 276640.27671091026,
+     "feasibility": 0.47124000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 819051.3851698556,
+     "capex_pct": 4.200263513691567,
+     "energy_saving": 65449.16617670236,
+     "saving_pct": 27.923555524907083,
+     "payback": 12.237627017283812,
+     "lcc10": 21166041.137794223,
+     "lcc20": 22183285.049177542,
+     "lcc30": 23023149.848352708,
+     "npv20": 170474.02671091026,
+     "feasibility": 0.4752,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 1232935.1351698553,
+     "capex_pct": 6.3227442829223355,
+     "energy_saving": 65449.16617670236,
+     "saving_pct": 27.923555524907083,
+     "payback": 18.902127344605898,
+     "lcc10": 21560740.460512366,
+     "lcc20": 22604027.954092056,
+     "lcc30": 23492858.648544304,
+     "npv20": -250268.8782036022,
+     "feasibility": 0.48014999999999997,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 41.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 566170.2176740022,
+     "capex_pct": 2.9034370137128316,
+     "energy_saving": 65449.16617670236,
+     "saving_pct": 27.923555524907083,
+     "payback": 8.459273835123263,
+     "lcc10": 20913159.97029837,
+     "lcc20": 21930403.881681688,
+     "lcc30": 22770268.680856854,
+     "npv20": 423355.19420676364,
+     "feasibility": 0.5265000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 51.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 625697.7176740022,
+     "capex_pct": 3.2087062444820624,
+     "energy_saving": 65449.16617670236,
+     "saving_pct": 27.923555524907083,
+     "payback": 9.348687314498907,
+     "lcc10": 20972687.47029837,
+     "lcc20": 21989931.381681688,
+     "lcc30": 22829796.180856854,
+     "npv20": 363827.69420676364,
+     "feasibility": 0.5382,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 61.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 721063.9676740022,
+     "capex_pct": 3.6977639367897543,
+     "energy_saving": 65449.16617670236,
+     "saving_pct": 27.923555524907083,
+     "payback": 10.773575445656903,
+     "lcc10": 21068053.72029837,
+     "lcc20": 22085297.631681688,
+     "lcc30": 22925162.430856854,
+     "npv20": 268461.44420676364,
+     "feasibility": 0.546,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 81.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 1024697.6351698556,
+     "capex_pct": 5.254859667537721,
+     "energy_saving": 65449.16617670236,
+     "saving_pct": 27.923555524907083,
+     "payback": 15.31023290083433,
+     "lcc10": 21371687.387794223,
+     "lcc20": 22388931.299177542,
+     "lcc30": 23228796.098352708,
+     "npv20": -35172.22328908986,
+     "feasibility": 0.55575,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "score": 25.01947927551376,
+     "min": 25,
+     "achieved": true,
+     "capex_inc": 589658.3171598555,
+     "capex_pct": 3.023888805947977,
+     "energy_saving": 65365.88014144807,
+     "saving_pct": 27.872056744305752,
+     "payback": 9.10038567469401,
+     "lcc10": 20962320.345561743,
+     "lcc20": 21977971.309863154,
+     "lcc30": 22818169.183751486,
+     "npv20": 375787.7660252929,
+     "feasibility": 0.45942138406003624,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "score": 40.04622257053292,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 854010.8171598555,
+     "capex_pct": 4.379542652101823,
+     "energy_saving": 67863.80973154234,
+     "saving_pct": 29.246190208797064,
+     "payback": 13.161187855184737,
+     "lcc10": 21202285.58895577,
+     "lcc20": 22304466.23765185,
+     "lcc30": 23207548.367796037,
+     "npv20": 49292.83823659536,
+     "feasibility": 0.47571463593616453,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "score": 55.10622257053292,
+     "min": 55,
+     "achieved": true,
+     "capex_inc": 1025483.3171598555,
+     "capex_pct": 5.258888805947977,
+     "energy_saving": 67863.80973154234,
+     "saving_pct": 29.246190208797064,
+     "payback": 15.803756004383878,
+     "lcc10": 21373758.08895577,
+     "lcc20": 22475938.73765185,
+     "lcc30": 23379020.867796037,
+     "npv20": -122179.66176340464,
+     "feasibility": 0.48732437187491956,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "score": 70.00587774294671,
+     "min": 70,
+     "achieved": true,
+     "capex_inc": 1387823.3171598555,
+     "capex_pct": 7.117042652101824,
+     "energy_saving": 72666.21663548164,
+     "saving_pct": 32.54239856065478,
+     "payback": 19.913956442395424,
+     "lcc10": 21611535.349800672,
+     "lcc20": 22723986.5333987,
+     "lcc30": 23622839.599687856,
+     "npv20": -370227.45751025015,
+     "feasibility": 0.4822290843952286,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "score": 85.31484326018808,
+     "min": 85,
+     "achieved": true,
+     "capex_inc": 1978099.5671598555,
+     "capex_pct": 10.144100344409516,
+     "energy_saving": 77328.81538925869,
+     "saving_pct": 35.087913007114715,
+     "payback": 27.70992839918643,
+     "lcc10": 22086612.84736002,
+     "lcc20": 23286988.05965344,
+     "lcc30": 24308972.51460139,
+     "npv20": -933228.9837649905,
+     "feasibility": 0.5117683977335589,
+     "cat_scores": null
+    }
+   ],
+   "legal_label": "기준설계 (Baseline)",
+   "recommendation": "LEED v4.1 BD+C: New Construction — Certified",
+   "construction_cost_m2_used": 2600.0,
+   "max_scores": {
+    "LEED_v5": 80.0,
+    "LEED_v41": 81.0,
+    "BREEAM_NL_611": 85.31484326018808
+   }
+  },
+  "US_ESTAR_MEDIAN|quick": {
+   "id": "US_ESTAR_MEDIAN",
+   "mode": "quick",
+   "notes": [],
+   "elapsed_s": 2.3,
+   "site_eui": 139.77464630096628,
+   "elec_eui": 107.99451644707699,
+   "fuel_eui": 31.78012985388929,
+   "dh_eui": 0.0,
+   "end_use": {
+    "heating": 27.402942353889312,
+    "cooling": 15.659578092708356,
+    "pumps": 1.7033803478912988,
+    "fans": 12.585358006477326,
+    "dhw": 4.3771874999999785,
+    "lighting": 34.5402,
+    "plug": 43.506,
+    "process_it": 0.0,
+    "other": 0.0
+   },
+   "energy_cost": 161045.03215645568,
+   "energy_cost_m2": 16.10450321564557,
+   "currency": "USD",
+   "tariff": "EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 평균수입단가)",
+   "co2_t": 437.6627329292506,
+   "pue": null,
+   "calib": null,
+   "eplus_ok": 0,
+   "eplus_n": 0,
+   "construction_cost_m2_default": null,
+   "reliability": "보통",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 1042421.5462095141,
+     "capex_pct": 2.424236153975614,
+     "energy_saving": 49982.54243388698,
+     "saving_pct": 26.831721617316838,
+     "payback": 16.45023974059356,
+     "lcc10": 44943251.53765875,
+     "lcc20": 46080089.03940696,
+     "lcc30": 46905830.37615553,
+     "npv20": -183622.8253214407,
+     "feasibility": 0.46530000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 1180921.5462095141,
+     "capex_pct": 2.7463291772314284,
+     "energy_saving": 49982.54243388698,
+     "saving_pct": 26.831721617316838,
+     "payback": 18.635879717392623,
+     "lcc10": 45081751.53765875,
+     "lcc20": 46218589.03940696,
+     "lcc30": 47044330.37615553,
+     "npv20": -322122.82532144076,
+     "feasibility": 0.47124000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1418371.5462095141,
+     "capex_pct": 3.2985384795570094,
+     "energy_saving": 49982.54243388698,
+     "saving_pct": 26.831721617316838,
+     "payback": 21.892869770458177,
+     "lcc10": 45261717.853688955,
+     "lcc20": 46410185.41589343,
+     "lcc30": 47280467.23939874,
+     "npv20": -513719.2018079078,
+     "feasibility": 0.4752,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 2456138.730640746,
+     "capex_pct": 5.711950536373829,
+     "energy_saving": 63198.57422030151,
+     "saving_pct": 36.63307092977064,
+     "payback": 35.72919528039728,
+     "lcc10": 46081014.661733285,
+     "lcc20": 47398238.84576092,
+     "lcc30": 48459874.00458206,
+     "npv20": -1501772.6316754066,
+     "feasibility": 0.48014999999999997,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 890655.564,
+     "capex_pct": 2.0712920093023257,
+     "energy_saving": 52635.035170510586,
+     "saving_pct": 12.034964682257755,
+     "payback": 13.840793740671597,
+     "lcc10": 44812657.656523556,
+     "lcc20": 45950350.440423995,
+     "lcc30": 46796811.96603939,
+     "npv20": -53884.226338471664,
+     "feasibility": 0.44550000000000006,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 1112518.064,
+     "capex_pct": 2.587251311627907,
+     "energy_saving": 63613.176296068676,
+     "saving_pct": 12.034964682257755,
+     "payback": 15.103924097723548,
+     "lcc10": 44894910.59814887,
+     "lcc20": 46034919.685429364,
+     "lcc30": 46888786.57995567,
+     "npv20": -138453.4713438395,
+     "feasibility": 0.4554,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1420588.3501600798,
+     "capex_pct": 3.303693837581581,
+     "energy_saving": 72546.54994260018,
+     "saving_pct": 26.831721617316838,
+     "payback": 17.20029593018087,
+     "lcc10": 45037101.561191544,
+     "lcc20": 46174756.798274435,
+     "lcc30": 47012453.98775639,
+     "npv20": -278290.5841889179,
+     "feasibility": 0.4620000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 1904471.5462095141,
+     "capex_pct": 4.429003595836079,
+     "energy_saving": 72546.54994260018,
+     "saving_pct": 26.831721617316838,
+     "payback": 23.059089694577242,
+     "lcc10": 45520984.75724098,
+     "lcc20": 46658639.99432387,
+     "lcc30": 47496337.18380582,
+     "npv20": -762173.780238352,
+     "feasibility": 0.47025,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    }
+   ],
+   "legal_label": "기준설계 (Baseline)",
+   "recommendation": "LEED v4.1 BD+C: New Construction — Gold",
+   "construction_cost_m2_used": 4300.0,
+   "max_scores": {
+    "LEED_v5": 80.0,
+    "LEED_v41": 80.0
+   }
+  },
+  "US_RSF|detailed": {
+   "id": "US_RSF",
+   "mode": "detailed",
+   "notes": [
+    "process_kw 미지원 → EPD +8.8 W/m² 환산",
+    "occupants 입력 미지원 → 제외",
+    "light_ctrl 입력 미지원 → 제외"
+   ],
+   "elapsed_s": 8.3,
+   "site_eui": 106.76057737275737,
+   "elec_eui": 86.77718456160613,
+   "fuel_eui": 0.0,
+   "dh_eui": 19.98339281115124,
+   "end_use": {
+    "heating": 0.014521412270696511,
+    "cooling": 19.968871398880545,
+    "pumps": 0.499566668513443,
+    "fans": 3.6800381189043794,
+    "dhw": 3.5939013157894593,
+    "lighting": 15.543050744352689,
+    "plug": 63.46062771404616,
+    "process_it": 0.0,
+    "other": 0.0
+   },
+   "energy_cost": 272600.6822344303,
+   "energy_cost_m2": 13.217643630451429,
+   "currency": "USD",
+   "tariff": "EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 평균수입단가)",
+   "co2_t": 712.3993130157315,
+   "pue": null,
+   "calib": {
+    "heat": 0.1,
+    "cool": 0.5457603852543135
+   },
+   "eplus_ok": 5,
+   "eplus_n": 5,
+   "construction_cost_m2_default": null,
+   "reliability": "높음",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 1504784.5803549478,
+     "capex_pct": 2.621575923963324,
+     "energy_saving": 107778.05243867467,
+     "saving_pct": 2.4602179408592106,
+     "payback": 11.435069302333156,
+     "lcc10": 60331217.057318576,
+     "lcc20": 62123038.07209747,
+     "lcc30": 63488627.30204181,
+     "npv20": 377476.4715979921,
+     "feasibility": 0.517,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 1810082.9803549477,
+     "capex_pct": 3.1534546696079224,
+     "energy_saving": 107778.05243867467,
+     "saving_pct": 2.4602179408592106,
+     "payback": 13.242696208695708,
+     "lcc10": 60524169.5898083,
+     "lcc20": 62315402.321450144,
+     "lcc30": 63735299.70211313,
+     "npv20": 185112.2222453274,
+     "feasibility": 0.5236000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 2131442.5803549476,
+     "capex_pct": 3.713314599921511,
+     "energy_saving": 107778.05243867467,
+     "saving_pct": 2.4602179408592106,
+     "payback": 15.593785966864393,
+     "lcc10": 60845529.189808294,
+     "lcc20": 62636761.92145014,
+     "lcc30": 64056659.30211312,
+     "npv20": -136247.3777546723,
+     "feasibility": 0.528,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "infeasible": [
+      "EAc3 최소 8점을 만족하는 에너지/설비 조합이 없음"
+     ]
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 1341482.7118602667,
+     "capex_pct": 2.3370778952269458,
+     "energy_saving": 107778.05243867467,
+     "saving_pct": 2.4602179408592106,
+     "payback": 10.194115475575641,
+     "lcc10": 60167915.18882389,
+     "lcc20": 61959736.20360279,
+     "lcc30": 63325325.433547124,
+     "npv20": 540778.3400926731,
+     "feasibility": 0.49500000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 1418045.1118602667,
+     "capex_pct": 2.4704618673523813,
+     "energy_saving": 107778.05243867467,
+     "saving_pct": 2.4602179408592106,
+     "payback": 10.775923902763564,
+     "lcc10": 60244477.58882389,
+     "lcc20": 62036298.60360279,
+     "lcc30": 63401887.83354712,
+     "npv20": 464215.9400926733,
+     "feasibility": 0.506,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1692587.3803549476,
+     "capex_pct": 2.948758502360536,
+     "energy_saving": 119197.32949440132,
+     "saving_pct": 7.000159299173692,
+     "payback": 11.835190495098852,
+     "lcc10": 60389470.163058005,
+     "lcc20": 62194391.95107873,
+     "lcc30": 63562131.42212921,
+     "npv20": 306122.59261674096,
+     "feasibility": 0.5133333333333334,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 2460300.5803549476,
+     "capex_pct": 4.286237944869247,
+     "energy_saving": 119197.32949440132,
+     "saving_pct": 7.000159299173692,
+     "payback": 17.20332219279384,
+     "lcc10": 61157183.363058,
+     "lcc20": 62962105.15107872,
+     "lcc30": 64329844.6221292,
+     "npv20": -461590.60738325847,
+     "feasibility": 0.5225,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    }
+   ],
+   "legal_label": "기준설계 (Baseline)",
+   "recommendation": "LEED v4.1 BD+C: New Construction — Gold",
+   "construction_cost_m2_used": 2783.1652443754847,
+   "max_scores": {
+    "LEED_v5": 60.0,
+    "LEED_v41": 80.0
+   }
+  },
+  "US_ESIF_DC|detailed": {
+   "id": "US_ESIF_DC",
+   "mode": "detailed",
+   "notes": [
+    "dc_cooling 입력 미지원 → 제외"
+   ],
+   "elapsed_s": 7.5,
+   "site_eui": 6819.781061712455,
+   "elec_eui": 6819.781061712455,
+   "fuel_eui": 0.0,
+   "dh_eui": 0.0,
+   "end_use": {
+    "heating": 39.82926982732583,
+    "cooling": 0.4830146371942252,
+    "pumps": 1.034225345249257,
+    "fans": 6.231603300273006,
+    "dhw": 0.4020763157894778,
+    "lighting": 39.420058335292765,
+    "plug": 15.768023334117249,
+    "process_it": 6716.612790617214,
+    "other": 0.0
+   },
+   "energy_cost": 1416809.5155707605,
+   "energy_cost_m2": 944.5396770471737,
+   "currency": "USD",
+   "tariff": "EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 평균수입단가)",
+   "co2_t": 3600.844400584176,
+   "pue": 1.3150571280915353,
+   "calib": {
+    "heat": 0.602598135755777,
+    "cool": 0.27002633945928484
+   },
+   "eplus_ok": 5,
+   "eplus_n": 5,
+   "construction_cost_m2_default": null,
+   "reliability": "낮음",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 671590.0408090056,
+     "capex_pct": 3.7310557822722537,
+     "energy_saving": 249094.06088233693,
+     "saving_pct": 15.196742304298272,
+     "payback": 2.743225381594155,
+     "lcc10": 28325603.8072401,
+     "lcc20": 35876823.619265996,
+     "lcc30": 41548521.021640874,
+     "npv20": 2915308.5054357457,
+     "feasibility": 0.517,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 707990.0408090056,
+     "capex_pct": 3.9332780044944755,
+     "energy_saving": 249094.06088233693,
+     "saving_pct": 15.196742304298272,
+     "payback": 2.8919074611701756,
+     "lcc10": 28362003.8072401,
+     "lcc20": 35913223.619265996,
+     "lcc30": 41584921.021640874,
+     "npv20": 2878908.5054357457,
+     "feasibility": 0.5236000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 756465.0408090056,
+     "capex_pct": 4.202583560050031,
+     "energy_saving": 249094.06088233693,
+     "saving_pct": 15.196742304298272,
+     "payback": 3.093782464545915,
+     "lcc10": 28407983.142382745,
+     "lcc20": 35963407.34745432,
+     "lcc30": 41642233.030702285,
+     "npv20": 2828724.777247425,
+     "feasibility": 0.528,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "infeasible": [
+      "EAc3 최소 8점을 만족하는 에너지/설비 조합이 없음"
+     ]
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 668940.0408090056,
+     "capex_pct": 3.7163335600500313,
+     "energy_saving": 249094.06088233693,
+     "saving_pct": 15.196742304298272,
+     "payback": 2.73240099942722,
+     "lcc10": 28322953.8072401,
+     "lcc20": 35874173.619265996,
+     "lcc30": 41545871.021640874,
+     "npv20": 2917958.5054357457,
+     "feasibility": 0.49500000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 703840.0408090056,
+     "capex_pct": 3.91022244893892,
+     "energy_saving": 249094.06088233693,
+     "saving_pct": 15.196742304298272,
+     "payback": 2.8749560702295027,
+     "lcc10": 28357853.8072401,
+     "lcc20": 35909073.619265996,
+     "lcc30": 41580771.021640874,
+     "npv20": 2883058.5054357457,
+     "feasibility": 0.506,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 763565.0408090056,
+     "capex_pct": 4.242028004494475,
+     "energy_saving": 249094.06088233693,
+     "saving_pct": 15.196742304298272,
+     "payback": 3.118913136237135,
+     "lcc10": 28417578.8072401,
+     "lcc20": 35968798.619265996,
+     "lcc30": 41640496.021640874,
+     "npv20": 2823333.5054357457,
+     "feasibility": 0.5133333333333334,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 1021090.0408090056,
+     "capex_pct": 5.67272244893892,
+     "energy_saving": 249357.83667820506,
+     "saving_pct": 15.215359894946069,
+     "payback": 4.195970243006716,
+     "lcc10": 28677488.467102632,
+     "lcc20": 36260648.11842291,
+     "lcc30": 41958380.14326881,
+     "npv20": 2531484.006278815,
+     "feasibility": 0.5225,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    }
+   ],
+   "legal_label": "기준설계 (Baseline)",
+   "recommendation": "LEED v4.1 BD+C: New Construction — Certified",
+   "construction_cost_m2_used": 12000.0,
+   "max_scores": {
+    "LEED_v5": 60.0,
+    "LEED_v41": 80.0
+   }
+  },
+  "KR_MEDIUM_OFFICE_STAT|detailed": {
+   "id": "KR_MEDIUM_OFFICE_STAT",
+   "mode": "detailed",
+   "notes": [],
+   "elapsed_s": 11.6,
+   "site_eui": 117.1946554311718,
+   "elec_eui": 117.1946554311718,
+   "fuel_eui": 0.0,
+   "dh_eui": 0.0,
+   "end_use": {
+    "heating": 4.442212403819608,
+    "cooling": 21.618445031247365,
+    "pumps": 1.9597082881708727,
+    "fans": 10.412695282481149,
+    "dhw": 3.5939013157894903,
+    "lighting": 31.66178391538642,
+    "plug": 43.505909194276896,
+    "process_it": 0.0,
+    "other": 0.0
+   },
+   "energy_cost": 169324978.62058887,
+   "energy_cost_m2": 28220.829770098146,
+   "currency": "KRW",
+   "tariff": "한전 일반용(을) 고압A 선택Ⅱ (계약전력 300kW 이상)",
+   "co2_t": 293.43197826856795,
+   "pue": null,
+   "calib": {
+    "heat": 0.40006154493114104,
+    "cool": 0.8773602005935992
+   },
+   "eplus_ok": 6,
+   "eplus_n": 6,
+   "construction_cost_m2_default": null,
+   "reliability": "높음",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 42.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 729923165.32832,
+     "capex_pct": 3.801683152751667,
+     "energy_saving": 58751009.36432551,
+     "saving_pct": 21.983608541697876,
+     "payback": 11.977268246305858,
+     "lcc10": 20817700140.814457,
+     "lcc20": 21835593868.312687,
+     "lcc30": 22641046441.017937,
+     "npv20": 132246521.11509004,
+     "feasibility": 0.705,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 52.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 947563165.3283201,
+     "capex_pct": 4.935224819418335,
+     "energy_saving": 92857424.83867049,
+     "saving_pct": 28.469138403199135,
+     "payback": 10.235263224019045,
+     "lcc10": 20710173276.641563,
+     "lcc20": 21567480175.827877,
+     "lcc30": 22274063099.60176,
+     "npv20": 400360213.59990036,
+     "feasibility": 0.714,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 62.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1062073165.3283201,
+     "capex_pct": 5.531631069418334,
+     "energy_saving": 92857424.83867049,
+     "saving_pct": 28.469138403199135,
+     "payback": 11.472162287498705,
+     "lcc10": 20824683276.641563,
+     "lcc20": 21681990175.827877,
+     "lcc30": 22388573099.60176,
+     "npv20": 285850213.59990036,
+     "feasibility": 0.72,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "score": 82.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 1437713165.3283203,
+     "capex_pct": 7.488089402751669,
+     "energy_saving": 92857424.83867049,
+     "saving_pct": 28.469138403199135,
+     "payback": 16.221806989127444,
+     "lcc10": 21234300942.811657,
+     "lcc20": 22118278415.72992,
+     "lcc30": 22845796253.032898,
+     "npv20": -150438026.30214465,
+     "feasibility": 0.7275,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 626594743.3734739,
+     "capex_pct": 3.26351428840351,
+     "energy_saving": 58751009.36432551,
+     "saving_pct": 21.983608541697876,
+     "payback": 10.28175797069486,
+     "lcc10": 20714371718.85961,
+     "lcc20": 21732265446.35784,
+     "lcc30": 22537718019.06309,
+     "npv20": 235574943.0699362,
+     "feasibility": 0.49500000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 696004743.3734739,
+     "capex_pct": 3.6250247050701763,
+     "energy_saving": 58751009.36432551,
+     "saving_pct": 21.983608541697876,
+     "payback": 11.420702764428254,
+     "lcc10": 20783781718.85961,
+     "lcc20": 21801675446.35784,
+     "lcc30": 22607128019.06309,
+     "npv20": 166164943.0699362,
+     "feasibility": 0.506,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 807409743.3734739,
+     "capex_pct": 4.205259080070176,
+     "energy_saving": 58751009.36432551,
+     "saving_pct": 21.983608541697876,
+     "payback": 13.24874115581089,
+     "lcc10": 20895186718.85961,
+     "lcc20": 21913080446.35784,
+     "lcc30": 22718533019.06309,
+     "npv20": 54759943.069936186,
+     "feasibility": 0.5133333333333334,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 1254905340.2054443,
+     "capex_pct": 6.535965313570023,
+     "energy_saving": 65034819.46691878,
+     "saving_pct": 25.270796088377722,
+     "payback": 18.666913051163398,
+     "lcc10": 21201767038.057064,
+     "lcc20": 22226803355.84125,
+     "lcc30": 23024233310.79282,
+     "npv20": -258962966.41347313,
+     "feasibility": 0.5225,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "score": 45.04692307692308,
+     "min": 45,
+     "achieved": true,
+     "capex_inc": 579229078.8694738,
+     "capex_pct": 3.016818119111843,
+     "energy_saving": 58672130.295610785,
+     "saving_pct": 21.935053906428326,
+     "payback": 9.780496554426584,
+     "lcc10": 20687013437.977398,
+     "lcc20": 21703443259.002464,
+     "lcc30": 22508968985.88178,
+     "npv20": 264397130.4253093,
+     "feasibility": 0.5238760683760686,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "score": 55.23692307692308,
+     "min": 55,
+     "achieved": true,
+     "capex_inc": 640132039.846897,
+     "capex_pct": 3.3340210408692554,
+     "energy_saving": 58672130.295610785,
+     "saving_pct": 21.935053906428326,
+     "payback": 10.808865505026686,
+     "lcc10": 20747916398.954823,
+     "lcc20": 21764346219.97989,
+     "lcc30": 22569871946.859203,
+     "npv20": 203494169.4478861,
+     "feasibility": 0.5476153846153846,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "score": 65.06692307692308,
+     "min": 65,
+     "achieved": true,
+     "capex_inc": 717665000.8243201,
+     "capex_pct": 3.7378385459600003,
+     "energy_saving": 58672130.295610785,
+     "saving_pct": 21.935053906428326,
+     "payback": 12.118038136991627,
+     "lcc10": 20825449359.932247,
+     "lcc20": 21841879180.957314,
+     "lcc30": 22647404907.836628,
+     "npv20": 125961208.47046304,
+     "feasibility": 0.5352810650887573,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "score": 75.00384615384615,
+     "min": 75,
+     "achieved": true,
+     "capex_inc": 858815000.8243201,
+     "capex_pct": 4.47299479596,
+     "energy_saving": 58751009.36432551,
+     "saving_pct": 21.983608541697876,
+     "payback": 14.092247139734907,
+     "lcc10": 20946591976.31046,
+     "lcc20": 21964485703.80869,
+     "lcc30": 22769938276.51394,
+     "npv20": 3354685.619089991,
+     "feasibility": 0.5320384615384617,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    }
+   ],
+   "legal_label": "기준설계 (Baseline)",
+   "recommendation": "LEED v5 BD+C: New Construction — Silver",
+   "construction_cost_m2_used": 3200000.0,
+   "max_scores": {
+    "LEED_v5": 82.0,
+    "LEED_v41": 80.0,
+    "GSEED_2016": 75.00384615384615
+   }
+  },
+  "US_FCS1202|detailed": {
+   "id": "US_FCS1202",
+   "mode": "detailed",
+   "notes": [],
+   "elapsed_s": 13.9,
+   "site_eui": 70.6225038332127,
+   "elec_eui": 70.6225038332127,
+   "fuel_eui": 0.0,
+   "dh_eui": 0.0,
+   "end_use": {
+    "heating": 0.06109105238923443,
+    "cooling": 1.683627326107205,
+    "pumps": 0.22220884947692687,
+    "fans": 2.8464205977053942,
+    "dhw": 3.5939013157894695,
+    "lighting": 18.70926889293488,
+    "plug": 43.50598579880959,
+    "process_it": 0.0,
+    "other": 0.0
+   },
+   "energy_cost": 189921.88623473558,
+   "energy_cost_m2": 9.781216780900014,
+   "currency": "USD",
+   "tariff": "EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 평균수입단가)",
+   "co2_t": 482.6895592391808,
+   "pue": null,
+   "calib": {
+    "heat": 0.30125834446805644,
+    "cool": 0.3890535007609174
+   },
+   "eplus_ok": 9,
+   "eplus_n": 9,
+   "construction_cost_m2_default": null,
+   "reliability": "높음",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 1290955.5563271332,
+     "capex_pct": 1.8984640534222548,
+     "energy_saving": 72894.95295219657,
+     "saving_pct": 3.7191302144887195,
+     "payback": 13.403038690698553,
+     "lcc10": 70342384.993898,
+     "lcc20": 71747177.95033649,
+     "lcc30": 72818289.29143791,
+     "npv20": 76283.42250779658,
+     "feasibility": 0.517,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 1561543.3521889038,
+     "capex_pct": 2.2963872826307408,
+     "energy_saving": 72894.95295219657,
+     "saving_pct": 3.7191302144887195,
+     "payback": 15.443745877705226,
+     "lcc10": 70507201.85737774,
+     "lcc20": 71911440.95939068,
+     "lcc30": 73033682.11830164,
+     "npv20": -87979.58654640491,
+     "feasibility": 0.5236000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1946837.402188904,
+     "capex_pct": 2.8629961796895644,
+     "energy_saving": 85194.21390653649,
+     "saving_pct": 10.52793228399439,
+     "payback": 17.166219552500323,
+     "lcc10": 70757540.79732855,
+     "lcc20": 72164394.91103686,
+     "lcc30": 73281387.15185389,
+     "npv20": -340933.5381925714,
+     "feasibility": 0.528,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "score": 81.0,
+     "min": 80,
+     "achieved": false,
+     "capex_inc": 4107404.732413426,
+     "capex_pct": 6.040301077078568,
+     "energy_saving": 121804.31026352286,
+     "saving_pct": 19.8845849355079,
+     "payback": 31.37932663338691,
+     "lcc10": 72474851.93106183,
+     "lcc20": 74174718.25075747,
+     "lcc30": 75548399.32805607,
+     "npv20": -2351256.877913188,
+     "feasibility": 0.18914999999999998,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 1168455.5563271332,
+     "capex_pct": 1.7183169945987251,
+     "energy_saving": 72894.95295219657,
+     "saving_pct": 3.7191302144887195,
+     "payback": 12.131211607602197,
+     "lcc10": 70219884.993898,
+     "lcc20": 71624677.95033649,
+     "lcc30": 72695789.29143791,
+     "npv20": 198783.42250779644,
+     "feasibility": 0.49500000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 1374233.2563271332,
+     "capex_pct": 2.0209312593046076,
+     "energy_saving": 85194.21390653649,
+     "saving_pct": 10.52793228399439,
+     "payback": 12.652056058383627,
+     "lcc10": 70290707.58384882,
+     "lcc20": 71698115.55198267,
+     "lcc30": 72763977.97499014,
+     "npv20": 125345.82086162997,
+     "feasibility": 0.506,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1515699.9688555705,
+     "capex_pct": 2.228970542434663,
+     "energy_saving": 85194.21390653649,
+     "saving_pct": 10.52793228399439,
+     "payback": 13.954487628180365,
+     "lcc10": 70432174.29637726,
+     "lcc20": 71839582.26451111,
+     "lcc30": 72905444.68751858,
+     "npv20": -16120.891666807409,
+     "feasibility": 0.5133333333333334,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 2263266.8188555706,
+     "capex_pct": 3.328333557140545,
+     "energy_saving": 85194.21390653649,
+     "saving_pct": 10.52793228399439,
+     "payback": 20.83705843633271,
+     "lcc10": 71179741.14637725,
+     "lcc20": 72587149.1145111,
+     "lcc30": 73653011.53751858,
+     "npv20": -763687.7416668073,
+     "feasibility": 0.5225,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    }
+   ],
+   "legal_label": "기준설계 (Baseline)",
+   "recommendation": "LEED v4.1 BD+C: New Construction — Silver",
+   "construction_cost_m2_used": 3502.085801102127,
+   "max_scores": {
+    "LEED_v5": 81.0,
+    "LEED_v41": 80.0
+   }
+  },
+  "NL_THE_EDGE|detailed": {
+   "id": "NL_THE_EDGE",
+   "mode": "detailed",
+   "notes": [],
+   "elapsed_s": 8.9,
+   "site_eui": 69.54260824011682,
+   "elec_eui": 69.54260824011682,
+   "fuel_eui": 0.0,
+   "dh_eui": 0.0,
+   "end_use": {
+    "heating": 1.0328022245781731e-05,
+    "cooling": 4.902085062177046,
+    "pumps": 1.0522929360460578,
+    "fans": 4.974955263835242,
+    "dhw": 3.5939013157894553,
+    "lighting": 11.513392327297613,
+    "plug": 43.50597100694915,
+    "process_it": 0.0,
+    "other": 0.0
+   },
+   "energy_cost": 547815.0487680464,
+   "energy_cost_m2": 13.69537621920116,
+   "currency": "EUR",
+   "tariff": "네덜란드 업무용 전력 (공급가 + 에너지세 2026 + 계통요금)",
+   "co2_t": 1343.5631911990567,
+   "pue": null,
+   "calib": {
+    "heat": 0.1,
+    "cool": 0.7800269551685264
+   },
+   "eplus_ok": 7,
+   "eplus_n": 7,
+   "construction_cost_m2_default": null,
+   "reliability": "높음",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 611248.19528,
+     "capex_pct": 0.5877386493076923,
+     "energy_saving": 1332.5765640687896,
+     "saving_pct": 0.27167186536851684,
+     "payback": 17.90150313861714,
+     "lcc10": 108734877.67829771,
+     "lcc20": 112310352.47838521,
+     "lcc30": 115241791.39464253,
+     "npv20": -142874.78491558234,
+     "feasibility": 0.517,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 854984.9642061753,
+     "capex_pct": 0.8221009271213223,
+     "energy_saving": 1332.5765640687896,
+     "saving_pct": 0.27167186536851684,
+     "payback": 25.039772940672936,
+     "lcc10": 108978614.44722389,
+     "lcc20": 112554089.24731138,
+     "lcc30": 115485528.1635687,
+     "npv20": -386611.5538417576,
+     "feasibility": 0.5236000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1151467.4642061754,
+     "capex_pct": 1.1071802540443993,
+     "energy_saving": 1332.5765640687896,
+     "saving_pct": 0.27167186536851684,
+     "payback": 40.28732409795845,
+     "lcc10": 109324194.04729398,
+     "lcc20": 112940100.74881366,
+     "lcc30": 115904835.69785273,
+     "npv20": -772623.055344044,
+     "feasibility": 0.528,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "infeasible": [
+      "EAc3 최소 8점을 만족하는 에너지/설비 조합이 없음"
+     ]
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 41.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 536414.8619466667,
+     "capex_pct": 0.5157835211025642,
+     "energy_saving": 1332.5765640687896,
+     "saving_pct": 0.27167186536851684,
+     "payback": 15.709874334009886,
+     "lcc10": 108660044.34496439,
+     "lcc20": 112235519.14505188,
+     "lcc30": 115166958.0613092,
+     "npv20": -68041.45158224906,
+     "feasibility": 0.5850000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 51.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 657403.19528,
+     "capex_pct": 0.632118457,
+     "energy_saving": 1332.5765640687896,
+     "saving_pct": 0.27167186536851684,
+     "payback": 19.25323535434072,
+     "lcc10": 108781032.67829771,
+     "lcc20": 112356507.47838521,
+     "lcc30": 115287946.39464253,
+     "npv20": -189029.78491558228,
+     "feasibility": 0.598,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 61.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1082634.1308728422,
+     "capex_pct": 1.040994356608502,
+     "energy_saving": 1332.5765640687896,
+     "saving_pct": 0.27167186536851684,
+     "payback": 31.706888366216436,
+     "lcc10": 109206263.61389056,
+     "lcc20": 112781738.41397806,
+     "lcc30": 115713177.33023538,
+     "npv20": -614260.7205084244,
+     "feasibility": 0.6066666666666667,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 2750426.6308728424,
+     "capex_pct": 2.644640991223887,
+     "energy_saving": 28560.638545129914,
+     "saving_pct": 5.868256137697935,
+     "payback": 47.607360447006464,
+     "lcc10": 110566466.29824084,
+     "lcc20": 114217957.97494054,
+     "lcc30": 117188170.38831897,
+     "npv20": -2050480.281470904,
+     "feasibility": 0.5225,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "score": 25.015245559038668,
+     "min": 25,
+     "achieved": true,
+     "capex_inc": 572200.0,
+     "capex_pct": 0.5501923076923076,
+     "energy_saving": 1332.5765640687896,
+     "saving_pct": 0.27167186536851684,
+     "payback": 16.75790648547357,
+     "lcc10": 108695829.48301771,
+     "lcc20": 112271304.28310521,
+     "lcc30": 115202743.19936253,
+     "npv20": -103826.58963558234,
+     "feasibility": 0.5100766498844247,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "score": 40.01421107628004,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 1154633.3333333335,
+     "capex_pct": 1.1102243589743592,
+     "energy_saving": 7797.75629711349,
+     "saving_pct": 1.4937209829623543,
+     "payback": 45.08480196129358,
+     "lcc10": 109297281.77088982,
+     "lcc20": 113170838.08437893,
+     "lcc30": 116325093.79345867,
+     "npv20": -1003360.3909093054,
+     "feasibility": 0.5255210253000222,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "score": 55.00421107628004,
+     "min": 55,
+     "achieved": true,
+     "capex_inc": 1543548.435592842,
+     "capex_pct": 1.4841811880700404,
+     "energy_saving": 7797.75629711349,
+     "saving_pct": 1.4937209829623543,
+     "payback": 60.270714111003024,
+     "lcc10": 109686196.87314934,
+     "lcc20": 113559753.18663844,
+     "lcc30": 116714008.89571819,
+     "npv20": -1392275.493168814,
+     "feasibility": 0.531618843896359,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "score": 70.00421107628004,
+     "min": 70,
+     "achieved": true,
+     "capex_inc": 2238715.1022595083,
+     "capex_pct": 2.1526106752495275,
+     "energy_saving": 7797.75629711349,
+     "saving_pct": 1.4937209829623543,
+     "payback": 87.4147871183871,
+     "lcc10": 110381363.53981599,
+     "lcc20": 114254919.8533051,
+     "lcc30": 117409175.56238484,
+     "npv20": -2087442.1598354797,
+     "feasibility": 0.535647900410283,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "score": 85.31484326018808,
+     "min": 85,
+     "achieved": true,
+     "capex_inc": 4891548.380238874,
+     "capex_pct": 4.70341190407584,
+     "energy_saving": 53942.5189018753,
+     "saving_pct": 10.832397265969906,
+     "payback": 86.29095674607494,
+     "lcc10": 112273498.7547574,
+     "lcc20": 116556323.66169623,
+     "lcc30": 120219814.28674038,
+     "npv20": -4388845.968226592,
+     "feasibility": 0.5686315530372876,
+     "cat_scores": null
+    }
+   ],
+   "legal_label": "L1 고효율 LED + H1 고효율 + D1 히트펌프 급탕 + P3 지붕 75%",
+   "recommendation": "LEED v4.1 BD+C: New Construction — Certified",
+   "construction_cost_m2_used": 2600.0,
+   "max_scores": {
+    "LEED_v5": 60.0,
+    "LEED_v41": 80.0,
+    "BREEAM_NL_611": 85.31484326018808
+   }
+  },
+  "NL_CBS_OFFICE_STAT|detailed": {
+   "id": "NL_CBS_OFFICE_STAT",
+   "mode": "detailed",
+   "notes": [],
+   "elapsed_s": 17.3,
+   "site_eui": 102.38575004008463,
+   "elec_eui": 98.10346432308918,
+   "fuel_eui": 4.282285716995454,
+   "dh_eui": 0.0,
+   "end_use": {
+    "heating": 4.282285716995454,
+    "cooling": 9.158495117882216,
+    "pumps": 0.9063769331417465,
+    "fans": 6.398490956275745,
+    "dhw": 3.593901315789467,
+    "lighting": 34.5402,
+    "plug": 43.506,
+    "process_it": 0.0,
+    "other": 0.0
+   },
+   "energy_cost": 156432.16096420627,
+   "energy_cost_m2": 20.85762146189417,
+   "currency": "EUR",
+   "tariff": "네덜란드 업무용 전력 (공급가 + 에너지세 2026 + 계통요금)",
+   "co2_t": 362.2207509432908,
+   "pue": null,
+   "calib": {
+    "heat": 0.4160349708997204,
+    "cool": 0.8853535442742461
+   },
+   "eplus_ok": 12,
+   "eplus_n": 12,
+   "construction_cost_m2_default": null,
+   "reliability": "높음",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 627032.6351698556,
+     "capex_pct": 3.2155519752300283,
+     "energy_saving": 61455.98668201799,
+     "saving_pct": 25.531239615637435,
+     "payback": 9.96305829589961,
+     "lcc10": 20945370.173733514,
+     "lcc20": 21939018.730339002,
+     "lcc30": 22759452.543625545,
+     "npv20": 298235.9287504925,
+     "feasibility": 0.517,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 712885.1351698556,
+     "capex_pct": 3.6558212059992594,
+     "energy_saving": 61455.98668201799,
+     "saving_pct": 25.531239615637435,
+     "payback": 11.327187392811794,
+     "lcc10": 21031222.673733514,
+     "lcc20": 22024871.230339002,
+     "lcc30": 22845305.043625545,
+     "npv20": 212383.42875049257,
+     "feasibility": 0.5236000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 819051.3851698556,
+     "capex_pct": 4.200263513691567,
+     "energy_saving": 61455.98668201799,
+     "saving_pct": 25.531239615637435,
+     "payback": 13.014086093898577,
+     "lcc10": 21137388.923733514,
+     "lcc20": 22131037.480339002,
+     "lcc30": 22951471.293625545,
+     "npv20": 106217.17875049257,
+     "feasibility": 0.528,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 1232935.1351698553,
+     "capex_pct": 6.3227442829223355,
+     "energy_saving": 61455.98668201799,
+     "saving_pct": 25.531239615637435,
+     "payback": 20.11398901121335,
+     "lcc10": 21531530.063561462,
+     "lcc20": 22550762.533756312,
+     "lcc30": 23419783.701107044,
+     "npv20": -313507.87466681807,
+     "feasibility": 0.5335,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 41.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 496683.1851975,
+     "capex_pct": 2.547093257423077,
+     "energy_saving": 56013.09759468207,
+     "saving_pct": 19.304945159929265,
+     "payback": 8.53587342836207,
+     "lcc10": 20880391.338762317,
+     "lcc20": 21885072.737848546,
+     "lcc30": 22702714.932668693,
+     "npv20": 352181.92124094407,
+     "feasibility": 0.5850000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 51.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 556210.6851975,
+     "capex_pct": 2.852362488192308,
+     "energy_saving": 56013.09759468207,
+     "saving_pct": 19.304945159929265,
+     "payback": 9.55889820683283,
+     "lcc10": 20939918.838762317,
+     "lcc20": 21944600.237848546,
+     "lcc30": 22762242.432668693,
+     "npv20": 292654.421240944,
+     "feasibility": 0.598,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 61.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 651576.9351975,
+     "capex_pct": 3.3414201805,
+     "energy_saving": 56013.09759468207,
+     "saving_pct": 19.304945159929265,
+     "payback": 11.197838810416668,
+     "lcc10": 21035285.088762317,
+     "lcc20": 22039966.487848546,
+     "lcc30": 22857608.682668693,
+     "npv20": 197288.1712409439,
+     "feasibility": 0.6066666666666667,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 1009510.1351698556,
+     "capex_pct": 5.1769750521531055,
+     "energy_saving": 61455.98668201799,
+     "saving_pct": 25.531239615637435,
+     "payback": 16.040326711661873,
+     "lcc10": 21327847.673733514,
+     "lcc20": 22321496.230339002,
+     "lcc30": 23141930.043625545,
+     "npv20": -84241.57124950745,
+     "feasibility": 0.5225,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "score": 25.006145942180428,
+     "min": 25,
+     "achieved": true,
+     "capex_inc": 526043.7846833533,
+     "capex_pct": 2.697660434273607,
+     "energy_saving": 55929.81155942778,
+     "saving_pct": 19.24936766259423,
+     "payback": 9.384644352184209,
+     "lcc10": 20935424.214025695,
+     "lcc20": 21938512.66603002,
+     "lcc30": 22756487.93556333,
+     "npv20": 298741.9930594733,
+     "feasibility": 0.5092350731980202,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "score": 40.52323406478579,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 800723.7846833533,
+     "capex_pct": 4.1062758188889905,
+     "energy_saving": 58456.91976262658,
+     "saving_pct": 20.80030928673603,
+     "payback": 14.253698541152856,
+     "lcc10": 21185459.46921964,
+     "lcc20": 22274865.561780788,
+     "lcc30": 23155550.467571236,
+     "npv20": -37610.902691295516,
+     "feasibility": 0.5740324585985245,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "score": 55.0758777429467,
+     "min": 55,
+     "achieved": true,
+     "capex_inc": 1018733.3171598555,
+     "capex_pct": 5.224273421332592,
+     "energy_saving": 63675.85714940385,
+     "saving_pct": 26.787621177712097,
+     "payback": 16.78291192666728,
+     "lcc10": 21340074.66020998,
+     "lcc20": 22420075.389221884,
+     "lcc30": 23304892.156948246,
+     "npv20": -182820.7301323916,
+     "feasibility": 0.5385406988091223,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "score": 70.00587774294671,
+     "min": 70,
+     "achieved": true,
+     "capex_inc": 1225620.8171598555,
+     "capex_pct": 6.285234959794131,
+     "energy_saving": 63675.85714940385,
+     "saving_pct": 26.787621177712097,
+     "payback": 20.191237376264347,
+     "lcc10": 21546962.16020998,
+     "lcc20": 22626962.889221884,
+     "lcc30": 23511779.656948246,
+     "npv20": -389708.230132392,
+     "feasibility": 0.5358100937724762,
+     "cat_scores": null
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "score": 86.19296586555207,
+     "min": 85,
+     "achieved": false,
+     "capex_inc": 1828553.3171598553,
+     "capex_pct": 9.377196498255667,
+     "energy_saving": 66373.84459839622,
+     "saving_pct": 28.833033402670004,
+     "payback": 30.187498340241014,
+     "lcc10": 22047870.669285014,
+     "lcc20": 23211423.29765938,
+     "lcc30": 24227454.349650286,
+     "npv20": -974168.638569889,
+     "feasibility": 0.19635085956373607,
+     "cat_scores": null
+    }
+   ],
+   "legal_label": "기준설계 (Baseline)",
+   "recommendation": "LEED v5 BD+C: New Construction — Certified",
+   "construction_cost_m2_used": 2600.0,
+   "max_scores": {
+    "LEED_v5": 80.0,
+    "LEED_v41": 80.0,
+    "BREEAM_NL_611": 86.19296586555207
+   }
+  },
+  "US_ESTAR_MEDIAN|detailed": {
+   "id": "US_ESTAR_MEDIAN",
+   "mode": "detailed",
+   "notes": [],
+   "elapsed_s": 11.7,
+   "site_eui": 124.26093197705131,
+   "elec_eui": 103.5140451971965,
+   "fuel_eui": 20.746886779854826,
+   "dh_eui": 0.0,
+   "end_use": {
+    "heating": 16.36969927985485,
+    "cooling": 13.482553462775451,
+    "pumps": 1.2920923189949487,
+    "fans": 10.693215803567158,
+    "dhw": 4.3771874999999785,
+    "lighting": 34.54019274724918,
+    "plug": 43.50599086460975,
+    "process_it": 0.0,
+    "other": 0.0
+   },
+   "energy_cost": 150856.57872564474,
+   "energy_cost_m2": 15.085657872564473,
+   "currency": "USD",
+   "tariff": "EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 평균수입단가)",
+   "co2_t": 401.9213041656689,
+   "pue": null,
+   "calib": {
+    "heat": 0.5973701315884972,
+    "cool": 0.8322190464583274
+   },
+   "eplus_ok": 9,
+   "eplus_n": 9,
+   "construction_cost_m2_default": null,
+   "reliability": "높음",
+   "options": [
+    {
+     "scheme": "LEED_v5",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 909701.2600494344,
+     "capex_pct": 2.115584325696359,
+     "energy_saving": 39745.733696724434,
+     "saving_pct": 12.58695567263639,
+     "payback": 17.12173907017962,
+     "lcc10": 44901882.10205483,
+     "lcc20": 45985299.56249816,
+     "lcc30": 46785471.83162569,
+     "npv20": -238251.1118160336,
+     "feasibility": 0.517,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Silver",
+     "score": 50.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 1180921.5462095141,
+     "capex_pct": 2.7463291772314284,
+     "energy_saving": 44746.76481680684,
+     "saving_pct": 22.806284429907297,
+     "payback": 20.31434712956002,
+     "lcc10": 45040207.96967093,
+     "lcc20": 46145956.05855514,
+     "lcc30": 46948431.42083298,
+     "npv20": -398907.60787301627,
+     "feasibility": 0.5236000000000001,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Gold",
+     "score": 60.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1418371.5462095141,
+     "capex_pct": 3.2985384795570094,
+     "energy_saving": 44746.76481680684,
+     "saving_pct": 22.806284429907297,
+     "payback": 23.817706102230034,
+     "lcc10": 45220174.28570113,
+     "lcc20": 46337552.43504161,
+     "lcc30": 47184568.284076184,
+     "npv20": -590503.9843594837,
+     "feasibility": 0.528,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v5",
+     "grade": "Platinum",
+     "score": 80.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 2484488.730640746,
+     "capex_pct": 5.777880768931968,
+     "energy_saving": 57652.96661125147,
+     "saving_pct": 31.524205424905006,
+     "payback": 39.15267719141045,
+     "lcc10": 46068248.79237053,
+     "lcc20": 47354703.63472158,
+     "lcc30": 48393312.346531324,
+     "npv20": -1607655.1840394596,
+     "feasibility": 0.5335,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Certified",
+     "score": 40.0,
+     "min": 40,
+     "achieved": true,
+     "capex_inc": 883905.564,
+     "capex_pct": 2.055594334883721,
+     "energy_saving": 51324.8805665479,
+     "saving_pct": 12.58695567263639,
+     "payback": 14.021371171014628,
+     "lcc10": 44731435.54795008,
+     "lcc20": 45813396.62072326,
+     "lcc30": 46618150.939645186,
+     "npv20": -66348.1700411308,
+     "feasibility": 0.49500000000000005,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Silver",
+     "score": 52.0,
+     "min": 50,
+     "achieved": true,
+     "capex_inc": 1004855.564,
+     "capex_pct": 2.3368734046511626,
+     "energy_saving": 51324.8805665479,
+     "saving_pct": 12.58695567263639,
+     "payback": 15.939997902426649,
+     "lcc10": 44852385.54795008,
+     "lcc20": 45934346.62072326,
+     "lcc30": 46739100.939645186,
+     "npv20": -187298.17004113086,
+     "feasibility": 0.69,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Gold",
+     "score": 61.0,
+     "min": 60,
+     "achieved": true,
+     "capex_inc": 1309200.8765,
+     "capex_pct": 3.0446532011627907,
+     "energy_saving": 62206.41659602437,
+     "saving_pct": 14.802656853767449,
+     "payback": 18.19434715586311,
+     "lcc10": 45014377.42667595,
+     "lcc20": 46116233.18145962,
+     "lcc30": 46940182.41060017,
+     "npv20": -369184.730777491,
+     "feasibility": 0.6066666666666667,
+     "cat_scores": null
+    },
+    {
+     "scheme": "LEED_v41",
+     "grade": "Platinum",
+     "score": 81.0,
+     "min": 80,
+     "achieved": true,
+     "capex_inc": 1820084.0725494344,
+     "capex_pct": 4.232753657091708,
+     "energy_saving": 62206.41659602437,
+     "saving_pct": 14.802656853767449,
+     "payback": 25.29424022183012,
+     "lcc10": 45525260.62272538,
+     "lcc20": 46627116.37750905,
+     "lcc30": 47451065.6066496,
+     "npv20": -880067.9268269256,
+     "feasibility": 0.6174999999999999,
+     "cat_scores": null
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "일반(그린4등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우량(그린3등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "우수(그린2등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "GSEED_2016",
+     "grade": "최우수(그린1등급)",
+     "infeasible": [
+      "적용 불가: G-SEED 2016 신축 비주거용 (녹색건축 인증)은(는) KR 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Pass",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Very Good",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Excellent",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    },
+    {
+     "scheme": "BREEAM_NL_611",
+     "grade": "Outstanding",
+     "infeasible": [
+      "적용 불가: BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)은(는) NL 소재 건축물 대상"
+     ]
+    }
+   ],
+   "legal_label": "기준설계 (Baseline)",
+   "recommendation": "LEED v4.1 BD+C: New Construction — Certified",
+   "construction_cost_m2_used": 4300.0,
+   "max_scores": {
+    "LEED_v5": 80.0,
+    "LEED_v41": 81.0
+   }
+  }
+ }
+}

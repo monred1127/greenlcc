@@ -1,0 +1,43 @@
+# --- 설치 스크립트가 만드는 것 (재배포하지 않음) ---
+.venv/
+EnergyPlus/
+_energyplus.zip
+_energyplus_tmp/
+app/data/weather/
+app/data/stations_src/
+# 사용자 부지·대안이 저장되는 로컬 DB (개인 프로젝트 데이터)
+app/data/greenlcc.db
+app/data/*.db-journal
+
+# --- 실행 중 생기는 것 ---
+runs/
+outputs/*
+!outputs/validation/
+!outputs/examples/
+outputs/examples/*
+!outputs/examples/12_*
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+
+# --- 개인·로컬 설정, 비밀값 ---
+.env
+.env.*
+!.env.example
+.claude/
+.vscode/
+.idea/
+*.lnk
+
+# --- 백업·공유용 산출물 ---
+versions/
+dist/
+*.zip
+
+# --- OS ---
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- CFD(v4): PC별 WSL·OpenFOAM 설정 ---
+app/data/cfd_env.json

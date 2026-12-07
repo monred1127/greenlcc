@@ -1,0 +1,9 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+port = 8501
+maxUploadSize = 50
+
+[theme]
+primaryColor = "#2E6B4F"

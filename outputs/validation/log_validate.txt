@@ -1,0 +1,67 @@
+﻿OK   연금현가계수 (r=5%, g=0, 20년) = 12.4622 12.4622
+OK   NPV = 수기계산 (10년, 상승률 3%·물가 2%·할인 5%) 665.6382 vs 665.6382
+OK   단순회수기간 = 1000/(200-10) = 5.263 5.263
+OK   IRR = numpy_financial 직접계산 16.460%
+OK   NPV = 기준 LCC − 대안 LCC (항등식) 665.6382
+OK   수명 15년 장비: 15년차 교체(물가반영)·30년 말 잔존가치 0 교체 -134.59, 잔존 0.00
+OK   수명 15년 장비: 20년 분석 시 잔존가치 = 교체액×10/15 89.72
+OK   KEPCO 일반용(을) 고압A 선택Ⅱ 400kW 일정부하 연간요금 수기대조 566,157,917원 (평균 161.6원/kWh)
+OK   TOU 시간대 수: 평일 1월 오전 10시 = 최대부하(겨울) peak
+OK   TOU 일요일 전시간 경부하 
+OK   NL 에너지세 2026 구간 누진 계산 €18,076.30
+OK   US 평균단가×사용량 + 가스 $10.98/Mcf 환산 전력 $121,326, 가스 $1,097
+OK   조명 연간 kWh = LPD×면적×스케줄합/1000 336,610 kWh
+OK   급탕(운영일 기준) 연간 연료 ≤ 365일 기준 상한 40,167 ≤ 56,172 kWh
+OK   PV 비발전량 900~1,400 kWh/kWp (서울, 경사 20°, PR 0.8) 1356 kWh/kWp
+OK   PV 비발전량 750~1,050 kWh/kWp (암스테르담) 1025 kWh/kWp
+OK   서울 EPW 연평균기온 11~15°C, HDD18 2,300~3,300 13.3°C, HDD 2673.0
+OK   EnergyPlus 정상 종료 (KR_Seoul, Severe 0) 7.7초, 경고 1
+OK   E+ 조명 kWh = 간편모델 조명 kWh (스케줄·Multiplier 정합) (KR_Seoul) 336,610 kWh
+OK   EnergyPlus 정상 종료 (NL_Amsterdam, Severe 0) 7.3초, 경고 1
+OK   E+ 조명 kWh = 간편모델 조명 kWh (스케줄·Multiplier 정합) (NL_Amsterdam) 269,288 kWh
+OK   EnergyPlus 정상 종료 (US_Chicago, Severe 0) 7.2초, 경고 1
+OK   E+ 조명 kWh = 간편모델 조명 kWh (스케줄·Multiplier 정합) (US_Chicago) 222,163 kWh
+OK   LEED_v5 배점 합계 110점 110
+OK   LEED_v41 배점 합계 110점 110
+OK   G-SEED 분야 배점(가중치) 합계 100점 항목 원배점 합 104점 → 분야 배점으로 환산
+OK   BREEAM-NL 업무시설 카테고리별 최대 크레딧 (v6.1.1 Table 6 집계) {'MAN': 20, 'HEA': 24, 'ENE': 29, 'TRA': 11, 'WAT': 9, 'MAT': 18, 'WST': 9, 'LE': 11, 'POL': 12, 'INN': 5}
+OK   BREEAM-NL 가중치 합 100% 
+OK   KR_Seoul LEED_v5 Certified: 점수합 일치(공동상한 차감 허용)·기준 충족 40.00 ≥ 40
+OK   KR_Seoul LEED_v5 Silver: 점수합 일치(공동상한 차감 허용)·기준 충족 50.00 ≥ 50
+OK   KR_Seoul LEED_v5 Gold: 점수합 일치(공동상한 차감 허용)·기준 충족 60.00 ≥ 60
+OK   KR_Seoul LEED_v41 Certified: 점수합 일치(공동상한 차감 허용)·기준 충족 40.00 ≥ 40
+OK   KR_Seoul LEED_v41 Silver: 점수합 일치(공동상한 차감 허용)·기준 충족 50.00 ≥ 50
+OK   KR_Seoul LEED_v41 Gold: 점수합 일치(공동상한 차감 허용)·기준 충족 60.00 ≥ 60
+OK   KR_Seoul LEED_v41 Platinum: 점수합 일치(공동상한 차감 허용)·기준 충족 80.00 ≥ 80
+OK   KR_Seoul GSEED_2016 일반(그린4등급): 점수합 일치(공동상한 차감 허용)·기준 충족 50.11 ≥ 50
+OK   KR_Seoul GSEED_2016 우량(그린3등급): 점수합 일치(공동상한 차감 허용)·기준 충족 60.03 ≥ 60
+OK   KR_Seoul GSEED_2016 우수(그린2등급): 점수합 일치(공동상한 차감 허용)·기준 충족 70.13 ≥ 70
+OK   KR_Seoul GSEED_2016 최우수(그린1등급): 점수합 일치(공동상한 차감 허용)·기준 충족 80.10 ≥ 80
+OK   KR_Seoul LEED_v41: 상위 등급일수록 LCC 비감소(최적화 일관성) 36,094.5M / 36,132.7M / 36,208.5M / 36,504.9M
+OK   KR_Seoul LEED_v5: 상위 등급일수록 LCC 비감소(최적화 일관성) 36,236.0M / 36,335.6M / 36,458.0M
+OK   KR_Seoul GSEED_2016: 상위 등급일수록 LCC 비감소(최적화 일관성) 36,100.1M / 36,146.2M / 36,207.7M / 36,295.7M
+OK   NL_Amsterdam LEED_v5 Certified: 점수합 일치(공동상한 차감 허용)·기준 충족 40.00 ≥ 40
+OK   NL_Amsterdam LEED_v5 Silver: 점수합 일치(공동상한 차감 허용)·기준 충족 50.00 ≥ 50
+OK   NL_Amsterdam LEED_v5 Gold: 점수합 일치(공동상한 차감 허용)·기준 충족 60.00 ≥ 60
+OK   NL_Amsterdam LEED_v41 Certified: 점수합 일치(공동상한 차감 허용)·기준 충족 41.00 ≥ 40
+OK   NL_Amsterdam LEED_v41 Silver: 점수합 일치(공동상한 차감 허용)·기준 충족 51.00 ≥ 50
+OK   NL_Amsterdam LEED_v41 Gold: 점수합 일치(공동상한 차감 허용)·기준 충족 61.00 ≥ 60
+OK   NL_Amsterdam LEED_v41 Platinum: 점수합 일치(공동상한 차감 허용)·기준 충족 81.00 ≥ 80
+OK   NL_Amsterdam BREEAM_NL_611 Pass: 점수합 일치(공동상한 차감 허용)·기준 충족 25.21 ≥ 25
+OK   NL_Amsterdam BREEAM_NL_611 Good: 점수합 일치(공동상한 차감 허용)·기준 충족 40.02 ≥ 40
+OK   NL_Amsterdam BREEAM_NL_611 Very Good: 점수합 일치(공동상한 차감 허용)·기준 충족 55.02 ≥ 55
+OK   NL_Amsterdam BREEAM_NL_611 Excellent: 점수합 일치(공동상한 차감 허용)·기준 충족 70.12 ≥ 70
+OK   NL_Amsterdam LEED_v41: 상위 등급일수록 LCC 비감소(최적화 일관성) 28.3M / 28.4M / 28.5M / 28.7M
+OK   NL_Amsterdam LEED_v5: 상위 등급일수록 LCC 비감소(최적화 일관성) 28.4M / 28.5M / 28.6M
+OK   NL_Amsterdam BREEAM_NL_611: 상위 등급일수록 LCC 비감소(최적화 일관성) 28.4M / 28.7M / 28.8M / 29.0M
+OK   US_Chicago LEED_v5 Certified: 점수합 일치(공동상한 차감 허용)·기준 충족 40.00 ≥ 40
+OK   US_Chicago LEED_v5 Silver: 점수합 일치(공동상한 차감 허용)·기준 충족 50.00 ≥ 50
+OK   US_Chicago LEED_v5 Gold: 점수합 일치(공동상한 차감 허용)·기준 충족 60.00 ≥ 60
+OK   US_Chicago LEED_v5 Platinum: 점수합 일치(공동상한 차감 허용)·기준 충족 80.00 ≥ 80
+OK   US_Chicago LEED_v41 Certified: 점수합 일치(공동상한 차감 허용)·기준 충족 40.00 ≥ 40
+OK   US_Chicago LEED_v41 Silver: 점수합 일치(공동상한 차감 허용)·기준 충족 50.00 ≥ 50
+OK   US_Chicago LEED_v41 Gold: 점수합 일치(공동상한 차감 허용)·기준 충족 60.00 ≥ 60
+OK   US_Chicago LEED_v41 Platinum: 점수합 일치(공동상한 차감 허용)·기준 충족 80.00 ≥ 80
+OK   US_Chicago LEED_v41: 상위 등급일수록 LCC 비감소(최적화 일관성) 45.6M / 45.7M / 45.8M / 46.2M
+OK   US_Chicago LEED_v5: 상위 등급일수록 LCC 비감소(최적화 일관성) 45.8M / 45.9M / 46.0M / 47.1M
+FAILS 0

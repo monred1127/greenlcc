@@ -1,0 +1,25 @@
+﻿HOUSE KR: {'eui': 112.7, 'heat_kwh_m2': np.float64(45.4), 'cool_kwh_m2': np.float64(55.9), 'elec': 5168.3, 'gas': 11743.0, 'cost': 2223504.8, 'tariff': '한전 주택용 전력(저압) 누진제'}
+      EP: {'eui': 92.5, 'heat_kwh_m2': np.float64(30.4), 'cool_kwh_m2': np.float64(26.6), 'elec': 4588.7, 'gas': 9293.0, 'cost': 1795884.5, 'tariff': '한전 주택용 전력(저압) 누진제'} 3.0 s warn 1 severe 0
+  design: {'wall_u': 0.24, 'roof_u': 0.15, 'floor_u': 0.17, 'win_u': 1.5, 'n50': 3.0, 'lpd': 2.5, 'epd': 5.1, 'heat_type': 'gas_boiler', 'heat_eff': 0.92, 'hvac_system': 'resi', 'sfp': 0.0, 'hr_eff': 0.0}
+  sizing 99.6%/0.4%: heat_db -12.1 cool_db 32.9/24.5 → 5.664577282653143 4.533511725425798 []
+  sizing N=20년/N=20년: heat_db -19.2 cool_db 37.8/26.1 → 6.890056377215572 5.647254118423932 []
+  sizing N=50년/N=50년: heat_db -21.1 cool_db 39.0/26.5 → 7.219410453571443 5.919785375480561 []
+  quick peak: 6.332782062335456 8.992134379376683
+SHAPE L: zones 7 (perimeter_core) facades [(0, 876), (90, 584), (180, 876), (270, 584)] quick EUI 169.5 / EP EUI 168.1 warn 1 severe 0
+SHAPE U: zones 9 (perimeter_core) facades [(0, 871), (90, 929), (180, 871), (270, 929)] quick EUI 173.3 / EP EUI 170.6 warn 1 severe 0
+STL box(mm): mm ['mm', 'cm'] 30.0 12.0 9.0 360.0 3240.0 3 True ['단위를 확정할 수 없습니다(가능 후보: mm, cm). STL에는 단위 정보가 없으므로 내보낼 때 쓴 단위를 선택하세요.']
+education    KR_Seoul       quick EUI   107.9  heat    6.3 cool   57.8  한전 일반용(을) 고압A 선택Ⅱ (계약전력 300kW 
+education    US_Chicago     quick EUI   126.7  heat   33.9 cool   26.8  EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 
+education    NL_Amsterdam   quick EUI    66.4  heat    1.2 cool   35.1  네덜란드 업무용 전력 (공급가 + 에너지세 2026 +
+hotel        KR_Seoul       quick EUI   188.3  heat   30.1 cool   79.3  한전 일반용(갑)Ⅰ 저압 (계약전력 300kW 미만)
+hotel        US_Chicago     quick EUI   274.2  heat   75.9 cool   35.3  EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 
+hotel        NL_Amsterdam   quick EUI   114.6  heat    9.2 cool   39.9  네덜란드 업무용 전력 (공급가 + 에너지세 2026 +
+hospital     KR_Seoul       quick EUI   539.4  heat  102.5 cool  224.6  한전 일반용(을) 고압A 선택Ⅱ (계약전력 300kW 
+hospital     US_Chicago     quick EUI   662.7  heat  184.0 cool  107.3  EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 
+hospital     NL_Amsterdam   quick EUI   300.6  heat   12.4 cool  136.3  네덜란드 업무용 전력 (공급가 + 에너지세 2026 +
+warehouse    KR_Seoul       quick EUI    87.0  heat   10.9 cool   60.7  한전 일반용(갑)Ⅰ 저압 (계약전력 300kW 미만)
+warehouse    US_Chicago     quick EUI   141.9  heat   55.7 cool   21.3  EIA 상업용 평균 단가 (전국 평균, 수요요금 포함 
+warehouse    NL_Amsterdam   quick EUI    50.6  heat    4.2 cool   29.4  네덜란드 업무용 전력 (공급가 + 에너지세 2026 +
+residential  KR_Seoul       quick EUI    72.6  heat    8.2 cool   43.8  한전 주택용 전력(저압) 누진제
+residential  US_Chicago     quick EUI   136.9  heat   44.2 cool   21.5  EIA 주거용 평균 단가 (전국 평균)
+residential  NL_Amsterdam   quick EUI    40.1  heat    7.2 cool    9.6  네덜란드 가정용 전력 (공급가 + 에너지세 2026 +

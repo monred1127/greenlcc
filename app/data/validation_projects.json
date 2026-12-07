@@ -1,0 +1,736 @@
+{
+  "_meta": {
+    "description": "실제 건축 프로젝트·실측 통계 기반 검증 데이터셋. 각 값의 status: 실측(측정값 공개) / 실측통계(다수 건물 계측 평균) / 설계(설계·인증 단계 계산값) / 문헌(2차 인용) / 가정(공개자료 없음 - 검증자가 합리적으로 설정) / 미확인(자료 없음, 비교 제외).",
+    "role": "calibration = 오차 원인 분석과 코드·기본값 개선에 사용 / holdout = 개선 과정에서 사용하지 않고 최종 재검증에만 사용",
+    "updated": "2026-11-01",
+    "unit_note": "kBtu/ft²·yr × 3.1546 = kWh/m²·yr, 1 ft² = 0.092903 m²"
+  },
+  "projects": [
+    {
+      "id": "US_RSF",
+      "name": "NREL Research Support Facility (RSF I), Golden CO",
+      "role": "calibration",
+      "kind": "building",
+      "certification": {
+        "scheme": "LEED NC v2.2",
+        "grade": "Platinum",
+        "score": 59,
+        "status": "공식(NREL 발표자료)"
+      },
+      "sources": [
+        {
+          "label": "UC Berkeley CBE / NBI, 'NREL RSF Radiant Case Study' (2017): 222,000 ft², 4층, 800명, $57.4M($259/ft²), 실측 EUI 36 kBtu/ft²(데이터센터 포함), 창호 U 0.17/SHGC 0.23, 지역 냉수·온수(캠퍼스 플랜트), 복사+DOAS+DCV",
+          "url": "https://cbe.berkeley.edu/wp-content/uploads/2019/01/CaseStudy-NREL.pdf"
+        },
+        {
+          "label": "NREL/DOE, 'NREL's RSF: Plug Load Efficiency Strategies': Stantec 에너지모델 용도별 EUI(kBtu/ft²), LEED v2.2 Platinum 59점",
+          "url": "https://www1.eere.energy.gov/buildings/publications/pdfs/rsf/plug_load_efficiency_strategies.pdf"
+        },
+        {
+          "label": "NREL 'Net Zero Blueprint': 2년 운영 후 실측 EUI 35.4 kBtu/ft²",
+          "url": "https://research-hub.nlr.gov/en/publications/department-of-energyaposs-national-renewable-energy-laboratory-re/"
+        }
+      ],
+      "inputs": {
+        "project": {
+          "name": "NREL RSF (검증)",
+          "city_id": "US_Denver",
+          "use": "office",
+          "project_type": "new",
+          "public": true,
+          "mode": "detailed",
+          "epw_override": "USA_CO_Golden-NREL.724666_TMY3.epw"
+        },
+        "geometry": {
+          "gfa": 20624.0,
+          "floors": 4,
+          "floor_height": 4.0,
+          "footprint": null,
+          "aspect_ratio": 15.0,
+          "orientation": 0.0,
+          "wwr": 0.28,
+          "cond_ratio": 0.95,
+          "site_area": null
+        },
+        "operation": {
+          "op_start": 7,
+          "op_end": 18,
+          "op_days": 250
+        },
+        "envelope": {
+          "wall_u": 0.28,
+          "roof_u": 0.15,
+          "floor_u": 0.3,
+          "win_u": 0.97,
+          "shgc": 0.23,
+          "n50": 2.0
+        },
+        "systems": {
+          "heat_type": "district",
+          "heat_eff": 0.95,
+          "cool_type": "district_cooling",
+          "cool_cop": 5.0,
+          "sfp": 1.5,
+          "hr_eff": 0.7,
+          "economizer": true,
+          "dhw_type": "electric",
+          "dhw_eff": 0.95,
+          "lpd": 5.4,
+          "epd": 5.8,
+          "pv_kwp": 0.0,
+          "occupants": 800,
+          "process_kw": 90.0,
+          "light_ctrl": 0.45,
+          "hvac_system": "doas_radiant",
+          "process_gain_frac": 0.0
+        },
+        "cost": {
+          "construction_cost": 57400000
+        }
+      },
+      "input_status": {
+        "geometry.gfa": "실측(공개 연면적 222,000 ft²)",
+        "geometry.floors": "공식(4층)",
+        "geometry.aspect_ratio": "문헌(전 직원 창에서 30ft 이내 → 날개폭 약 18m)",
+        "geometry.wwr": "가정",
+        "geometry.floor_height": "가정",
+        "envelope.win_u": "공식(U 0.17 Btu/h·ft²·°F)",
+        "envelope.shgc": "공식(0.23)",
+        "envelope.wall_u": "가정(연속단열 PC패널)",
+        "envelope.roof_u": "가정",
+        "envelope.n50": "가정",
+        "systems.heat_type": "공식(캠퍼스 목질바이오매스 보일러 온수)",
+        "systems.cool_type": "공식(캠퍼스 원심식 냉동기 냉수)",
+        "systems.hr_eff": "문헌(배기 열회수·라비린스) - 효율 가정",
+        "systems.sfp": "가정(DOAS+UFAD)",
+        "systems.lpd": "가정(설계 LPD 미공개)",
+        "systems.light_ctrl": "문헌 역산(설계모델 조명 2.07 kBtu/ft² ↔ LPD 5.4 W/m² → 주광·재실제어 계수 약 0.45)",
+        "systems.epd": "문헌 역산(설계모델 사무 플러그 7.87 kBtu/ft²)",
+        "systems.process_kw": "문헌 역산(설계모델 데이터센터 12.11 kBtu/ft² → 연 788 MWh ≒ 90 kW 상시)",
+        "systems.occupants": "공식(800명)",
+        "operation": "가정",
+        "cost.construction_cost": "공식($57.4M, 2010년 준공)",
+        "systems.hvac_system": "공식(복사+DOAS)",
+        "systems.process_gain_frac": "문헌(데이터센터는 전용 외기냉방·열복도 차폐로 별도 냉각, 폐열은 라비린스 외기예열에 사용 → 사무 존 직접 방열 0으로 설정)"
+      },
+      "unknown": [
+        "외벽·지붕 실제 U값",
+        "실제 운전 스케줄",
+        "조명밀도",
+        "열회수 효율",
+        "실측 용도별 분해(설계모델 값만 공개)",
+        "실제 에너지 비용",
+        "인증 등급별 추가공사비"
+      ],
+      "observed": {
+        "site_eui": {
+          "value": 111.7,
+          "unit": "kWh/m²·yr",
+          "status": "실측",
+          "note": "35.4 kBtu/ft² (2년 운영 후, NREL). NBI 사례집 36 kBtu/ft²(113.6)"
+        },
+        "end_use_design": {
+          "status": "설계",
+          "unit": "kWh/m²·yr",
+          "note": "Stantec 설계 에너지모델(실측 아님) - 용도별 경향 비교용",
+          "values": {
+            "heating": 27.07,
+            "cooling": 2.68,
+            "pumps": 1.51,
+            "fans": 5.93,
+            "dhw": 2.84,
+            "lighting": 6.91,
+            "plug": 24.83,
+            "process_it": 38.81
+          }
+        },
+        "construction_cost_m2": {
+          "value": 2783,
+          "unit": "USD(2010)/m²",
+          "status": "공식"
+        }
+      }
+    },
+    {
+      "id": "US_ESIF_DC",
+      "name": "NREL ESIF HPC Data Center, Golden CO",
+      "role": "calibration",
+      "kind": "datacenter",
+      "certification": {
+        "scheme": "LEED (ESIF 건물 전체)",
+        "grade": "Platinum",
+        "score": null,
+        "status": "문헌(건물 전체 인증, 데이터센터 단독 아님)"
+      },
+      "sources": [
+        {
+          "label": "NREL HPC Data Center 페이지: 연평균 PUE 1.036, 온수 직접액체냉각, 폐열을 사무·실험실 난방에 재사용",
+          "url": "https://www.nrel.gov/computational-science/hpc-data-center"
+        },
+        {
+          "label": "NREL 2018 발표자료: 열사이펀 운전 1년(2016.9~2017.8) PUE 1.034, ERE 0.929, WUE 0.7 L/kWh, 시간평균 IT부하 888 kW",
+          "url": "https://www.nrel.gov/docs/fy18osti/72046.pdf"
+        }
+      ],
+      "inputs": {
+        "project": {
+          "name": "NREL ESIF HPC 데이터센터 (검증)",
+          "city_id": "US_Denver",
+          "use": "datacenter",
+          "project_type": "new",
+          "public": true,
+          "mode": "detailed",
+          "epw_override": "USA_CO_Golden-NREL.724666_TMY3.epw"
+        },
+        "geometry": {
+          "gfa": 1500.0,
+          "floors": 1,
+          "floor_height": 6.0,
+          "aspect_ratio": 1.5,
+          "orientation": 0.0,
+          "wwr": 0.05,
+          "cond_ratio": 1.0
+        },
+        "systems": {
+          "lpd": 5.0,
+          "epd": 2.0
+        },
+        "datacenter": {
+          "it_kw": 1000.0,
+          "whitespace_m2": 930.0,
+          "it_utilization": 0.888,
+          "ups_eff": 0.99,
+          "pue_target": 1.06,
+          "supply_temp": 24.0,
+          "dc_cooling": "liquid"
+        }
+      },
+      "input_status": {
+        "datacenter.it_kw×it_utilization": "실측(시간평균 IT 888 kW)",
+        "datacenter.whitespace_m2": "문헌(약 10,000 ft²)",
+        "geometry.gfa": "가정",
+        "systems.dc_cooling": "공식(온수 직접액체냉각, 압축기 없음)",
+        "datacenter.ups_eff": "가정(HPC 무정전설비 최소화)"
+      },
+      "unknown": [
+        "IT 이외 부하 세부",
+        "UPS 구성",
+        "냉각탑 팬·펌프 전력 분해",
+        "에너지 비용"
+      ],
+      "observed": {
+        "pue": {
+          "value": 1.034,
+          "unit": "-",
+          "status": "실측",
+          "note": "1년 연속 계측(2016.9~2017.8)"
+        }
+      }
+    },
+    {
+      "id": "KR_MEDIUM_OFFICE_STAT",
+      "name": "서울 중형 업무시설 4개동 평균 (연면적 3,000~10,000 m², 1년 시간별 용도별 계측)",
+      "role": "calibration",
+      "kind": "statistic",
+      "certification": {
+        "scheme": "-",
+        "grade": "미확인(인증 여부 미공개)",
+        "score": null,
+        "status": "미확인"
+      },
+      "sources": [
+        {
+          "label": "박병훈·김시헌, '업무용 건물의 용도 및 운전 기간별 에너지 소비 특성 연구', 대한설비공학회 논문집 29(11), 2017 - Table 4 중형건물 용도별 원단위",
+          "url": "https://koreascience.or.kr/article/JAKO201711553394838.pdf"
+        }
+      ],
+      "inputs": {
+        "project": {
+          "name": "서울 중형 업무시설 대표건물 (검증)",
+          "city_id": "KR_Seoul",
+          "use": "office",
+          "project_type": "existing",
+          "public": false,
+          "mode": "detailed"
+        },
+        "geometry": {
+          "gfa": 6000.0,
+          "floors": 8,
+          "floor_height": 3.6,
+          "aspect_ratio": 1.6,
+          "orientation": 0.0,
+          "wwr": 0.4,
+          "cond_ratio": 0.9
+        },
+        "envelope": {
+          "wall_u": 0.47,
+          "roof_u": 0.29,
+          "floor_u": 0.41,
+          "win_u": 3.3,
+          "shgc": 0.6,
+          "n50": 6.0
+        },
+        "systems": {
+          "heat_type": "ashp",
+          "heat_eff": 2.8,
+          "cool_type": "chiller",
+          "cool_cop": 3.0,
+          "sfp": 2.0,
+          "hr_eff": 0.0,
+          "economizer": false,
+          "dhw_type": "electric",
+          "dhw_eff": 0.95,
+          "lpd": 11.0,
+          "hvac_system": "vrf"
+        }
+      },
+      "input_status": {
+        "geometry": "가정(3,000~10,000m² 범위 대표값)",
+        "envelope": "가정(2000년대 에너지절약설계기준 수준)",
+        "systems": "문헌(주 에너지원 전력, 일부 도시가스) → EHP 가정",
+        "systems.lpd": "가정(형광등 시대)",
+        "systems.epd": "기본값 사용",
+        "systems.hvac_system": "가정(EHP 시스템에어컨+환기)"
+      },
+      "unknown": [
+        "개별 건물 형상·외피·설비",
+        "재실밀도",
+        "운영시간"
+      ],
+      "observed": {
+        "site_eui": {
+          "value": 126.78,
+          "unit": "kWh/m²·yr",
+          "status": "실측통계(4개동 평균)"
+        },
+        "end_use": {
+          "status": "실측통계",
+          "unit": "kWh/m²·yr",
+          "values": {
+            "heating": 15.37,
+            "cooling": 12.58,
+            "dhw": 2.74,
+            "fans": 2.05,
+            "lighting": 18.35,
+            "plug": 73.08,
+            "other": 2.62
+          }
+        }
+      }
+    },
+    {
+      "id": "US_FCS1202",
+      "name": "GSA Federal Center South Building 1202, Seattle WA",
+      "role": "holdout",
+      "kind": "building",
+      "certification": {
+        "scheme": "LEED NC",
+        "grade": "Platinum",
+        "score": null,
+        "status": "문헌(GSA 목표 Gold, Platinum 취득)"
+      },
+      "sources": [
+        {
+          "label": "ASHRAE High Performing Buildings Fall 2014 / Building Energy Data: 첫해 실측 사이트 EUI 33.3 kBtu/ft² (기상보정 25.7)",
+          "url": "https://www.hpbmagazine.org/category/building-energy-data/page/3/"
+        },
+        {
+          "label": "Architect Magazine / AIA COTE Top Ten 2013: 약 209,000 ft², 사무, 지열 파일(에너지파일)+PCM 축냉, 칠드세일(복사냉방), 예측 EUI 21",
+          "url": "https://www.architectmagazine.com/project-gallery/federal-center-south-building-1202"
+        },
+        {
+          "label": "Daily Journal of Commerce: 사업비 약 $68 million",
+          "url": "https://www.djc.com/news/en/12075061.html"
+        }
+      ],
+      "inputs": {
+        "project": {
+          "name": "GSA FCS 1202 (검증)",
+          "city_id": "US_Washington",
+          "use": "office",
+          "project_type": "new",
+          "public": true,
+          "mode": "detailed",
+          "epw_override": "USA_WA_Seattle-Tacoma.Intl.AP.727930_TMYx.2011-2025.epw"
+        },
+        "geometry": {
+          "gfa": 19417.0,
+          "floors": 3,
+          "floor_height": 4.2,
+          "aspect_ratio": 4.0,
+          "orientation": 0.0,
+          "wwr": 0.4,
+          "cond_ratio": 0.95
+        },
+        "envelope": {
+          "wall_u": 0.3,
+          "roof_u": 0.18,
+          "floor_u": 0.4,
+          "win_u": 1.7,
+          "shgc": 0.35,
+          "n50": 3.0
+        },
+        "systems": {
+          "heat_type": "gshp",
+          "heat_eff": 4.0,
+          "cool_type": "chiller",
+          "cool_cop": 5.0,
+          "sfp": 1.5,
+          "hr_eff": 0.7,
+          "economizer": true,
+          "dhw_type": "electric",
+          "dhw_eff": 0.95,
+          "lpd": 6.5,
+          "hvac_system": "doas_radiant"
+        },
+        "cost": {
+          "construction_cost": 68000000
+        }
+      },
+      "input_status": {
+        "geometry.gfa": "문헌(209,000 ft²)",
+        "geometry.floors": "가정(3층, 미확인)",
+        "geometry.aspect_ratio": "가정",
+        "envelope": "가정",
+        "systems.heat_type": "문헌(지열 에너지파일)",
+        "systems.lpd": "가정",
+        "systems.epd": "기본값",
+        "cost.construction_cost": "문헌($68M)",
+        "systems.hvac_system": "문헌(칠드세일+DOAS)"
+      },
+      "unknown": [
+        "층수·형상 상세",
+        "외피 U값",
+        "재실인원",
+        "플러그 부하",
+        "운영시간",
+        "운영비"
+      ],
+      "observed": {
+        "site_eui": {
+          "value": 105.0,
+          "unit": "kWh/m²·yr",
+          "status": "실측(2차 인용)",
+          "note": "33.3 kBtu/ft² 첫해 실측(기상보정 25.7 = 81.1)"
+        },
+        "construction_cost_m2": {
+          "value": 3502,
+          "unit": "USD(2013)/m²",
+          "status": "문헌"
+        }
+      }
+    },
+    {
+      "id": "NL_THE_EDGE",
+      "name": "The Edge (Deloitte HQ), Amsterdam Zuidas",
+      "role": "holdout",
+      "kind": "building",
+      "certification": {
+        "scheme": "BREEAM-NL Nieuwbouw (2011 기준)",
+        "grade": "Outstanding",
+        "score": 98.36,
+        "status": "공식(BRE 발표)"
+      },
+      "sources": [
+        {
+          "label": "BRE Group case study: BREEAM-NL New Construction Outstanding 98.36%",
+          "url": "https://bregroup.com/case-studies/the-edge-amsterdam"
+        },
+        {
+          "label": "Wikipedia(The Edge): 연면적 40,000 m², 설계 최종에너지 −0.3 kWh/m²·yr(PV 포함) vs 일반 사무 40.7 / 발표자료: 최종에너지 −0.3~40.7 kWh/m²·yr(PV 가용성에 따라)",
+          "url": "https://en.wikipedia.org/wiki/The_Edge_(Amsterdam)"
+        },
+        {
+          "label": "Edge Technologies: 대수층 축열(ATES)+히트펌프로 냉난방, 일반 사무 대비 전력 70% 저감 주장",
+          "url": "https://edge.tech/portfolio/the-edge"
+        }
+      ],
+      "inputs": {
+        "project": {
+          "name": "The Edge Amsterdam (검증)",
+          "city_id": "NL_Amsterdam",
+          "use": "office",
+          "project_type": "new",
+          "public": false,
+          "mode": "detailed"
+        },
+        "geometry": {
+          "gfa": 40000.0,
+          "floors": 15,
+          "floor_height": 3.6,
+          "aspect_ratio": 2.0,
+          "orientation": 0.0,
+          "wwr": 0.55,
+          "cond_ratio": 0.9
+        },
+        "envelope": {
+          "wall_u": 0.16,
+          "roof_u": 0.12,
+          "floor_u": 0.2,
+          "win_u": 1.0,
+          "shgc": 0.35,
+          "n50": 1.5
+        },
+        "systems": {
+          "heat_type": "gshp",
+          "heat_eff": 5.0,
+          "cool_type": "chiller",
+          "cool_cop": 7.0,
+          "sfp": 1.4,
+          "hr_eff": 0.75,
+          "economizer": false,
+          "dhw_type": "electric",
+          "dhw_eff": 0.95,
+          "lpd": 4.0,
+          "hvac_system": "doas_radiant"
+        }
+      },
+      "input_status": {
+        "geometry.gfa": "문헌(40,000 m²)",
+        "geometry.floors": "문헌(15층 내외)",
+        "envelope": "가정(BENG 이상)",
+        "systems.heat_type": "공식(ATES+히트펌프)",
+        "systems.cool_cop": "가정(ATES 직접냉방 포함 계절 COP)",
+        "systems.lpd": "가정(LED·PoE 조명)",
+        "systems.hvac_system": "가정(기후천장+공조기)"
+      },
+      "unknown": [
+        "실측 에너지 사용량(미공개)",
+        "PV 용량(kWp)",
+        "외피 상세",
+        "재실·플러그 부하",
+        "공사비"
+      ],
+      "observed": {
+        "site_eui_design": {
+          "value": 40.7,
+          "unit": "kWh/m²·yr",
+          "status": "설계(실측 아님)",
+          "note": "PV 차감 전 설계 최종에너지 상한값으로 해석 - 검증수준 낮음"
+        },
+        "breeam_score": {
+          "value": 98.36,
+          "unit": "%",
+          "status": "공식"
+        }
+      }
+    },
+    {
+      "id": "NL_CBS_OFFICE_STAT",
+      "name": "네덜란드 사무소(Kantoor: overig) 2,500~5,000 m², 1994년 이후 준공 평균 (CBS 에너지원단위)",
+      "role": "holdout",
+      "kind": "statistic",
+      "certification": {
+        "scheme": "-",
+        "grade": "-",
+        "score": null,
+        "status": "해당없음(재고 통계)"
+      },
+      "sources": [
+        {
+          "label": "CBS StatLine 83376NED 'Energiekentallen utiliteitsbouw dienstensector; bouwjaarklasse' (기준년 2012): Kantoor overig, 2,500~5,000 m², 1994년 이후 — 전력 81.2 kWh/m², 가스 9.7 m³/m²(기온보정)",
+          "url": "https://opendata.cbs.nl/ODataApi/odata/83376NED"
+        }
+      ],
+      "inputs": {
+        "project": {
+          "name": "NL 사무 재고 대표건물 (검증)",
+          "city_id": "NL_Utrecht",
+          "use": "office",
+          "project_type": "existing",
+          "public": false,
+          "mode": "detailed"
+        },
+        "geometry": {
+          "gfa": 4000.0,
+          "floors": 5,
+          "floor_height": 3.5,
+          "aspect_ratio": 2.0,
+          "orientation": 0.0,
+          "wwr": 0.4,
+          "cond_ratio": 0.9
+        },
+        "envelope": {
+          "wall_u": 0.35,
+          "roof_u": 0.3,
+          "floor_u": 0.4,
+          "win_u": 2.2,
+          "shgc": 0.55,
+          "n50": 4.0
+        },
+        "systems": {
+          "heat_type": "gas_boiler",
+          "heat_eff": 0.9,
+          "cool_type": "chiller",
+          "cool_cop": 3.0,
+          "sfp": 2.0,
+          "hr_eff": 0.0,
+          "economizer": false,
+          "dhw_type": "electric",
+          "dhw_eff": 0.95,
+          "lpd": 11.0,
+          "hvac_system": "fcu"
+        }
+      },
+      "input_status": {
+        "geometry": "가정(면적구간 중앙값)",
+        "envelope": "가정(1994~2012 Bouwbesluit 수준 Rc 2.5~3.5, HR++ 유리)",
+        "systems": "가정(가스보일러+냉동기)",
+        "systems.hvac_system": "가정(팬코일/유도유닛+공조기)"
+      },
+      "unknown": [
+        "개별 건물 특성",
+        "냉방 보급률",
+        "운영시간",
+        "공조방식"
+      ],
+      "observed": {
+        "electricity": {
+          "value": 81.2,
+          "unit": "kWh/m²·yr",
+          "status": "실측통계"
+        },
+        "gas": {
+          "value": 94.8,
+          "unit": "kWh/m²·yr",
+          "status": "실측통계",
+          "note": "9.7 m³/m² × 9.769 kWh/m³ (기온보정값)"
+        },
+        "site_eui": {
+          "value": 176.0,
+          "unit": "kWh/m²·yr",
+          "status": "실측통계"
+        }
+      }
+    },
+    {
+      "id": "US_ESTAR_MEDIAN",
+      "name": "미국 사무소 중앙값 (ENERGY STAR Portfolio Manager 기준, CBECS 기반)",
+      "role": "holdout",
+      "kind": "statistic",
+      "certification": {
+        "scheme": "-",
+        "grade": "-",
+        "score": null,
+        "status": "해당없음(재고 통계)"
+      },
+      "sources": [
+        {
+          "label": "ENERGY STAR 'U.S. National Median Table' (2024.8): Office 사이트 EUI 중앙값 67.3 kBtu/ft²",
+          "url": "https://portfoliomanager.energystar.gov/pdf/reference/US%20National%20Median%20Table.pdf"
+        }
+      ],
+      "inputs": {
+        "project": {
+          "name": "US 사무 재고 중앙값 대표건물 (검증)",
+          "city_id": "US_Washington",
+          "use": "office",
+          "project_type": "existing",
+          "public": false,
+          "mode": "detailed"
+        },
+        "geometry": {
+          "gfa": 10000.0,
+          "floors": 5,
+          "floor_height": 3.8,
+          "aspect_ratio": 1.5,
+          "orientation": 0.0,
+          "wwr": 0.35,
+          "cond_ratio": 0.9
+        },
+        "envelope": {
+          "wall_u": 0.6,
+          "roof_u": 0.35,
+          "floor_u": 0.6,
+          "win_u": 3.5,
+          "shgc": 0.55,
+          "n50": 7.0
+        },
+        "systems": {
+          "heat_type": "gas_boiler",
+          "heat_eff": 0.78,
+          "cool_type": "chiller",
+          "cool_cop": 2.8,
+          "sfp": 2.8,
+          "hr_eff": 0.0,
+          "economizer": true,
+          "dhw_type": "gas",
+          "dhw_eff": 0.78,
+          "lpd": 12.0,
+          "hvac_system": "vav_reheat"
+        }
+      },
+      "input_status": {
+        "geometry": "가정",
+        "envelope": "가정(1980~2000년대 재고)",
+        "systems": "가정",
+        "city": "가정(기후대 4A 대표: 워싱턴DC)",
+        "systems.hvac_system": "가정(CBECS 대형 사무 대표 VAV)"
+      },
+      "unknown": [
+        "전국 중앙값이므로 단일 기후·건물 특성 없음"
+      ],
+      "observed": {
+        "site_eui": {
+          "value": 212.3,
+          "unit": "kWh/m²·yr",
+          "status": "실측통계(전국 중앙값)"
+        }
+      }
+    }
+  ],
+  "score_benchmarks": [
+    {
+      "id": "GSEED_OFFICE_SCORES",
+      "name": "G-SEED 비주거 인증 4,704건(2016~2023) 업무시설 등급별 평균 총점·분야별 평균 득점",
+      "source": {
+        "label": "G-SEED Certification Status and Improvement Strategies for Non-residential Buildings (2016~2023), 한국태양에너지학회 논문집 - Table 8·9",
+        "url": "https://www.ksesjournal.co.kr/articles/xml/Y4vv/"
+      },
+      "status": "실측통계(인증 결과)",
+      "grade_avg_total": {
+        "최우수(그린1등급)": 80.89,
+        "우수(그린2등급)": 70.73,
+        "우량(그린3등급)": 61.06,
+        "일반(그린4등급)": 52.03
+      },
+      "category_max": {
+        "토지이용 및 교통": 10,
+        "에너지 및 환경오염": 30,
+        "재료 및 자원": 15,
+        "물순환 관리": 10,
+        "유지관리": 7,
+        "생태환경": 10,
+        "실내환경": 18
+      },
+      "category_avg_office": {
+        "토지이용 및 교통": 5.35,
+        "에너지 및 환경오염": 18.8,
+        "재료 및 자원": 10.43,
+        "물순환 관리": 6.63,
+        "유지관리": 6.5,
+        "생태환경": 2.7,
+        "실내환경": 10.21,
+        "혁신적인 설계": 1.6
+      }
+    }
+  ],
+  "cost_premium_benchmarks": [
+    {
+      "id": "KATS_2003",
+      "name": "Kats(2003) 미국 LEED 33개 건물 친환경 공사비 할증",
+      "source": {
+        "label": "Kats, G. 'The Costs and Financial Benefits of Green Buildings' (2003) - IEMA·HPAC·학술지 2차 인용",
+        "url": "https://www.iema.net/resources/news/2006/12/28/iema-green-buildings-improve-the-bottom-line"
+      },
+      "status": "문헌(2차 인용, 표본 소수·2003년)",
+      "premium_pct": {
+        "Certified": 0.66,
+        "Silver": 2.11,
+        "Gold": 1.82,
+        "Platinum": 6.5
+      },
+      "note": "LEED 2.x 시기 자료로 현행 v4.1/v5 및 기준선 강화(에너지코드 상향)와 차이가 있음"
+    }
+  ]
+}

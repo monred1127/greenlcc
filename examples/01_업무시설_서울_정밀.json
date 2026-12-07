@@ -1,0 +1,20 @@
+{
+  "project": {"name": "예제1 서울 업무시설 (가상 테스트 데이터)", "city_id": "KR_Seoul", "use": "office", "project_type": "new", "public": false, "mode": "detailed", "epw_override": null},
+  "geometry": {"gfa": 15000.0, "floors": 10, "floor_height": 4.0, "footprint": 1500.0, "aspect_ratio": 1.6, "orientation": 0.0, "wwr": 0.45, "cond_ratio": 0.88, "site_area": 3200.0},
+  "spaces": [
+    {"name": "사무공간", "use": "office", "area": 11500},
+    {"name": "근린생활(1층 상가)", "use": "retail", "area": 1500},
+    {"name": "공용·로비", "use": "office", "area": 2000}
+  ],
+  "operation": {"op_start": 8, "op_end": 19, "op_days": 250},
+  "envelope": {"wall_u": 0.24, "roof_u": 0.15, "floor_u": 0.20, "win_u": 1.5, "shgc": 0.45, "n50": 3.5, "materials": "콘크리트 + 외단열 EPS 100mm, 알루미늄 커튼월(로이복층)"},
+  "systems": {"heat_type": "gas_boiler", "heat_eff": 0.90, "cool_type": "chiller", "cool_cop": 4.2, "cool_iplv": 5.0, "sfp": 2.4, "hr_eff": 0.0, "economizer": false,
+              "dhw_type": "gas", "dhw_eff": 0.87, "lpd": 9.0, "epd": 11.0, "pv_kwp": 0.0, "heat_cap_kw": 900, "cool_cap_kw": 1800,
+              "vent_system": "AHU(정풍량) + FCU", "expected_elec_kwh": 1900000, "expected_fuel_kwh": 450000},
+  "datacenter": {"it_kw": null, "whitespace_m2": null, "it_utilization": null, "ups_eff": null, "pue_target": null, "supply_temp": 18.0},
+  "cost": {"construction_cost": 48000000000, "unit_overrides": {}},
+  "prices": {"elec_tariff": null, "custom_elec_kwh": null, "custom_demand_kw": null, "custom_gas_kwh": null, "include_vat": true},
+  "econ": {"discount_rate": 0.045, "inflation": 0.02, "escalation": "esc2", "custom_escalation": 0.03, "years": 30, "indirect": true, "rent_m2_year": 360000, "rent_premium_pct": 3.0, "value_premium_pct": 0.0},
+  "site": {"quality": "good"},
+  "cert": {"schemes": ["LEED_v5", "LEED_v41", "GSEED_2016", "BREEAM_NL_611"], "objective": "lcc", "lcc_years": 20}
+}

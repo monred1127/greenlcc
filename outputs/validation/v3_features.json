@@ -1,0 +1,260 @@
+{
+ "checks": 50,
+ "fails": [],
+ "skipped": [
+  "EnergyPlus 대조(--eplus 옵션으로 실행)",
+  "네덜란드 필지 조회(--net 옵션으로 실행)"
+ ],
+ "log": [
+  {
+   "ok": true,
+   "check": "UPV(5%,20년) = 12.4622 (재무 수식표 값)",
+   "detail": "12.4622"
+  },
+  {
+   "ok": true,
+   "check": "SIR = 손계산 값",
+   "detail": "1.4955 vs 1.4955"
+  },
+  {
+   "ok": true,
+   "check": "AIRR = (1+r)·SIR^(1/N)−1 손계산 값",
+   "detail": "7.134% vs 7.134%"
+  },
+  {
+   "ok": true,
+   "check": "순절감 NS = PV(절감) − PV(투자) = NPV (항등식)",
+   "detail": "49,546.5"
+  },
+  {
+   "ok": true,
+   "check": "단순 회수기간 = 투자 ÷ 연 절감",
+   "detail": "8.333년"
+  },
+  {
+   "ok": true,
+   "check": "PV(투자) = 초기 + 15년차 교체 − 20년차 잔존가치 손계산",
+   "detail": "122,975.7 vs 122,975.7"
+  },
+  {
+   "ok": true,
+   "check": "SIR(교체·유지비 포함) 손계산",
+   "detail": "1.1147"
+  },
+  {
+   "ok": true,
+   "check": "교체비·유지비가 있으면 SIR 감소(방향성)",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "미국 전력 배출계수 = eGRID2023 Rev2 770.884 lb/MWh 환산값",
+   "detail": "0.35"
+  },
+  {
+   "ok": true,
+   "check": "한국 전력 배출계수 = 0.4173 (2023 소비단, EG-TIPS 확인값)",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "내재탄소 사무소 벤치마크 = RIBA 원문 1400/970/750",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "내재탄소 주거 벤치마크 = RIBA 원문 1200/800/625",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "내재탄소 학교 벤치마크 = RIBA 원문 1000/675/540",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "KR_Seoul/house: 운영탄소 내역 합 = 기존 탄소배출량(일관성)",
+   "detail": "4.529 t/년"
+  },
+  {
+   "ok": true,
+   "check": "KR_Seoul/house: 합계 = 운영×기간 + 원단위×연면적",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "KR_Seoul/house: 기간이 길면 운영탄소만 증가",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "KR_Seoul/house: 2030 목표 수준 < 일반 수준",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "KR_Seoul/house: 직접 입력 원단위 반영",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "KR_Seoul/office: 운영탄소 내역 합 = 기존 탄소배출량(일관성)",
+   "detail": "206.390 t/년"
+  },
+  {
+   "ok": true,
+   "check": "KR_Seoul/office: 합계 = 운영×기간 + 원단위×연면적",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "KR_Seoul/office: 기간이 길면 운영탄소만 증가",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "KR_Seoul/office: 2030 목표 수준 < 일반 수준",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "KR_Seoul/office: 직접 입력 원단위 반영",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "US_Chicago/office: 운영탄소 내역 합 = 기존 탄소배출량(일관성)",
+   "detail": "143.027 t/년"
+  },
+  {
+   "ok": true,
+   "check": "US_Chicago/office: 합계 = 운영×기간 + 원단위×연면적",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "US_Chicago/office: 기간이 길면 운영탄소만 증가",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "US_Chicago/office: 2030 목표 수준 < 일반 수준",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "US_Chicago/office: 직접 입력 원단위 반영",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "NL_Amsterdam/residential: 운영탄소 내역 합 = 기존 탄소배출량(일관성)",
+   "detail": "116.842 t/년"
+  },
+  {
+   "ok": true,
+   "check": "NL_Amsterdam/residential: 합계 = 운영×기간 + 원단위×연면적",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "NL_Amsterdam/residential: 기간이 길면 운영탄소만 증가",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "NL_Amsterdam/residential: 2030 목표 수준 < 일반 수준",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "NL_Amsterdam/residential: 직접 입력 원단위 반영",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "태양광 3 kWp 추가 시 운영탄소 감소",
+   "detail": "4.53 → 2.83 t/년"
+  },
+  {
+   "ok": true,
+   "check": "대지 1,000 m², 건폐 60%·용적 250% → 최대 건축면적 600, 최대 연면적 2,500",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "최대 건폐로 용적률을 채우는 층수 = ceil(2500/600) = 5",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "모든 후보가 건폐율·용적률 한도 이내",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "후보 A: 5층 × 500 m² = 2,500 m² (용적률 100% 활용)",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "후보 D: 계획 1,800 m² → 최소 3층 × 600 m²",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "높이 한도 10 m(층고 3 m) → 3층 이하 후보만",
+   "detail": "[3]"
+  },
+  {
+   "ok": true,
+   "check": "높이 한도 때문에 용적률을 다 못 쓰는 경우: 3층 × 600 = 1,800 m²",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "계획 연면적이 용적률 상한 초과 → 불가 표시",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "대지면적·한도 누락 시 빈 목록(오류 없음)",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "간편 모드: 미국 VAV 업무시설에 패시브 수준 적용 시 EUI 감소(수정 전에는 증가)",
+   "detail": "177.7 → 125.8"
+  },
+  {
+   "ok": true,
+   "check": "기온 +2 K 파일: 모든 시간의 건구온도가 2.0 K 상승",
+   "detail": "평균 2.000 K"
+  },
+  {
+   "ok": true,
+   "check": "기온 상승 파일: 일사량은 변하지 않음",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "[quick] 기온이 오를수록 난방 요구량 감소",
+   "detail": "45.4 → 40.5 → 35.9 → 31.6"
+  },
+  {
+   "ok": true,
+   "check": "[quick] 기온이 오를수록 냉방 요구량 증가",
+   "detail": "55.9 → 64.5 → 73.8 → 83.8"
+  },
+  {
+   "ok": true,
+   "check": "[quick] 결과의 연평균 기온이 +2 K 반영",
+   "detail": ""
+  },
+  {
+   "ok": true,
+   "check": "민감도 해석 시 외피 사양을 현재 기후 기준값으로 고정",
+   "detail": ""
+  }
+ ]
+}

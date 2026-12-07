@@ -1,0 +1,5244 @@
+{
+  "_meta": {
+    "description": "친환경 인증제도 평가체계 DB. 새 인증제도는 같은 구조로 항목을 추가하면 자동으로 분석 대상에 포함됩니다.",
+    "kinds": {
+      "measure": "비용이 드는 이행 조치로 점수 획득 (levels: 점수별 필요 항목·수량)",
+      "site": "대지·입지 조건에 따라 결정 (사용자가 선택한 입지 수준 비율만큼 인정, 검토 필요)",
+      "energy_pct": "기준설계 대비 에너지비용·온실가스 평균 절감률(%) 기반",
+      "renewable_pct": "현장 신재생 발전량 / 전체 사이트 에너지 사용량(%)",
+      "electrification": "난방·급탕 연소설비 제거 여부",
+      "peak_reduction": "냉난방 피크부하 저감률(%)",
+      "kr_energy_grade": "건축물 에너지효율등급(1차에너지소요량 kWh/m²·년)에 따른 가중치",
+      "kr_renewable": "1차에너지 대비 신재생 공급비율(%)",
+      "beng2_reduction": "BENG 2(1차 화석에너지) 기준값 대비 저감률(%)",
+      "beng2_negative": "BENG 2 절대값(kWh/m²·년, 음수=순생산)",
+      "water": "기준 대비 상수 사용 저감률(%)",
+      "bems": "BEMS/계량 설치 여부",
+      "shading": "외부차양 설치 여부",
+      "lighting_ctrl": "조명 레벨/제어",
+      "low_carbon_source": "히트펌프·지열 등 저탄소 열원",
+      "rainwater": "빗물·중수 재이용",
+      "zeb_bonus": "제로에너지건축물 등급 가산"
+    },
+    "status_legend": {
+      "공식": "공식 문서에서 확인",
+      "추정": "공개 2차자료 또는 엔지니어링 추정 - 검토 필요"
+    }
+  },
+  "schemes": {
+    "LEED_v5": {
+      "family": "LEED",
+      "label": "LEED v5 BD+C: New Construction",
+      "version": "LEED v5 (2025.4 출시, 2026.7.1부터 BD+C 신규등록 v5만 허용 - 단 v4/v4.1 등록마감 2027.6.30으로 연장 보도)",
+      "countries": [
+        "KR",
+        "US",
+        "NL"
+      ],
+      "uses": {
+        "office": "적용",
+        "retail": "적용",
+        "residential": "적용(Multifamily는 별도 요건 - 검토 필요)",
+        "datacenter": "적용(Data Centers 적용지침 - 검토 필요)",
+        "house": "제한적(단독주택은 LEED Residential 체계 대상 - BD+C 항목으로 근사, 검토 필요)",
+        "education": "적용(BD+C: Schools 적용지침 - 음향 등 추가 필수조건 미반영)",
+        "hotel": "적용(BD+C: Hospitality 적용지침 - 검토 필요)",
+        "hospital": "적용(BD+C: Healthcare 적용지침 - 추가 필수조건 미반영)",
+        "warehouse": "적용(BD+C: Warehouses & Distribution Centers - 검토 필요)"
+      },
+      "project_types": [
+        "new",
+        "existing"
+      ],
+      "scoring": "sum",
+      "source": "USGBC 'LEED v5 Reference Guide for Building Design and Construction, November 2025 Edition' (항목·배점·필수조건, EAc1~EAc4·WEc2·MRc2 점수표, Appendix I Platinum 요건)",
+      "source_url": "https://www.usgbc.org/sites/default/files/2025-10/LEED%20v5%20BD+C%20Rating%20System_November%202025_clean.pdf",
+      "status": "공식(배점·점수표) / 프로그램 내 지표는 근사(미래 1차에너지 기준선=사용자 기준설계, PI 목표 미적용)",
+      "grades": [
+        {
+          "name": "Certified",
+          "min": 40
+        },
+        {
+          "name": "Silver",
+          "min": 50
+        },
+        {
+          "name": "Gold",
+          "min": 60
+        },
+        {
+          "name": "Platinum",
+          "min": 80,
+          "mins": {
+            "EAc1": 5,
+            "EAc3": 8,
+            "MRc2": 4
+          },
+          "renewable_total_pct": 100,
+          "note": "Appendix I(공식): EAc1 5점, EAc3 8점, EAc4 사이트에너지 100% 재생에너지(Tier 1~3 조합), MRc2 내재탄소 20% 저감 필수"
+        }
+      ],
+      "prereqs": [
+        {
+          "id": "IPp1",
+          "name": "Climate Resilience Assessment",
+          "items": [
+            [
+              "site_assessment",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "IPp2",
+          "name": "Human Impact Assessment",
+          "items": [
+            [
+              "site_assessment",
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "IPp3",
+          "name": "Carbon Assessment",
+          "items": [
+            [
+              "carbon_assessment",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "SSp1",
+          "name": "Minimized Site Disturbance",
+          "items": [
+            [
+              "construction_mgmt",
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "WEp1",
+          "name": "Water Metering and Reporting",
+          "items": [
+            [
+              "water_meter",
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "WEp2",
+          "name": "Minimum Water Efficiency",
+          "water_min": 20,
+          "status": "처방경로(최대 유량 기준) 충족을 절수 W1(30%) 이상으로 근사"
+        },
+        {
+          "id": "EAp1",
+          "name": "Operational Carbon Projection and Decarbonization Plan",
+          "items": [
+            [
+              "energy_model",
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "EAp2",
+          "name": "Minimum Energy Efficiency (ASHRAE 90.1-2019/2022 준수)",
+          "items": [
+            [
+              "energy_model",
+              0.5
+            ]
+          ],
+          "status": "공식: Appendix G 경로 시 PI ≤ PIt(재생에너지 포함)",
+          "pi_target": true
+        },
+        {
+          "id": "EAp3",
+          "name": "Fundamental Commissioning",
+          "items": [
+            [
+              "cx_fundamental",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "EAp4",
+          "name": "Energy Metering and Reporting",
+          "items": [
+            [
+              "metering",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "EAp5",
+          "name": "Fundamental Refrigerant Management",
+          "items": []
+        },
+        {
+          "id": "MRp1",
+          "name": "Planning for Zero Waste Operations",
+          "items": [
+            [
+              "zero_waste_plan",
+              1
+            ],
+            [
+              "recycle_storage",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "MRp2",
+          "name": "Quantify and Assess Embodied Carbon",
+          "items": [
+            [
+              "carbon_assessment",
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "EQp1",
+          "name": "Construction Management",
+          "items": [
+            [
+              "construction_mgmt",
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "EQp2",
+          "name": "Fundamental Air Quality",
+          "items": []
+        },
+        {
+          "id": "EQp3",
+          "name": "No Smoking or Vehicle Idling",
+          "items": []
+        }
+      ],
+      "credits": [
+        {
+          "id": "IPc1",
+          "name": "Integrative Design Process",
+          "cat": "IP",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "site_assessment",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "LTc1",
+          "name": "Sensitive Land Protection",
+          "cat": "LT",
+          "max": 1,
+          "kind": "site"
+        },
+        {
+          "id": "LTc2",
+          "name": "Equitable Development",
+          "cat": "LT",
+          "max": 2,
+          "kind": "site"
+        },
+        {
+          "id": "LTc3",
+          "name": "Compact and Connected Development",
+          "cat": "LT",
+          "max": 6,
+          "kind": "site"
+        },
+        {
+          "id": "LTc4a",
+          "name": "Transportation Demand Management (입지)",
+          "cat": "LT",
+          "max": 2,
+          "kind": "site"
+        },
+        {
+          "id": "LTc4b",
+          "name": "Transportation Demand Management (자전거 등)",
+          "cat": "LT",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "bicycle",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "LTc5",
+          "name": "Electric Vehicles",
+          "cat": "LT",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "ev_charging",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "ev_charging",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SSc1",
+          "name": "Biodiverse Habitat",
+          "cat": "SS",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "habitat",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "habitat",
+                  0.6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SSc2",
+          "name": "Accessible Outdoor Space",
+          "cat": "SS",
+          "max": 1,
+          "kind": "site"
+        },
+        {
+          "id": "SSc3",
+          "name": "Rainwater Management",
+          "cat": "SS",
+          "max": 3,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  1.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SSc4",
+          "name": "Enhanced Resilient Site Design",
+          "cat": "SS",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "flood_risk",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "flood_risk",
+                  1
+                ],
+                [
+                  "rainwater_mgmt",
+                  0.3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SSc5",
+          "name": "Heat Island Reduction",
+          "cat": "SS",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "heat_island",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "green_roof",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SSc6",
+          "name": "Light Pollution Reduction",
+          "cat": "SS",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "light_pollution",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WEc1",
+          "name": "Water Metering and Leak Detection",
+          "cat": "WE",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "water_meter",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WEc2",
+          "name": "Enhanced Water Efficiency (Opt.1 Whole-Project Water Use)",
+          "cat": "WE",
+          "max": 8,
+          "kind": "water",
+          "map": [
+            [
+              30,
+              1
+            ],
+            [
+              35,
+              2
+            ],
+            [
+              40,
+              3
+            ],
+            [
+              45,
+              4
+            ],
+            [
+              50,
+              5
+            ],
+            [
+              55,
+              6
+            ],
+            [
+              60,
+              7
+            ],
+            [
+              65,
+              8
+            ]
+          ],
+          "alt_water_bonus": 1,
+          "status": "공식 점수표(Table 1, 대체수원 사용 시 +1) / 저감률은 실내 위생기구 기준 근사"
+        },
+        {
+          "id": "EAc1",
+          "name": "Electrification",
+          "cat": "EA",
+          "max": 5,
+          "kind": "electrification",
+          "map": {
+            "3": 5,
+            "2": 3,
+            "1": 2,
+            "0": 1
+          },
+          "status": "공식(Opt.1 무연소 5점 / Opt.2 난방 2·급탕 1·조리·공정 1점) - 조리·공정설비 없음(1점 자동) 가정"
+        },
+        {
+          "id": "EAc2a",
+          "name": "Reduce Peak Thermal Loads (Opt.1 기밀·균형환기, Opt.2 열회수, Opt.4 피크부하)",
+          "cat": "EA",
+          "max": 4,
+          "kind": "leed5_peak",
+          "q50_max": 0.65,
+          "map_peak": [
+            [
+              10,
+              1
+            ],
+            [
+              20,
+              2
+            ],
+            [
+              30,
+              3
+            ]
+          ],
+          "status": "공식(Opt.1 0.65 L/s·m²@50Pa, Opt.2 전열 70%/현열 75%) / Opt.4는 피크부하 저감률로 근사"
+        },
+        {
+          "id": "EAc2b",
+          "name": "Reduce Peak Thermal Loads (Opt.3 Thermal Bridging)",
+          "cat": "EA",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "thermal_bridge",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EAc3",
+          "name": "Enhanced Energy Efficiency (Opt.2 Energy Simulation)",
+          "cat": "EA",
+          "max": 10,
+          "kind": "leed5_energy",
+          "map_excl": [
+            [
+              3,
+              1
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              12,
+              4
+            ],
+            [
+              15,
+              5
+            ],
+            [
+              18,
+              6
+            ],
+            [
+              21,
+              7
+            ],
+            [
+              24,
+              8
+            ],
+            [
+              27,
+              9
+            ],
+            [
+              30,
+              10
+            ]
+          ],
+          "map_incl": [
+            [
+              10,
+              1
+            ],
+            [
+              20,
+              2
+            ],
+            [
+              30,
+              3
+            ],
+            [
+              40,
+              4
+            ],
+            [
+              50,
+              5
+            ],
+            [
+              60,
+              6
+            ],
+            [
+              70,
+              7
+            ],
+            [
+              80,
+              8
+            ],
+            [
+              90,
+              9
+            ],
+            [
+              100,
+              10
+            ]
+          ],
+          "status": "공식(점수표·BPF) / 기준건물(BBP)은 90.1 Appendix G 근사모델(90.1-2004 외피·VAV재열·가스보일러)로 산정, PI 목표 PIt=(BBUE+BPF×BBRE)/BBP",
+          "bpf": {
+            "office": {
+              "0A": 0.62,
+              "0B": 0.63,
+              "1A": 0.61,
+              "1B": 0.62,
+              "2A": 0.58,
+              "2B": 0.6,
+              "3A": 0.57,
+              "3B": 0.62,
+              "3C": 0.55,
+              "4A": 0.55,
+              "4B": 0.61,
+              "4C": 0.57,
+              "5A": 0.58,
+              "5B": 0.61,
+              "5C": 0.59,
+              "6A": 0.58,
+              "6B": 0.6,
+              "7": 0.54,
+              "8": 0.58
+            },
+            "retail": {
+              "0A": 0.57,
+              "0B": 0.54,
+              "1A": 0.53,
+              "1B": 0.53,
+              "2A": 0.48,
+              "2B": 0.47,
+              "3A": 0.47,
+              "3B": 0.47,
+              "3C": 0.47,
+              "4A": 0.52,
+              "4B": 0.5,
+              "4C": 0.56,
+              "5A": 0.57,
+              "5B": 0.53,
+              "5C": 0.59,
+              "6A": 0.58,
+              "6B": 0.56,
+              "7": 0.53,
+              "8": 0.6
+            },
+            "residential": {
+              "0A": 0.74,
+              "0B": 0.69,
+              "1A": 0.73,
+              "1B": 0.7,
+              "2A": 0.73,
+              "2B": 0.7,
+              "3A": 0.71,
+              "3B": 0.7,
+              "3C": 0.63,
+              "4A": 0.7,
+              "4B": 0.71,
+              "4C": 0.69,
+              "5A": 0.68,
+              "5B": 0.7,
+              "5C": 0.7,
+              "6A": 0.68,
+              "6B": 0.68,
+              "7": 0.68,
+              "8": 0.74
+            },
+            "other": {
+              "0A": 0.65,
+              "0B": 0.62,
+              "1A": 0.64,
+              "1B": 0.62,
+              "2A": 0.57,
+              "2B": 0.54,
+              "3A": 0.57,
+              "3B": 0.56,
+              "3C": 0.58,
+              "4A": 0.59,
+              "4B": 0.57,
+              "4C": 0.6,
+              "5A": 0.6,
+              "5B": 0.59,
+              "5C": 0.65,
+              "6A": 0.62,
+              "6B": 0.62,
+              "7": 0.61,
+              "8": 0.64
+            }
+          },
+          "bpf_source": "LEED v5 BD+C Reference Guide (Nov 2025) EAc3 Table 5: ASHRAE 90.1-2019 Equivalent Building Performance Factors for a Future Source Energy Metric"
+        },
+        {
+          "id": "EAc4",
+          "name": "Renewable Energy (Tier 1 on-site)",
+          "cat": "EA",
+          "max": 5,
+          "kind": "leed5_renew_t1",
+          "map_capacity": [
+            [
+              10.8,
+              1
+            ],
+            [
+              21.6,
+              2
+            ]
+          ],
+          "map_pct": [
+            [
+              5,
+              1
+            ],
+            [
+              10,
+              2
+            ],
+            [
+              20,
+              3
+            ],
+            [
+              35,
+              4
+            ],
+            [
+              100,
+              5
+            ]
+          ],
+          "cap_group": "EAc4",
+          "group_max": 5,
+          "status": "공식(Table 1: A×10.8/21.6 W/m² 또는 사이트에너지 5/10/20/35/100%)"
+        },
+        {
+          "id": "EAc4b",
+          "name": "Renewable Energy (Tier 3 off-site 조달)",
+          "cat": "EA",
+          "max": 2,
+          "kind": "measure",
+          "green_power_tier": true,
+          "cap_group": "EAc4",
+          "group_max": 5,
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "green_power",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "green_power",
+                  1.0
+                ]
+              ]
+            }
+          ],
+          "status": "공식(Tier 3 50%→1, 100%→2; Tier1과 합산 최대 5점 - 합산 상한은 근사 미적용)"
+        },
+        {
+          "id": "EAc5",
+          "name": "Enhanced Commissioning",
+          "cat": "EA",
+          "max": 4,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "cx_enhanced",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "cx_enhanced",
+                  1
+                ],
+                [
+                  "cx_envelope",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EAc6",
+          "name": "Grid Interactive",
+          "cat": "EA",
+          "max": 2,
+          "kind": "measure",
+          "requires_B": 1,
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "dr_controls",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EAc7",
+          "name": "Enhanced Refrigerant Management",
+          "cat": "EA",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "refrigerant_lowgwp",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "refrigerant_lowgwp",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MRc1",
+          "name": "Building and Materials Reuse",
+          "cat": "MR",
+          "max": 3,
+          "kind": "measure",
+          "new_construction": false,
+          "levels": [
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "reuse_structure",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MRc2",
+          "name": "Reduce Embodied Carbon (Opt.1 WBLCA)",
+          "cat": "MR",
+          "max": 6,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "lca_study",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "lca_study",
+                  1
+                ],
+                [
+                  "low_carbon_mat",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "lca_study",
+                  1
+                ],
+                [
+                  "low_carbon_mat",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 5,
+              "items": [
+                [
+                  "lca_study",
+                  1
+                ],
+                [
+                  "low_carbon_mat",
+                  1.6
+                ]
+              ]
+            },
+            {
+              "pts": 6,
+              "items": [
+                [
+                  "lca_study",
+                  1
+                ],
+                [
+                  "low_carbon_mat",
+                  2.2
+                ]
+              ]
+            }
+          ],
+          "status": "공식 점수표(기준 2점, GWP 10%→3, 20%→4, 30%→5, 40%→6) / 저감률별 비용은 추정"
+        },
+        {
+          "id": "MRc3",
+          "name": "Low-Emitting Materials",
+          "cat": "MR",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "low_emitting",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "low_emitting",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MRc4",
+          "name": "Building Product Selection and Procurement",
+          "cat": "MR",
+          "max": 5,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "epd_products",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "epd_products",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 5,
+              "items": [
+                [
+                  "epd_products",
+                  1
+                ],
+                [
+                  "sourcing",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MRc5",
+          "name": "Construction and Demolition Waste Diversion",
+          "cat": "MR",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "waste_mgmt",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "waste_mgmt",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EQc1",
+          "name": "Enhanced Air Quality",
+          "cat": "EQ",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "iaq_enhanced",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EQc2",
+          "name": "Occupant Experience",
+          "cat": "EQ",
+          "max": 7,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "thermal_comfort",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "thermal_comfort",
+                  1
+                ],
+                [
+                  "daylight_study",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 6,
+              "items": [
+                [
+                  "thermal_comfort",
+                  1
+                ],
+                [
+                  "daylight_study",
+                  1
+                ],
+                [
+                  "acoustic",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 7,
+              "items": [
+                [
+                  "thermal_comfort",
+                  1
+                ],
+                [
+                  "daylight_study",
+                  1
+                ],
+                [
+                  "acoustic",
+                  1
+                ],
+                [
+                  "daylight_glazing",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EQc3",
+          "name": "Accessibility and Inclusion",
+          "cat": "EQ",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "accessibility",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EQc4",
+          "name": "Resilient Spaces",
+          "cat": "EQ",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "resilient_space",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EQc5",
+          "name": "Air Quality Testing and Monitoring",
+          "cat": "EQ",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "iaq_testing",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "iaq_testing",
+                  1
+                ],
+                [
+                  "iaq_monitoring",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "PRc1",
+          "name": "Project Priorities",
+          "cat": "PR",
+          "max": 9,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "innovation",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "innovation",
+                  2
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "innovation",
+                  3
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "innovation",
+                  4
+                ]
+              ]
+            },
+            {
+              "pts": 5,
+              "items": [
+                [
+                  "innovation",
+                  5
+                ]
+              ]
+            },
+            {
+              "pts": 6,
+              "items": [
+                [
+                  "innovation",
+                  6
+                ]
+              ]
+            },
+            {
+              "pts": 7,
+              "items": [
+                [
+                  "innovation",
+                  7
+                ]
+              ]
+            },
+            {
+              "pts": 8,
+              "items": [
+                [
+                  "innovation",
+                  8
+                ]
+              ]
+            },
+            {
+              "pts": 9,
+              "items": [
+                [
+                  "innovation",
+                  9
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "PRc2",
+          "name": "LEED AP",
+          "cat": "PR",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "accredited_pro",
+                  1
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "LEED_v41": {
+      "family": "LEED",
+      "label": "LEED v4.1 BD+C: New Construction",
+      "version": "LEED v4.1 (신규 등록 마감 2027.6.30 연장 보도 - 기존 등록 프로젝트·과도기용)",
+      "countries": [
+        "KR",
+        "US",
+        "NL"
+      ],
+      "uses": {
+        "office": "적용",
+        "retail": "적용(Retail 적용지침)",
+        "residential": "적용(Multifamily Midrise 등 별도 - 검토 필요)",
+        "datacenter": "적용(BD+C: Data Centers)",
+        "house": "제한적(단독주택은 LEED Residential 체계 대상 - BD+C 항목으로 근사, 검토 필요)",
+        "education": "적용(BD+C: Schools 적용지침 - 음향 등 추가 필수조건 미반영)",
+        "hotel": "적용(BD+C: Hospitality 적용지침 - 검토 필요)",
+        "hospital": "적용(BD+C: Healthcare 적용지침 - 추가 필수조건 미반영)",
+        "warehouse": "적용(BD+C: Warehouses & Distribution Centers - 검토 필요)"
+      },
+      "project_types": [
+        "new",
+        "existing"
+      ],
+      "scoring": "sum",
+      "source": "USGBC LEED v4.1 BD+C 평가체계(110점). EA Optimize Energy Performance 신축 점수구간(6%→1점 … 50%→18점) 및 Indoor Water Use(25%→1점 … 50%→6점)",
+      "status": "항목·배점: 공식 체계 기반 / 신재생 점수구간: 추정",
+      "grades": [
+        {
+          "name": "Certified",
+          "min": 40
+        },
+        {
+          "name": "Silver",
+          "min": 50
+        },
+        {
+          "name": "Gold",
+          "min": 60
+        },
+        {
+          "name": "Platinum",
+          "min": 80
+        }
+      ],
+      "prereqs": [
+        {
+          "id": "SSp1",
+          "name": "Construction Activity Pollution Prevention",
+          "items": [
+            [
+              "construction_mgmt",
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "WEp1",
+          "name": "Outdoor Water Use Reduction",
+          "items": []
+        },
+        {
+          "id": "WEp2",
+          "name": "Indoor Water Use Reduction (20%)",
+          "water_min": 20
+        },
+        {
+          "id": "WEp3",
+          "name": "Building-Level Water Metering",
+          "items": [
+            [
+              "water_meter",
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "EAp1",
+          "name": "Fundamental Commissioning and Verification",
+          "items": [
+            [
+              "cx_fundamental",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "EAp2",
+          "name": "Minimum Energy Performance (5%)",
+          "energy_min": 5,
+          "items": [
+            [
+              "energy_model",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "EAp3",
+          "name": "Building-Level Energy Metering",
+          "items": [
+            [
+              "metering",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "EAp4",
+          "name": "Fundamental Refrigerant Management",
+          "items": []
+        },
+        {
+          "id": "MRp1",
+          "name": "Storage and Collection of Recyclables",
+          "items": [
+            [
+              "recycle_storage",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "EQp1",
+          "name": "Minimum Indoor Air Quality Performance",
+          "items": []
+        },
+        {
+          "id": "EQp2",
+          "name": "Environmental Tobacco Smoke Control",
+          "items": []
+        }
+      ],
+      "credits": [
+        {
+          "id": "IPc1",
+          "name": "Integrative Process",
+          "cat": "IP",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "site_assessment",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "LTc2",
+          "name": "Sensitive Land Protection",
+          "cat": "LT",
+          "max": 1,
+          "kind": "site"
+        },
+        {
+          "id": "LTc3",
+          "name": "High Priority Site",
+          "cat": "LT",
+          "max": 2,
+          "kind": "site"
+        },
+        {
+          "id": "LTc4",
+          "name": "Surrounding Density and Diverse Uses",
+          "cat": "LT",
+          "max": 5,
+          "kind": "site"
+        },
+        {
+          "id": "LTc5",
+          "name": "Access to Quality Transit",
+          "cat": "LT",
+          "max": 5,
+          "kind": "site"
+        },
+        {
+          "id": "LTc6",
+          "name": "Bicycle Facilities",
+          "cat": "LT",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "bicycle",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "LTc7",
+          "name": "Reduced Parking Footprint",
+          "cat": "LT",
+          "max": 1,
+          "kind": "site"
+        },
+        {
+          "id": "LTc8",
+          "name": "Electric Vehicles",
+          "cat": "LT",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "ev_charging",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SSc1",
+          "name": "Site Assessment",
+          "cat": "SS",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "site_assessment",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SSc2",
+          "name": "Protect or Restore Habitat",
+          "cat": "SS",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "habitat",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "habitat",
+                  0.6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SSc3",
+          "name": "Open Space",
+          "cat": "SS",
+          "max": 1,
+          "kind": "site"
+        },
+        {
+          "id": "SSc4",
+          "name": "Rainwater Management",
+          "cat": "SS",
+          "max": 3,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  1.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SSc5",
+          "name": "Heat Island Reduction",
+          "cat": "SS",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "heat_island",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "green_roof",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "SSc6",
+          "name": "Light Pollution Reduction",
+          "cat": "SS",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "light_pollution",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WEc1",
+          "name": "Outdoor Water Use Reduction",
+          "cat": "WE",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "outdoor_water",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "outdoor_water",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WEc2",
+          "name": "Indoor Water Use Reduction",
+          "cat": "WE",
+          "max": 6,
+          "kind": "water",
+          "map": [
+            [
+              25,
+              1
+            ],
+            [
+              30,
+              2
+            ],
+            [
+              35,
+              3
+            ],
+            [
+              40,
+              4
+            ],
+            [
+              45,
+              5
+            ],
+            [
+              50,
+              6
+            ]
+          ]
+        },
+        {
+          "id": "WEc3",
+          "name": "Optimize Process Water Use",
+          "cat": "WE",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "water_meter",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "water_meter",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WEc4",
+          "name": "Water Metering",
+          "cat": "WE",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "water_meter",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EAc1",
+          "name": "Enhanced Commissioning",
+          "cat": "EA",
+          "max": 6,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "cx_enhanced",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "cx_enhanced",
+                  1
+                ],
+                [
+                  "submetering_adv",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 6,
+              "items": [
+                [
+                  "cx_enhanced",
+                  1
+                ],
+                [
+                  "submetering_adv",
+                  1
+                ],
+                [
+                  "cx_envelope",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EAc2",
+          "name": "Optimize Energy Performance",
+          "cat": "EA",
+          "max": 18,
+          "kind": "energy_pct",
+          "map": [
+            [
+              6,
+              1
+            ],
+            [
+              8,
+              2
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              12,
+              4
+            ],
+            [
+              14,
+              5
+            ],
+            [
+              16,
+              6
+            ],
+            [
+              18,
+              7
+            ],
+            [
+              20,
+              8
+            ],
+            [
+              22,
+              9
+            ],
+            [
+              24,
+              10
+            ],
+            [
+              26,
+              11
+            ],
+            [
+              29,
+              12
+            ],
+            [
+              32,
+              13
+            ],
+            [
+              35,
+              14
+            ],
+            [
+              38,
+              15
+            ],
+            [
+              42,
+              16
+            ],
+            [
+              46,
+              17
+            ],
+            [
+              50,
+              18
+            ]
+          ]
+        },
+        {
+          "id": "EAc3",
+          "name": "Advanced Energy Metering",
+          "cat": "EA",
+          "max": 1,
+          "kind": "bems",
+          "map": {
+            "0": 0,
+            "1": 1
+          }
+        },
+        {
+          "id": "EAc4",
+          "name": "Grid Harmonization",
+          "cat": "EA",
+          "max": 2,
+          "kind": "measure",
+          "requires_B": 1,
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "dr_controls",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EAc5",
+          "name": "Renewable Energy",
+          "cat": "EA",
+          "max": 5,
+          "kind": "renewable_pct",
+          "map": [
+            [
+              1,
+              1
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              10,
+              3
+            ],
+            [
+              15,
+              4
+            ],
+            [
+              20,
+              5
+            ]
+          ],
+          "status": "추정"
+        },
+        {
+          "id": "EAc6",
+          "name": "Enhanced Refrigerant Management",
+          "cat": "EA",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "refrigerant_lowgwp",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MRc1",
+          "name": "Building Life-Cycle Impact Reduction",
+          "cat": "MR",
+          "max": 5,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "lca_study",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "lca_study",
+                  1
+                ],
+                [
+                  "low_carbon_mat",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "lca_study",
+                  1
+                ],
+                [
+                  "low_carbon_mat",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MRc2",
+          "name": "BPDO - Environmental Product Declarations",
+          "cat": "MR",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "epd_products",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "epd_products",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MRc3",
+          "name": "BPDO - Sourcing of Raw Materials",
+          "cat": "MR",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "sourcing",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "sourcing",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MRc4",
+          "name": "BPDO - Material Ingredients",
+          "cat": "MR",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "sourcing",
+                  0.4
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "sourcing",
+                  0.8
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MRc5",
+          "name": "Construction and Demolition Waste Management",
+          "cat": "MR",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "waste_mgmt",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "waste_mgmt",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EQc1",
+          "name": "Enhanced Indoor Air Quality Strategies",
+          "cat": "EQ",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "iaq_enhanced",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "iaq_enhanced",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EQc2",
+          "name": "Low-Emitting Materials",
+          "cat": "EQ",
+          "max": 3,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "low_emitting",
+                  0.4
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "low_emitting",
+                  0.7
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "low_emitting",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EQc3",
+          "name": "Construction IAQ Management Plan",
+          "cat": "EQ",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "construction_mgmt",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EQc4",
+          "name": "Indoor Air Quality Assessment",
+          "cat": "EQ",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "iaq_testing",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EQc5",
+          "name": "Thermal Comfort",
+          "cat": "EQ",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "thermal_comfort",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EQc6",
+          "name": "Interior Lighting",
+          "cat": "EQ",
+          "max": 2,
+          "kind": "lighting_ctrl",
+          "map": {
+            "0": 0,
+            "1": 1,
+            "2": 2
+          }
+        },
+        {
+          "id": "EQc7",
+          "name": "Daylight",
+          "cat": "EQ",
+          "max": 3,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "daylight_study",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "daylight_study",
+                  1
+                ],
+                [
+                  "daylight_glazing",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "daylight_study",
+                  1
+                ],
+                [
+                  "daylight_glazing",
+                  2
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EQc8",
+          "name": "Quality Views",
+          "cat": "EQ",
+          "max": 1,
+          "kind": "site"
+        },
+        {
+          "id": "EQc9",
+          "name": "Acoustic Performance",
+          "cat": "EQ",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "acoustic",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "INc1",
+          "name": "Innovation",
+          "cat": "IN",
+          "max": 5,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "innovation",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "innovation",
+                  2
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "innovation",
+                  3
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "innovation",
+                  4
+                ]
+              ]
+            },
+            {
+              "pts": 5,
+              "items": [
+                [
+                  "innovation",
+                  5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "INc2",
+          "name": "LEED Accredited Professional",
+          "cat": "IN",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "accredited_pro",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "RPc1",
+          "name": "Regional Priority",
+          "cat": "RP",
+          "max": 4,
+          "kind": "site"
+        }
+      ]
+    },
+    "GSEED_2016": {
+      "family": "GSEED",
+      "label": "G-SEED 2016 비주거용 (녹색건축 인증, 신축·기존 등급기준 자동 적용)",
+      "version": "G-SEED 2016-5 v1 (녹색건축 인증기준 별표3·별표9). ※ 2026년 입법예고된 전면개정안(4개 전문분야 통합, 2027.7 시행 예정 보도)은 미반영",
+      "countries": [
+        "KR"
+      ],
+      "uses": {
+        "office": "적용(업무용 건축물)",
+        "retail": "적용(판매시설)",
+        "residential": "제한적(주거용 배점표 미구현 - 비주거 항목으로 근사, 점수기준만 주거용 적용)",
+        "datacenter": "제한적(일반건축물로 평가, IT부하 특성 미반영)",
+        "house": "제한적(단독주택 전용 배점표 미구현 - 비주거 항목으로 근사, 점수기준만 주거용 적용)",
+        "education": "적용(학교시설 - 일반건축물 항목으로 근사)",
+        "hotel": "적용(숙박시설 - 일반건축물 항목으로 근사)",
+        "hospital": "제한적(의료시설 - 일반건축물 항목으로 근사)",
+        "warehouse": "제한적(물류시설 - 일반건축물 항목으로 근사)"
+      },
+      "project_types": [
+        "new",
+        "existing"
+      ],
+      "scoring": "weighted",
+      "source": "녹색건축 인증기준 해설서 G-SEED 2016-5 v1 (신축 비주거용), 한국에너지기술연구원 배포본; 에너지성능 가중치(1++이상 1.0, 1+ 0.8, 1 0.6, 2 0.4)",
+      "source_url": "https://www.kier.re.kr/resources/doc/2016-5_v1_%EC%8B%A0%EC%B6%95_%EB%B9%84%EC%A3%BC%EA%B1%B0%EC%9A%A9_%EA%B1%B4%EC%B6%95%EB%AC%BC.pdf",
+      "status": "공식(항목 배점·등급기준) / 분야 배점 2차확인(논문) / 필수항목 최소등급·일부 가중치 대응은 추정",
+      "grades_by_type": {
+        "new_nonres": [
+          {
+            "name": "일반(그린4등급)",
+            "min": 50
+          },
+          {
+            "name": "우량(그린3등급)",
+            "min": 60
+          },
+          {
+            "name": "우수(그린2등급)",
+            "min": 70
+          },
+          {
+            "name": "최우수(그린1등급)",
+            "min": 80
+          }
+        ],
+        "new_res": [
+          {
+            "name": "일반(그린4등급)",
+            "min": 50
+          },
+          {
+            "name": "우량(그린3등급)",
+            "min": 58
+          },
+          {
+            "name": "우수(그린2등급)",
+            "min": 66
+          },
+          {
+            "name": "최우수(그린1등급)",
+            "min": 74
+          }
+        ],
+        "existing_nonres": [
+          {
+            "name": "일반(그린4등급)",
+            "min": 45
+          },
+          {
+            "name": "우량(그린3등급)",
+            "min": 55
+          },
+          {
+            "name": "우수(그린2등급)",
+            "min": 65
+          },
+          {
+            "name": "최우수(그린1등급)",
+            "min": 75
+          }
+        ],
+        "existing_res": [
+          {
+            "name": "일반(그린4등급)",
+            "min": 45
+          },
+          {
+            "name": "우량(그린3등급)",
+            "min": 53
+          },
+          {
+            "name": "우수(그린2등급)",
+            "min": 61
+          },
+          {
+            "name": "최우수(그린1등급)",
+            "min": 69
+          }
+        ]
+      },
+      "bonus_grades": [
+        "우수(그린2등급)",
+        "최우수(그린1등급)"
+      ],
+      "prereqs": [],
+      "credits": [
+        {
+          "id": "1.1",
+          "name": "기존대지의 생태학적 가치",
+          "cat": "토지이용 및 교통",
+          "max": 2,
+          "kind": "site"
+        },
+        {
+          "id": "1.2",
+          "name": "과도한 지하개발 지양",
+          "cat": "토지이용 및 교통",
+          "max": 3,
+          "kind": "site"
+        },
+        {
+          "id": "1.3",
+          "name": "토공사 절성토량 최소화",
+          "cat": "토지이용 및 교통",
+          "max": 2,
+          "kind": "site"
+        },
+        {
+          "id": "1.4",
+          "name": "일조권 간섭방지 대책의 타당성",
+          "cat": "토지이용 및 교통",
+          "max": 2,
+          "kind": "site"
+        },
+        {
+          "id": "1.6",
+          "name": "대중교통의 근접성",
+          "cat": "토지이용 및 교통",
+          "max": 2,
+          "kind": "site"
+        },
+        {
+          "id": "1.7",
+          "name": "자전거주차장 설치",
+          "cat": "토지이용 및 교통",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1.2,
+              "items": [
+                [
+                  "bicycle",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "bicycle",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2.1",
+          "name": "에너지 성능 (필수)",
+          "cat": "에너지 및 환경오염",
+          "max": 12,
+          "kind": "kr_energy_grade",
+          "required_min": 4.8,
+          "map": {
+            "1+++": 1.0,
+            "1++": 1.0,
+            "1+": 0.8,
+            "1": 0.6,
+            "2": 0.4,
+            "3": 0.0
+          },
+          "status": "가중치 공식 / 필수 최소등급(2등급) 추정"
+        },
+        {
+          "id": "2.2",
+          "name": "시험·조정·평가(TAB) 및 커미셔닝 실시",
+          "cat": "에너지 및 환경오염",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1.2,
+              "items": [
+                [
+                  "cx_fundamental",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "cx_fundamental",
+                  1
+                ],
+                [
+                  "cx_enhanced",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2.3",
+          "name": "에너지 모니터링 및 관리지원 장치",
+          "cat": "에너지 및 환경오염",
+          "max": 2,
+          "kind": "bems",
+          "map": {
+            "0": 0,
+            "1": 2
+          }
+        },
+        {
+          "id": "2.4",
+          "name": "조명에너지 절약",
+          "cat": "에너지 및 환경오염",
+          "max": 4,
+          "kind": "lighting_ctrl",
+          "map": {
+            "0": 0.8,
+            "1": 2.4,
+            "2": 4
+          },
+          "status": "레벨-가중치 대응 추정"
+        },
+        {
+          "id": "2.5",
+          "name": "신·재생에너지 이용",
+          "cat": "에너지 및 환경오염",
+          "max": 3,
+          "kind": "kr_renewable",
+          "map": [
+            [
+              1,
+              0.2
+            ],
+            [
+              3,
+              0.4
+            ],
+            [
+              5,
+              0.6
+            ],
+            [
+              7,
+              0.8
+            ],
+            [
+              10,
+              1.0
+            ]
+          ],
+          "status": "구간 추정"
+        },
+        {
+          "id": "2.6",
+          "name": "저탄소 에너지원 기술의 적용",
+          "cat": "에너지 및 환경오염",
+          "max": 1,
+          "kind": "low_carbon_source",
+          "map": {
+            "gshp": 1.0,
+            "ashp": 0.6,
+            "none": 0
+          },
+          "status": "추정"
+        },
+        {
+          "id": "2.7",
+          "name": "오존층 보호를 위한 특정물질의 사용 금지",
+          "cat": "에너지 및 환경오염",
+          "max": 3,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1.8,
+              "items": [
+                [
+                  "refrigerant_lowgwp",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "refrigerant_lowgwp",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "2.8",
+          "name": "냉방에너지 절감을 위한 일사조절 계획",
+          "cat": "에너지 및 환경오염",
+          "max": 2,
+          "kind": "shading",
+          "map": {
+            "0": 0,
+            "1": 2
+          }
+        },
+        {
+          "id": "3.1",
+          "name": "환경성선언 제품(EPD)의 사용",
+          "cat": "재료 및 자원",
+          "max": 4,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2.4,
+              "items": [
+                [
+                  "epd_products",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "epd_products",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.2",
+          "name": "저탄소 자재의 사용",
+          "cat": "재료 및 자원",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1.2,
+              "items": [
+                [
+                  "low_carbon_mat",
+                  0.4
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "low_carbon_mat",
+                  0.7
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.3",
+          "name": "자원순환 자재의 사용",
+          "cat": "재료 및 자원",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1.2,
+              "items": [
+                [
+                  "green_material",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "green_material",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.4",
+          "name": "유해물질 저감 자재의 사용",
+          "cat": "재료 및 자원",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1.2,
+              "items": [
+                [
+                  "low_emitting",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "low_emitting",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.5",
+          "name": "녹색건축자재의 적용 비율",
+          "cat": "재료 및 자원",
+          "max": 4,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2.4,
+              "items": [
+                [
+                  "green_material",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "green_material",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3.6",
+          "name": "재활용가능자원의 보관시설 설치 (필수)",
+          "cat": "재료 및 자원",
+          "max": 1,
+          "kind": "measure",
+          "required_min": 0.6,
+          "levels": [
+            {
+              "pts": 0.6,
+              "items": [
+                [
+                  "recycle_storage",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "recycle_storage",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4.1",
+          "name": "빗물관리",
+          "cat": "물순환 관리",
+          "max": 5,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 5,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  1.0
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4.2",
+          "name": "빗물 및 유출지하수 이용",
+          "cat": "물순환 관리",
+          "max": 4,
+          "kind": "rainwater",
+          "map": {
+            "0": 0,
+            "1": 4
+          }
+        },
+        {
+          "id": "4.3",
+          "name": "절수형 기기 사용 (필수)",
+          "cat": "물순환 관리",
+          "max": 3,
+          "kind": "water",
+          "required_min": 0.6,
+          "weighted": true,
+          "map": [
+            [
+              0,
+              0.2
+            ],
+            [
+              30,
+              0.6
+            ],
+            [
+              45,
+              0.8
+            ],
+            [
+              60,
+              1.0
+            ]
+          ],
+          "status": "저감률-가중치 대응 추정"
+        },
+        {
+          "id": "4.5",
+          "name": "물 사용량 모니터링",
+          "cat": "물순환 관리",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "water_meter",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5.1",
+          "name": "건설현장의 환경관리 계획",
+          "cat": "유지관리",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "construction_mgmt",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5.2",
+          "name": "운영·유지관리 문서 및 매뉴얼 제공 (필수)",
+          "cat": "유지관리",
+          "max": 2,
+          "kind": "measure",
+          "required_min": 1.2,
+          "levels": [
+            {
+              "pts": 1.2,
+              "items": [
+                [
+                  "om_manual",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "om_manual",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5.4",
+          "name": "녹색건축인증 관련 정보제공",
+          "cat": "유지관리",
+          "max": 3,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "info_provision",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6.2",
+          "name": "자연지반 녹지율",
+          "cat": "생태환경",
+          "max": 4,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1.6,
+              "items": [
+                [
+                  "habitat",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 2.4,
+              "items": [
+                [
+                  "habitat",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "habitat",
+                  0.8
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6.3",
+          "name": "생태면적률",
+          "cat": "생태환경",
+          "max": 6,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2.4,
+              "items": [
+                [
+                  "habitat",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 3.6,
+              "items": [
+                [
+                  "habitat",
+                  0.3
+                ],
+                [
+                  "green_roof",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 6,
+              "items": [
+                [
+                  "habitat",
+                  0.5
+                ],
+                [
+                  "green_roof",
+                  0.6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "6.4",
+          "name": "비오톱 조성",
+          "cat": "생태환경",
+          "max": 4,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2.4,
+              "items": [
+                [
+                  "habitat",
+                  0.2
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "habitat",
+                  0.4
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.1",
+          "name": "실내공기 오염물질 저방출 제품의 적용 (필수)",
+          "cat": "실내환경",
+          "max": 3,
+          "kind": "measure",
+          "required_min": 1.2,
+          "levels": [
+            {
+              "pts": 1.2,
+              "items": [
+                [
+                  "low_emitting",
+                  0.4
+                ]
+              ]
+            },
+            {
+              "pts": 1.8,
+              "items": [
+                [
+                  "low_emitting",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "low_emitting",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.2",
+          "name": "자연 환기성능 확보",
+          "cat": "실내환경",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "natural_vent",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.3",
+          "name": "외기 급·배기구의 설계",
+          "cat": "실내환경",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "iaq_enhanced",
+                  0.3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.5",
+          "name": "자동온도조절장치 설치 수준",
+          "cat": "실내환경",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1.2,
+              "items": [
+                [
+                  "thermal_comfort",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "thermal_comfort",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "7.8",
+          "name": "교통소음(도로, 철도)에 대한 실내·외 소음도",
+          "cat": "실내환경",
+          "max": 2,
+          "kind": "site"
+        },
+        {
+          "id": "7.10",
+          "name": "전용 휴게공간 조성",
+          "cat": "실내환경",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "lounge",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ID1",
+          "name": "[가산] 대안적 교통 관련 시설의 설치",
+          "cat": "혁신적인 설계",
+          "max": 1,
+          "bonus": true,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "ev_charging",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ID2",
+          "name": "[가산] 제로에너지건축물",
+          "cat": "혁신적인 설계",
+          "max": 3,
+          "bonus": true,
+          "kind": "zeb_bonus",
+          "map": {
+            "1": 3,
+            "2": 3,
+            "3": 2,
+            "4": 1,
+            "5": 1
+          },
+          "status": "등급별 가산점 추정"
+        },
+        {
+          "id": "ID3",
+          "name": "[가산] 건축물 전과정평가 수행",
+          "cat": "혁신적인 설계",
+          "max": 2,
+          "bonus": true,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "lca_study",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ID5",
+          "name": "[가산] 중수도 및 하·폐수처리수 재이용",
+          "cat": "혁신적인 설계",
+          "max": 1,
+          "bonus": true,
+          "kind": "rainwater",
+          "map": {
+            "0": 0,
+            "1": 1
+          }
+        },
+        {
+          "id": "ID6",
+          "name": "[가산] 녹색 건설현장 환경관리 수행",
+          "cat": "혁신적인 설계",
+          "max": 1,
+          "bonus": true,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "considerate",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ID9",
+          "name": "[가산] 녹색건축전문가의 설계 참여",
+          "cat": "혁신적인 설계",
+          "max": 1,
+          "bonus": true,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "accredited_pro",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ID10",
+          "name": "[가산] 혁신적인 녹색건축 계획 및 설계(심의)",
+          "cat": "혁신적인 설계",
+          "max": 3,
+          "bonus": true,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "green_design_review",
+                  1
+                ]
+              ]
+            }
+          ],
+          "requires_approval": true,
+          "status": "심의위원회 승인 필요 - 비용만으로 확보 불가하므로 기본 제외(화면에서 포함 선택 가능)"
+        }
+      ],
+      "category_weights": {
+        "토지이용 및 교통": 10,
+        "에너지 및 환경오염": 30,
+        "재료 및 자원": 15,
+        "물순환 관리": 10,
+        "유지관리": 7,
+        "생태환경": 10,
+        "실내환경": 18
+      },
+      "category_weights_source": "분야 배점(합 100점): G-SEED 2016 인증사례 분석 논문(한국태양에너지학회, 2016~2023 비주거 4,704건) Table 9의 분야별 배점 - 녹색건축 인증기준 별표(분야별 가중치) 원문 확인 권장"
+    },
+    "BREEAM_NL_611": {
+      "family": "BREEAM-NL",
+      "label": "BREEAM-NL Nieuwbouw en Renovatie v6.1.1 (Utiliteit)",
+      "version": "BREEAM-NL New Construction and Renovation Non-residential v6.1.1 (DGBC)",
+      "countries": [
+        "NL"
+      ],
+      "uses": {
+        "office": "적용(Office)",
+        "retail": "적용(Retail)",
+        "residential": "적용 불가(주거는 별도 체계 - 미구현)",
+        "datacenter": "제한적(Industrial/기타로 분류 - 검토 필요)",
+        "house": "적용 불가(주거는 별도 체계 - 미구현)",
+        "education": "적용(Onderwijs)",
+        "hotel": "제한적(Logies - 검토 필요)",
+        "hospital": "제한적(Gezondheidszorg - 검토 필요)",
+        "warehouse": "적용(Industrie/Logistiek)"
+      },
+      "project_types": [
+        "new",
+        "existing"
+      ],
+      "scoring": "weighted",
+      "category_weights": {
+        "MAN": 11,
+        "HEA": 19,
+        "ENE": 20,
+        "TRA": 6,
+        "WAT": 7,
+        "MAT": 13,
+        "WST": 6,
+        "LE": 8,
+        "POL": 10
+      },
+      "category_names": {
+        "MAN": "Management",
+        "HEA": "Health",
+        "ENE": "Energy",
+        "TRA": "Transport",
+        "WAT": "Water",
+        "MAT": "Materials",
+        "WST": "Waste",
+        "LE": "Land use & Ecology",
+        "POL": "Pollution",
+        "INN": "Innovation/EP"
+      },
+      "innovation_max_pct": 10,
+      "source": "BREEAM-NL New Construction and Renovation Non-residential v6.1.1 (ENG) - Table 4(최소요건), Table 6(항목별 크레딧), Table 7(가중치), 등급기준(Pass 25/Good 40/VG 55/Exc 70/Out 85%), ENE01 표 ENE01.1·01.2, WAT01 표 01.1",
+      "source_url": "https://www.breeam.nl/upload/files/Downloads/Engels/BREEAM-NL%20New%20Construction%20and%20Renovation%20Non-residential%20v6.1.1%20-%20ENG.pdf",
+      "status": "공식(등급·가중치·최소요건·ENE01·WAT01) / 기타 항목 이행비용·세부 대응은 추정. ENE01 기준값(GN41)은 BENG2 법정한도로 근사",
+      "grades": [
+        {
+          "name": "Pass",
+          "min": 25,
+          "mins": {
+            "MAN05b": 1,
+            "HEA02a": 1
+          }
+        },
+        {
+          "name": "Good",
+          "min": 40,
+          "mins": {
+            "MAN05b": 1,
+            "HEA02a": 1,
+            "ENE02": 1,
+            "WAT01": 1,
+            "WAT02": 1
+          }
+        },
+        {
+          "name": "Very Good",
+          "min": 55,
+          "mins": {
+            "MAN03b": 1,
+            "MAN04a": 1,
+            "MAN05b": 1,
+            "HEA02a": 1,
+            "HEA05a": 1,
+            "ENE01a": 3,
+            "ENE02": 1,
+            "WAT01": 1,
+            "WAT02": 1,
+            "WST01a": 1,
+            "LE04a": 1
+          }
+        },
+        {
+          "name": "Excellent",
+          "min": 70,
+          "mins": {
+            "MAN03b": 1,
+            "MAN03c": 1,
+            "MAN04a": 1,
+            "MAN04d": 1,
+            "MAN05b": 1,
+            "HEA02a": 1,
+            "HEA05a": 1,
+            "ENE01a": 6,
+            "ENE02": 1,
+            "WAT01": 1,
+            "WAT02": 1,
+            "MAT01a": 1,
+            "WST01a": 1,
+            "WST03": 1,
+            "LE04a": 1,
+            "POL03": 2
+          }
+        },
+        {
+          "name": "Outstanding",
+          "min": 85,
+          "mins": {
+            "MAN03b": 2,
+            "MAN03c": 1,
+            "MAN03d": 1,
+            "MAN04a": 1,
+            "MAN04d": 1,
+            "MAN05b": 1,
+            "HEA02a": 1,
+            "HEA05a": 1,
+            "ENE01a": 8,
+            "ENE02": 2,
+            "WAT01": 2,
+            "WAT02": 1,
+            "MAT01a": 1,
+            "WST01a": 1,
+            "WST01b": 2,
+            "WST03": 1,
+            "LE04a": 1,
+            "POL03": 3
+          },
+          "note": "Outstanding은 사례연구(case study) 제출 의무"
+        }
+      ],
+      "prereqs": [
+        {
+          "id": "MAN03-P",
+          "name": "MAN 03 합법 목재·지속가능성 매니저",
+          "items": [
+            [
+              "timber_legal",
+              1
+            ],
+            [
+              "sustainability_mgr",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "MAN04-P",
+          "name": "MAN 04 커미셔닝 계획",
+          "items": [
+            [
+              "cx_fundamental",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "HEA04-P",
+          "name": "HEA 04 실내공기질 최소요건",
+          "items": [
+            [
+              "iaq_enhanced",
+              0.3
+            ]
+          ]
+        },
+        {
+          "id": "ENE01-P",
+          "name": "ENE 01 에너지 컨셉 수립",
+          "items": [
+            [
+              "low_carbon_design",
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "WST01-P",
+          "name": "WST 01 시공사·폐기물업체 인증서",
+          "items": [
+            [
+              "waste_mgmt",
+              0.2
+            ]
+          ]
+        },
+        {
+          "id": "WST05-P",
+          "name": "WST 05 홍수위험평가",
+          "items": [
+            [
+              "flood_risk",
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "LE-P",
+          "name": "LE 02/04/05 자연보고서(생태전문가)",
+          "items": [
+            [
+              "ecologist",
+              1
+            ]
+          ]
+        },
+        {
+          "id": "POL03-P",
+          "name": "POL 03 유수분리기·배수계획",
+          "items": [
+            [
+              "drainage_plan",
+              1
+            ]
+          ]
+        }
+      ],
+      "credits": [
+        {
+          "id": "MAN01",
+          "name": "Project brief and design",
+          "cat": "MAN",
+          "max": 4,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "sustainability_mgr",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "sustainability_mgr",
+                  0.5
+                ],
+                [
+                  "site_assessment",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAN02",
+          "name": "Life cycle cost and service life planning",
+          "cat": "MAN",
+          "max": 4,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "lcc_study",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "lcc_study",
+                  1
+                ],
+                [
+                  "durability",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAN03a",
+          "name": "Responsible construction (crit. 4-6)",
+          "cat": "MAN",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "considerate",
+                  0.4
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAN03b",
+          "name": "Considerate construction (crit. 7)",
+          "cat": "MAN",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "considerate",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "considerate",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAN03c",
+          "name": "Utility consumption (crit. 8-13)",
+          "cat": "MAN",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "construction_mgmt",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAN03d",
+          "name": "Transport of materials/waste (crit. 14-16)",
+          "cat": "MAN",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "construction_mgmt",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAN04a",
+          "name": "Commissioning (crit. 5)",
+          "cat": "MAN",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "cx_enhanced",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAN04b",
+          "name": "Commissioning building services (crit. 6)",
+          "cat": "MAN",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "cx_enhanced",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAN04c",
+          "name": "Envelope testing (crit. 7)",
+          "cat": "MAN",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "cx_envelope",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAN04d",
+          "name": "Handover (crit. 8-9)",
+          "cat": "MAN",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "om_manual",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAN05a",
+          "name": "Aftercare support (crit. 1-2)",
+          "cat": "MAN",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "aftercare",
+                  0.4
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAN05b",
+          "name": "Seasonal commissioning (crit. 3)",
+          "cat": "MAN",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "aftercare",
+                  0.3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAN05c",
+          "name": "Post-occupancy evaluation (crit. 4-5)",
+          "cat": "MAN",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "aftercare",
+                  0.3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA01",
+          "name": "Natural light",
+          "cat": "HEA",
+          "max": 4,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "daylight_study",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "daylight_study",
+                  1
+                ],
+                [
+                  "daylight_glazing",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA02a",
+          "name": "Artificial lighting (crit. 1-3)",
+          "cat": "HEA",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "daylight_study",
+                  0.3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA02b",
+          "name": "Lighting controls (crit. 4-5)",
+          "cat": "HEA",
+          "max": 1,
+          "kind": "lighting_ctrl",
+          "map": {
+            "0": 0,
+            "1": 0,
+            "2": 1
+          }
+        },
+        {
+          "id": "HEA03",
+          "name": "Non-visual effects of light",
+          "cat": "HEA",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "daylight_study",
+                  0.3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA04a",
+          "name": "Indoor air quality plan (crit. 1-10)",
+          "cat": "HEA",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "iaq_enhanced",
+                  0.7
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA04b",
+          "name": "Emissions from products (crit. 11-15)",
+          "cat": "HEA",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "low_emitting",
+                  0.6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA04c",
+          "name": "Post-construction IAQ measurement (crit. 16)",
+          "cat": "HEA",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "iaq_testing",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA04d",
+          "name": "IAQ monitoring (crit. 17-20)",
+          "cat": "HEA",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "iaq_monitoring",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA05a",
+          "name": "Thermal modelling (crit. 1-3)",
+          "cat": "HEA",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "thermal_comfort",
+                  0.4
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA05b",
+          "name": "Adaptability for climate change (crit. 5-7)",
+          "cat": "HEA",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "thermal_comfort",
+                  0.3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA05c",
+          "name": "Thermal zoning and controls (crit. 8-11)",
+          "cat": "HEA",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "thermal_comfort",
+                  0.6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA06",
+          "name": "Acoustic performance",
+          "cat": "HEA",
+          "max": 4,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "acoustic",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "acoustic",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "acoustic",
+                  0.8
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "acoustic",
+                  1.1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA07",
+          "name": "Safe and accessible design",
+          "cat": "HEA",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "accessibility",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "accessibility",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA10",
+          "name": "HEA 10 (v6.1.1 Table 6 항목, 세부요건 검토 필요)",
+          "cat": "HEA",
+          "max": 2,
+          "kind": "measure",
+          "status": "검토 필요",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "iaq_monitoring",
+                  0.5
+                ],
+                [
+                  "thermal_comfort",
+                  0.3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "HEA11",
+          "name": "HEA 11 (v6.1.1 Table 6 항목, 세부요건 검토 필요)",
+          "cat": "HEA",
+          "max": 1,
+          "kind": "measure",
+          "status": "검토 필요",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "accessibility",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ENE01a",
+          "name": "Energy demand & primary fossil energy (BENG 2 reduction)",
+          "cat": "ENE",
+          "max": 10,
+          "kind": "beng2_reduction",
+          "map": [
+            [
+              10,
+              1
+            ],
+            [
+              20,
+              2
+            ],
+            [
+              30,
+              3
+            ],
+            [
+              40,
+              4
+            ],
+            [
+              50,
+              5
+            ],
+            [
+              60,
+              6
+            ],
+            [
+              70,
+              7
+            ],
+            [
+              80,
+              8
+            ],
+            [
+              90,
+              9
+            ],
+            [
+              100,
+              10
+            ]
+          ],
+          "map_renovation": [
+            [
+              8,
+              1
+            ],
+            [
+              16,
+              2
+            ],
+            [
+              24,
+              3
+            ],
+            [
+              32,
+              4
+            ],
+            [
+              40,
+              5
+            ],
+            [
+              48,
+              6
+            ],
+            [
+              56,
+              7
+            ],
+            [
+              64,
+              8
+            ],
+            [
+              72,
+              9
+            ],
+            [
+              80,
+              10
+            ]
+          ],
+          "beng1_min_reduction": 10
+        },
+        {
+          "id": "ENE01b",
+          "name": "No primary fossil energy use (BENG 2 ≤ 0)",
+          "cat": "ENE",
+          "max": 5,
+          "kind": "beng2_negative",
+          "map": [
+            [
+              -10,
+              1
+            ],
+            [
+              -20,
+              2
+            ],
+            [
+              -30,
+              3
+            ],
+            [
+              -40,
+              4
+            ],
+            [
+              -50,
+              5
+            ]
+          ]
+        },
+        {
+          "id": "ENE02",
+          "name": "Energy monitoring",
+          "cat": "ENE",
+          "max": 2,
+          "kind": "bems",
+          "map": {
+            "0": 0,
+            "1": 2
+          }
+        },
+        {
+          "id": "ENE03",
+          "name": "External lighting",
+          "cat": "ENE",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "ext_lighting_eff",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ENE04a",
+          "name": "Low carbon design - passive (shading)",
+          "cat": "ENE",
+          "max": 1,
+          "kind": "shading",
+          "map": {
+            "0": 0,
+            "1": 1
+          }
+        },
+        {
+          "id": "ENE04b",
+          "name": "Low carbon design - feasibility study",
+          "cat": "ENE",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "low_carbon_design",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ENE06",
+          "name": "Energy efficient transport systems",
+          "cat": "ENE",
+          "max": 3,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "lifts_eff",
+                  0.4
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "lifts_eff",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ENE08",
+          "name": "Energy efficient equipment",
+          "cat": "ENE",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "equipment_eff",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ENE10",
+          "name": "ENE 10 (v6.1.1 Table 6 항목, 세부요건 검토 필요)",
+          "cat": "ENE",
+          "max": 3,
+          "kind": "measure",
+          "status": "검토 필요",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "low_carbon_design",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "low_carbon_design",
+                  0.8
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "TRA01",
+          "name": "Public transport accessibility",
+          "cat": "TRA",
+          "max": 5,
+          "kind": "site"
+        },
+        {
+          "id": "TRA02",
+          "name": "Proximity to amenities",
+          "cat": "TRA",
+          "max": 1,
+          "kind": "site"
+        },
+        {
+          "id": "TRA03",
+          "name": "Alternative modes of transport",
+          "cat": "TRA",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "bicycle",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "TRA04",
+          "name": "Maximum car parking capacity",
+          "cat": "TRA",
+          "max": 2,
+          "kind": "site"
+        },
+        {
+          "id": "TRA05",
+          "name": "Transport plan",
+          "cat": "TRA",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "site_assessment",
+                  0.3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WAT01",
+          "name": "Water consumption",
+          "cat": "WAT",
+          "max": 5,
+          "kind": "water",
+          "map": [
+            [
+              15,
+              1
+            ],
+            [
+              30,
+              2
+            ],
+            [
+              45,
+              3
+            ],
+            [
+              60,
+              4
+            ],
+            [
+              75,
+              5
+            ]
+          ]
+        },
+        {
+          "id": "WAT02",
+          "name": "Water monitoring",
+          "cat": "WAT",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "water_meter",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WAT03",
+          "name": "Water leak detection and prevention",
+          "cat": "WAT",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "water_meter",
+                  0.4
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "water_meter",
+                  0.8
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WAT04",
+          "name": "Water efficient equipment",
+          "cat": "WAT",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "outdoor_water",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAT01a",
+          "name": "Environmental impact of materials (MPG, crit. 1-2)",
+          "cat": "MAT",
+          "max": 5,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "lca_study",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "lca_study",
+                  1
+                ],
+                [
+                  "low_carbon_mat",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 5,
+              "items": [
+                [
+                  "lca_study",
+                  1
+                ],
+                [
+                  "low_carbon_mat",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAT01b",
+          "name": "Environmental impact (crit. 3-4)",
+          "cat": "MAT",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "epd_products",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAT01c",
+          "name": "Environmental impact (crit. 5-6)",
+          "cat": "MAT",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "epd_products",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAT02a",
+          "name": "Whole life carbon (crit. 1)",
+          "cat": "MAT",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "carbon_assessment",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAT02b",
+          "name": "Embodied carbon reduction (crit. 2)",
+          "cat": "MAT",
+          "max": 3,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "low_carbon_mat",
+                  0.8
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAT03",
+          "name": "Responsible sourcing",
+          "cat": "MAT",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "sourcing",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAT05",
+          "name": "Designing for durability and resilience",
+          "cat": "MAT",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "durability",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAT06",
+          "name": "Material efficiency",
+          "cat": "MAT",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "green_material",
+                  0.3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "MAT07",
+          "name": "Design for re-assembly",
+          "cat": "MAT",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "adaptability",
+                  0.5
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "adaptability",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WST01a",
+          "name": "Construction waste (crit. 2-9)",
+          "cat": "WST",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "waste_mgmt",
+                  0.6
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WST01b",
+          "name": "Construction waste - high diversion (crit. 10-11)",
+          "cat": "WST",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "waste_mgmt",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WST03",
+          "name": "Storage space for recyclable waste",
+          "cat": "WST",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "recycle_storage",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WST04",
+          "name": "Speculative finishes",
+          "cat": "WST",
+          "max": 1,
+          "kind": "site"
+        },
+        {
+          "id": "WST05",
+          "name": "Adaptation to climate change",
+          "cat": "WST",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "flood_risk",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "WST06",
+          "name": "Adaptive capacity",
+          "cat": "WST",
+          "max": 3,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "adaptability",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "adaptability",
+                  0.8
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "LE01",
+          "name": "Site selection and healthy soil",
+          "cat": "LE",
+          "max": 4,
+          "kind": "site"
+        },
+        {
+          "id": "LE02",
+          "name": "Ecological value of site",
+          "cat": "LE",
+          "max": 2,
+          "kind": "site"
+        },
+        {
+          "id": "LE04a",
+          "name": "Nature-inclusive site (crit. 2-3)",
+          "cat": "LE",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "habitat",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "habitat",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "LE04b",
+          "name": "Nature-inclusive site (crit. 4-5)",
+          "cat": "LE",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "habitat",
+                  0.5
+                ],
+                [
+                  "green_roof",
+                  0.3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "LE05",
+          "name": "Long term impact on biodiversity",
+          "cat": "LE",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "ecologist",
+                  0.5
+                ],
+                [
+                  "habitat",
+                  0.2
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "POL01",
+          "name": "Impact of refrigerants",
+          "cat": "POL",
+          "max": 3,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "refrigerant_lowgwp",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "POL02",
+          "name": "NOx emissions",
+          "cat": "POL",
+          "max": 2,
+          "kind": "electrification",
+          "map": {
+            "3": 2,
+            "2": 1,
+            "1": 1,
+            "0": 0
+          },
+          "status": "연소설비 없으면 만점으로 근사(추정)"
+        },
+        {
+          "id": "POL03",
+          "name": "Surface water run-off",
+          "cat": "POL",
+          "max": 4,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  0.3
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  0.6
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  1.0
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "rainwater_mgmt",
+                  1.0
+                ],
+                [
+                  "green_roof",
+                  0.5
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "POL04",
+          "name": "Reduction of light pollution",
+          "cat": "POL",
+          "max": 2,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "light_pollution",
+                  1
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "POL05",
+          "name": "Reduction of noise pollution",
+          "cat": "POL",
+          "max": 1,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "acoustic",
+                  0.3
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "INN",
+          "name": "Innovation / Exemplary performance (1 credit = 1%)",
+          "cat": "INN",
+          "max": 5,
+          "kind": "measure",
+          "levels": [
+            {
+              "pts": 1,
+              "items": [
+                [
+                  "innovation",
+                  1
+                ]
+              ]
+            },
+            {
+              "pts": 2,
+              "items": [
+                [
+                  "innovation",
+                  2
+                ]
+              ]
+            },
+            {
+              "pts": 3,
+              "items": [
+                [
+                  "innovation",
+                  3
+                ]
+              ]
+            },
+            {
+              "pts": 4,
+              "items": [
+                [
+                  "innovation",
+                  4
+                ]
+              ]
+            },
+            {
+              "pts": 5,
+              "items": [
+                [
+                  "innovation",
+                  5
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

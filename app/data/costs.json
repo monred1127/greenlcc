@@ -1,0 +1,766 @@
+{
+  "_meta": {
+    "description": "비에너지 인증항목 이행 비용 및 인증 절차 비용. basis: gfa=연면적(m²), site=대지 외부면적(m²), roof=지붕(m²), fixed=건당, kw_cool=냉방용량(kW), annual_mwh=연간 전력(MWh)당 매년",
+    "base_year": "2025-2026",
+    "status": "추정",
+    "warning": "아래 단가는 공개자료 범위에 기반한 엔지니어링 추정입니다. 실제 견적·조달 실적단가로 교체해야 하며, 보고서에는 '추정' 항목으로 표시됩니다."
+  },
+  "items": {
+    "cx_fundamental": {
+      "name": "기본 커미셔닝/TAB (Fundamental Cx)",
+      "basis": "gfa",
+      "price": {
+        "KR": 3000,
+        "US": 4,
+        "NL": 3
+      }
+    },
+    "cx_enhanced": {
+      "name": "강화 커미셔닝 (Enhanced Cx)",
+      "basis": "gfa",
+      "price": {
+        "KR": 5000,
+        "US": 6,
+        "NL": 5
+      }
+    },
+    "cx_envelope": {
+      "name": "외피 커미셔닝 (Envelope Cx)",
+      "basis": "gfa",
+      "price": {
+        "KR": 3000,
+        "US": 4,
+        "NL": 3
+      }
+    },
+    "energy_model": {
+      "name": "에너지 시뮬레이션 보고서 (Energy modeling)",
+      "basis": "fixed",
+      "price": {
+        "KR": 20000000,
+        "US": 25000,
+        "NL": 15000
+      }
+    },
+    "metering": {
+      "name": "건물 단위 에너지 계량·보고 (Metering)",
+      "basis": "fixed",
+      "price": {
+        "KR": 15000000,
+        "US": 15000,
+        "NL": 10000
+      }
+    },
+    "submetering_adv": {
+      "name": "고급 에너지 계량 (Advanced metering)",
+      "basis": "gfa",
+      "price": {
+        "KR": 2000,
+        "US": 2,
+        "NL": 2
+      }
+    },
+    "dr_controls": {
+      "name": "수요반응/그리드 연계 제어 (Demand response)",
+      "basis": "fixed",
+      "price": {
+        "KR": 20000000,
+        "US": 20000,
+        "NL": 15000
+      }
+    },
+    "refrigerant_lowgwp": {
+      "name": "저GWP 냉매 설비 (Low-GWP refrigerant)",
+      "basis": "kw_cool",
+      "price": {
+        "KR": 20000,
+        "US": 20,
+        "NL": 18
+      }
+    },
+    "water_meter": {
+      "name": "용도별 수도 계량·누수감지 (Water metering)",
+      "basis": "fixed",
+      "price": {
+        "KR": 5000000,
+        "US": 6000,
+        "NL": 4000
+      }
+    },
+    "outdoor_water": {
+      "name": "절수형 조경/관개 (Outdoor water)",
+      "basis": "site",
+      "price": {
+        "KR": 5000,
+        "US": 5,
+        "NL": 4
+      }
+    },
+    "low_emitting": {
+      "name": "저방출 자재 적용 (Low-emitting materials)",
+      "basis": "gfa",
+      "price": {
+        "KR": 5000,
+        "US": 5,
+        "NL": 4
+      }
+    },
+    "epd_products": {
+      "name": "EPD·친환경 인증 자재 조달 (EPD products)",
+      "basis": "gfa",
+      "price": {
+        "KR": 2000,
+        "US": 5,
+        "NL": 4
+      },
+      "note": "KR 단가 하향(2026-11-01 검증): 실제 G-SEED 업무시설 인증 4,704건 분석에서 재료·자원 분야 평균 득점률 69.5%로 대부분 사업이 일반 자재선정·증빙 수준에서 득점 → 기존 추정단가 과대로 판단"
+    },
+    "sourcing": {
+      "name": "책임있는 자재 조달·원자재 정보 (Sourcing/Ingredients)",
+      "basis": "gfa",
+      "price": {
+        "KR": 1000,
+        "US": 3,
+        "NL": 3
+      },
+      "note": "KR 단가 하향(2026-11-01 검증): 실제 G-SEED 업무시설 인증 4,704건 분석에서 재료·자원 분야 평균 득점률 69.5%로 대부분 사업이 일반 자재선정·증빙 수준에서 득점 → 기존 추정단가 과대로 판단"
+    },
+    "low_carbon_mat": {
+      "name": "저탄소 콘크리트·철강 (내재탄소 저감 ~20%)",
+      "basis": "gfa",
+      "price": {
+        "KR": 6000,
+        "US": 18,
+        "NL": 14
+      },
+      "note": "KR 단가 하향(2026-11-01 검증): 실제 G-SEED 업무시설 인증 4,704건 분석에서 재료·자원 분야 평균 득점률 69.5%로 대부분 사업이 일반 자재선정·증빙 수준에서 득점 → 기존 추정단가 과대로 판단"
+    },
+    "lca_study": {
+      "name": "건축물 전과정평가 LCA (Whole-building LCA)",
+      "basis": "fixed",
+      "price": {
+        "KR": 15000000,
+        "US": 20000,
+        "NL": 12000
+      }
+    },
+    "green_material": {
+      "name": "녹색건축자재·자원순환 자재 적용",
+      "basis": "gfa",
+      "price": {
+        "KR": 2500,
+        "US": 7,
+        "NL": 6
+      },
+      "note": "KR 단가 하향(2026-11-01 검증): 실제 G-SEED 업무시설 인증 4,704건 분석에서 재료·자원 분야 평균 득점률 69.5%로 대부분 사업이 일반 자재선정·증빙 수준에서 득점 → 기존 추정단가 과대로 판단"
+    },
+    "waste_mgmt": {
+      "name": "건설폐기물 관리·재활용 (C&D waste)",
+      "basis": "gfa",
+      "price": {
+        "KR": 3000,
+        "US": 3,
+        "NL": 2
+      }
+    },
+    "recycle_storage": {
+      "name": "재활용품 보관시설 (Recycling storage)",
+      "basis": "fixed",
+      "price": {
+        "KR": 5000000,
+        "US": 5000,
+        "NL": 4000
+      }
+    },
+    "bicycle": {
+      "name": "자전거 보관·샤워시설 (Bicycle facilities)",
+      "basis": "gfa",
+      "price": {
+        "KR": 1500,
+        "US": 2,
+        "NL": 1
+      }
+    },
+    "ev_charging": {
+      "name": "전기차 충전설비 (EV charging)",
+      "basis": "gfa",
+      "price": {
+        "KR": 3000,
+        "US": 3,
+        "NL": 3
+      }
+    },
+    "rainwater_mgmt": {
+      "name": "빗물관리 LID (투수포장·저류) (Rainwater management)",
+      "basis": "site",
+      "price": {
+        "KR": 40000,
+        "US": 35,
+        "NL": 30
+      }
+    },
+    "green_roof": {
+      "name": "옥상녹화 (Green roof)",
+      "basis": "roof",
+      "price": {
+        "KR": 120000,
+        "US": 150,
+        "NL": 90
+      },
+      "maint_pct": 0.015
+    },
+    "heat_island": {
+      "name": "열섬저감 (고반사 지붕·포장) (Heat island)",
+      "basis": "roof",
+      "price": {
+        "KR": 10000,
+        "US": 10,
+        "NL": 8
+      }
+    },
+    "light_pollution": {
+      "name": "빛공해 저감 외부조명 설계",
+      "basis": "fixed",
+      "price": {
+        "KR": 5000000,
+        "US": 5000,
+        "NL": 4000
+      }
+    },
+    "habitat": {
+      "name": "생태면적·비오톱 조성 (Habitat/Ecology)",
+      "basis": "site",
+      "price": {
+        "KR": 30000,
+        "US": 25,
+        "NL": 20
+      }
+    },
+    "ecologist": {
+      "name": "생태조사·자연보고서 (Ecologist/Nature report)",
+      "basis": "fixed",
+      "price": {
+        "KR": 8000000,
+        "US": 10000,
+        "NL": 6000
+      }
+    },
+    "site_assessment": {
+      "name": "대지 분석·기후회복력 평가 (Site/Resilience assessment)",
+      "basis": "fixed",
+      "price": {
+        "KR": 8000000,
+        "US": 10000,
+        "NL": 6000
+      }
+    },
+    "daylight_study": {
+      "name": "자연채광·조망 설계 검토 (Daylight/Views)",
+      "basis": "fixed",
+      "price": {
+        "KR": 10000000,
+        "US": 12000,
+        "NL": 8000
+      }
+    },
+    "daylight_glazing": {
+      "name": "채광 개선 (광선반·고투과 유리 등)",
+      "basis": "gfa",
+      "price": {
+        "KR": 4000,
+        "US": 4,
+        "NL": 3
+      }
+    },
+    "acoustic": {
+      "name": "음환경 성능 확보 (Acoustics)",
+      "basis": "gfa",
+      "price": {
+        "KR": 5000,
+        "US": 6,
+        "NL": 5
+      }
+    },
+    "thermal_comfort": {
+      "name": "온열쾌적 설계·개별 온도제어 (Thermal comfort)",
+      "basis": "gfa",
+      "price": {
+        "KR": 3000,
+        "US": 3,
+        "NL": 3
+      }
+    },
+    "iaq_enhanced": {
+      "name": "실내공기질 강화 (고효율 필터 등) (Enhanced IAQ)",
+      "basis": "gfa",
+      "price": {
+        "KR": 4000,
+        "US": 4,
+        "NL": 3
+      }
+    },
+    "iaq_monitoring": {
+      "name": "실내공기질/CO2 모니터링 (IAQ monitoring)",
+      "basis": "gfa",
+      "price": {
+        "KR": 3000,
+        "US": 3,
+        "NL": 3
+      }
+    },
+    "iaq_testing": {
+      "name": "준공 전 실내공기질 측정 (IAQ testing)",
+      "basis": "fixed",
+      "price": {
+        "KR": 8000000,
+        "US": 12000,
+        "NL": 8000
+      }
+    },
+    "construction_mgmt": {
+      "name": "건설현장 환경관리 계획 (Construction management)",
+      "basis": "fixed",
+      "price": {
+        "KR": 10000000,
+        "US": 10000,
+        "NL": 8000
+      }
+    },
+    "considerate": {
+      "name": "친환경 시공관리 (Considerate construction)",
+      "basis": "fixed",
+      "price": {
+        "KR": 12000000,
+        "US": 12000,
+        "NL": 9000
+      }
+    },
+    "om_manual": {
+      "name": "운영·유지관리 매뉴얼 (O&M manual)",
+      "basis": "fixed",
+      "price": {
+        "KR": 5000000,
+        "US": 5000,
+        "NL": 4000
+      }
+    },
+    "aftercare": {
+      "name": "준공 후 사후관리·성능모니터링 (Aftercare)",
+      "basis": "fixed",
+      "price": {
+        "KR": 15000000,
+        "US": 15000,
+        "NL": 10000
+      }
+    },
+    "lcc_study": {
+      "name": "생애주기비용·내구연한 계획 (LCC study)",
+      "basis": "fixed",
+      "price": {
+        "KR": 8000000,
+        "US": 10000,
+        "NL": 7000
+      }
+    },
+    "flood_risk": {
+      "name": "홍수·기후적응 위험평가 (Flood/Climate risk)",
+      "basis": "fixed",
+      "price": {
+        "KR": 6000000,
+        "US": 8000,
+        "NL": 5000
+      }
+    },
+    "drainage_plan": {
+      "name": "우수배수계획·유수분리기 (Drainage/Oil separator)",
+      "basis": "fixed",
+      "price": {
+        "KR": 8000000,
+        "US": 10000,
+        "NL": 7000
+      }
+    },
+    "timber_legal": {
+      "name": "합법·지속가능 목재 증빙 (Legal/sustainable timber)",
+      "basis": "fixed",
+      "price": {
+        "KR": 3000000,
+        "US": 3000,
+        "NL": 2000
+      }
+    },
+    "sustainability_mgr": {
+      "name": "지속가능성 매니저 지정 (Sustainability manager)",
+      "basis": "fixed",
+      "price": {
+        "KR": 10000000,
+        "US": 12000,
+        "NL": 8000
+      }
+    },
+    "info_provision": {
+      "name": "녹색건축 정보제공·사용자 매뉴얼",
+      "basis": "fixed",
+      "price": {
+        "KR": 3000000,
+        "US": 3000,
+        "NL": 2000
+      }
+    },
+    "lounge": {
+      "name": "전용 휴게공간 조성",
+      "basis": "fixed",
+      "price": {
+        "KR": 15000000,
+        "US": 15000,
+        "NL": 12000
+      }
+    },
+    "natural_vent": {
+      "name": "자연환기 개구부 확보",
+      "basis": "gfa",
+      "price": {
+        "KR": 2000,
+        "US": 2,
+        "NL": 2
+      }
+    },
+    "low_nox": {
+      "name": "저NOx 열원 (Low NOx)",
+      "basis": "fixed",
+      "price": {
+        "KR": 5000000,
+        "US": 5000,
+        "NL": 4000
+      }
+    },
+    "lifts_eff": {
+      "name": "고효율 승강설비 (Energy-efficient lifts)",
+      "basis": "gfa",
+      "price": {
+        "KR": 2500,
+        "US": 3,
+        "NL": 2
+      }
+    },
+    "ext_lighting_eff": {
+      "name": "고효율 외부조명 (External lighting)",
+      "basis": "fixed",
+      "price": {
+        "KR": 5000000,
+        "US": 5000,
+        "NL": 4000
+      }
+    },
+    "equipment_eff": {
+      "name": "고효율 기기·사무기기 정책 (Efficient equipment)",
+      "basis": "gfa",
+      "price": {
+        "KR": 1500,
+        "US": 2,
+        "NL": 1
+      }
+    },
+    "low_carbon_design": {
+      "name": "패시브·저탄소 설계 검토 (Low carbon design study)",
+      "basis": "fixed",
+      "price": {
+        "KR": 10000000,
+        "US": 12000,
+        "NL": 8000
+      }
+    },
+    "adaptability": {
+      "name": "가변성·해체용이 설계 (Adaptability/Disassembly)",
+      "basis": "gfa",
+      "price": {
+        "KR": 4000,
+        "US": 4,
+        "NL": 3
+      }
+    },
+    "durability": {
+      "name": "내구성·회복력 설계 (Durability)",
+      "basis": "gfa",
+      "price": {
+        "KR": 2000,
+        "US": 2,
+        "NL": 2
+      }
+    },
+    "innovation": {
+      "name": "혁신 항목 수행 (Innovation strategy, 1점당)",
+      "basis": "fixed",
+      "price": {
+        "KR": 8000000,
+        "US": 8000,
+        "NL": 6000
+      }
+    },
+    "accredited_pro": {
+      "name": "인증 전문가 참여 (LEED AP / 녹색건축전문가)",
+      "basis": "fixed",
+      "price": {
+        "KR": 3000000,
+        "US": 2000,
+        "NL": 2000
+      }
+    },
+    "green_design_review": {
+      "name": "녹색건축 계획·설계 심의 대응",
+      "basis": "fixed",
+      "price": {
+        "KR": 10000000,
+        "US": 10000,
+        "NL": 8000
+      }
+    },
+    "green_power": {
+      "name": "외부 재생에너지 조달 (REC/녹색프리미엄/GvO)",
+      "basis": "annual_mwh",
+      "price": {
+        "KR": 10000,
+        "US": 5,
+        "NL": 2
+      },
+      "annual": true,
+      "source": "NL: PBL SDE++ 2026 eindadvies GvO 가치 €0.0020/kWh(공식) / KR·US 추정"
+    },
+    "thermal_bridge": {
+      "name": "열교 차단 상세 (ASHRAE 90.1-2022 5.5.5 처방요건)",
+      "basis": "gfa",
+      "price": {
+        "KR": 4000,
+        "US": 4,
+        "NL": 3
+      }
+    },
+    "construction_carbon": {
+      "name": "시공 중 연료·전력 사용량 추적 (Construction carbon tracking)",
+      "basis": "fixed",
+      "price": {
+        "KR": 5000000,
+        "US": 5000,
+        "NL": 4000
+      }
+    },
+    "zero_waste_plan": {
+      "name": "제로웨이스트 운영 계획 (Zero waste planning)",
+      "basis": "fixed",
+      "price": {
+        "KR": 3000000,
+        "US": 4000,
+        "NL": 3000
+      }
+    },
+    "carbon_assessment": {
+      "name": "탄소·내재탄소 평가 보고 (Carbon assessment)",
+      "basis": "fixed",
+      "price": {
+        "KR": 8000000,
+        "US": 10000,
+        "NL": 7000
+      }
+    },
+    "accessibility": {
+      "name": "접근성·포용 설계 (Accessibility)",
+      "basis": "gfa",
+      "price": {
+        "KR": 1000,
+        "US": 1,
+        "NL": 1
+      }
+    },
+    "resilient_space": {
+      "name": "회복력 공간 (비상전원·피난공간 등)",
+      "basis": "gfa",
+      "price": {
+        "KR": 3000,
+        "US": 3,
+        "NL": 3
+      }
+    },
+    "reuse_structure": {
+      "name": "기존 구조체 재사용 검토 (신축은 대부분 불가)",
+      "basis": "fixed",
+      "price": {
+        "KR": 0,
+        "US": 0,
+        "NL": 0
+      }
+    }
+  },
+  "certification_fees": {
+    "LEED": {
+      "currency": "USD",
+      "registration": {
+        "member": 1350,
+        "nonmember": 1700
+      },
+      "cert_tiers_sf": [
+        {
+          "max_sf": 250000,
+          "member_rate": 0.064,
+          "member_min": 3200,
+          "nonmember_rate": 0.076,
+          "nonmember_min": 3825
+        },
+        {
+          "max_sf": 500000,
+          "member_rate": 0.062,
+          "member_min": 16000,
+          "nonmember_rate": 0.074,
+          "nonmember_min": 19000
+        },
+        {
+          "max_sf": 1e+18,
+          "member_rate": 0.056,
+          "member_min": 31000,
+          "nonmember_rate": 0.067,
+          "nonmember_min": 37000
+        }
+      ],
+      "consultant_base": 25000,
+      "consultant_per_m2": 1.0,
+      "grade_mult": {
+        "Certified": 1.0,
+        "Silver": 1.1,
+        "Gold": 1.25,
+        "Platinum": 1.6
+      },
+      "recert_interval": 0,
+      "recert_cost": 0,
+      "source": "공식: USGBC LEED certification fees (BD+C, 등록 $1,350 회원/$1,700 비회원, 설계+시공 통합심사 $0.064~0.076/sf, 최소액 구간별, 2026.3.27 이의신청비 개정 반영 페이지) https://www.usgbc.org/tools/leed-certification/fees — 75만sf 이상은 USGBC 견적도구 대상(마지막 구간 요율로 근사). 컨설팅비는 추정",
+      "status": "공식(GBCI 수수료) / 추정(컨설팅)"
+    },
+    "GSEED": {
+      "currency": "KRW",
+      "area_coef_nonres": [
+        [
+          500,
+          0.5
+        ],
+        [
+          5000,
+          0.8
+        ],
+        [
+          10000,
+          0.9
+        ],
+        [
+          20000,
+          1.0
+        ],
+        [
+          50000,
+          1.2
+        ],
+        [
+          100000,
+          1.4
+        ],
+        [
+          200000,
+          2.0
+        ],
+        [
+          400000,
+          2.5
+        ],
+        [
+          700000,
+          3.0
+        ],
+        [
+          1000000,
+          4.0
+        ]
+      ],
+      "wage_2026": {
+        "기술사": 474467,
+        "특급기술자": 401407,
+        "고급기술자": 335379
+      },
+      "main_labor_days": {
+        "기술사": 8,
+        "특급기술자": 12,
+        "고급기술자": 4
+      },
+      "pre_labor_days": {
+        "기술사": 6,
+        "특급기술자": 9,
+        "고급기술자": 2
+      },
+      "tech_exp_ratio": 0.1,
+      "indirect_ratio": 0.1,
+      "review_fee_per_member": 150000,
+      "review_members": 7,
+      "travel": 300000,
+      "consultant_base": 25000000,
+      "consultant_per_m2": 1500,
+      "grade_mult": {
+        "일반(그린4등급)": 1.0,
+        "우량(그린3등급)": 1.1,
+        "우수(그린2등급)": 1.3,
+        "최우수(그린1등급)": 1.6
+      },
+      "recert_interval": 0,
+      "recert_ratio": 0.7,
+      "source": "공식 산출기준: 인증기관 공개 수수료 산식(인건비 = 서류심사 기술사2인×3일·특급3인×3일 + 현장심사 기술사2인×1일·특급3인×1일 + 행정 고급2인×10일×0.2, 기술경비·간접경비 각 10%, 심의비 1인 150,000원) 및 비주거 면적 할증계수(gseed.or.kr/fees.do, green.kriea.re.kr). 노임단가: 2026년 엔지니어링 기계·설비부문(기술사 474,467 / 특급 401,407 / 고급 335,379원, 2026.1.1 적용). 할증계수의 인건비 적용 방식·심의위원 수(7인)·출장비는 가정. 부가세 별도. 재인증은 소유자 선택사항으로 기본 미반영",
+      "status": "공식 산식 + 가정(검토 필요) / 추정(컨설팅)"
+    },
+    "BREEAMNL": {
+      "currency": "EUR",
+      "tiers": [
+        {
+          "max_m2": 10000,
+          "partner": 3300.0,
+          "nonpartner": 4400.0
+        },
+        {
+          "max_m2": 15000,
+          "partner": 4612.5,
+          "nonpartner": 6150.0
+        },
+        {
+          "max_m2": 30000,
+          "partner": 6187.5,
+          "nonpartner": 8250.0
+        },
+        {
+          "max_m2": 50000,
+          "partner": 9750.0,
+          "nonpartner": 13000.0
+        }
+      ],
+      "per_m2_below_5000": {
+        "partner": 0.66,
+        "nonpartner": 0.88
+      },
+      "per_m2_above_50000": {
+        "partner": 0.195,
+        "nonpartner": 0.26
+      },
+      "min_fee": 600,
+      "max_fee": 26000,
+      "assessor_base": 12000,
+      "assessor_per_m2": 0.5,
+      "consultant_base": 15000,
+      "consultant_per_m2": 1.0,
+      "grade_mult": {
+        "Pass": 0.8,
+        "Good": 0.9,
+        "Very Good": 1.0,
+        "Excellent": 1.3,
+        "Outstanding": 1.7
+      },
+      "recert_interval": 0,
+      "recert_cost": 0,
+      "source": "공식: DGBC 'Kosten en tarieven BREEAM-NL Certificering 2026 V1' — Nieuwbouw en Renovatie 인증비(설계+준공 인증서, 등록비 €600 포함): <5,000m² €0.88/m²(최소 €600), ≤10,000 €4,400, ≤15,000 €6,150, ≤30,000 €8,250, ≤50,000 €13,000, >50,000 €0.26/m²(최대 €26,000) [비파트너, 부가세 별도]. Assessor·Expert 비용은 시장 추정(Normwijzer: 전체 €15,000~50,000 범위)",
+      "status": "공식(DGBC 인증비) / 추정(Assessor·Expert)"
+    }
+  },
+  "existing_building_retrofit_mult": 1.35,
+  "existing_building_note": "기존 건축물 리모델링 시 해체·가설·공정 제약으로 신축 대비 증액 단가에 1.35배 적용(추정)"
+}

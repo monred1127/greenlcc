@@ -1,0 +1,118 @@
+{
+  "project": {
+    "name": "미국 사무소 중앙값 (ENERGY STAR Portfolio Manager 기준, CBECS 기반) [실제 프로젝트 검증]",
+    "city_id": "US_Washington",
+    "use": "office",
+    "project_type": "existing",
+    "public": false,
+    "mode": "detailed",
+    "epw_override": null
+  },
+  "geometry": {
+    "gfa": 10000.0,
+    "floors": 5,
+    "floor_height": 3.8,
+    "footprint": null,
+    "aspect_ratio": 1.5,
+    "orientation": 0.0,
+    "wwr": 0.35,
+    "cond_ratio": 0.9,
+    "site_area": null
+  },
+  "spaces": [],
+  "operation": {
+    "op_start": null,
+    "op_end": null,
+    "op_days": null,
+    "heat_setback": null,
+    "cool_setback": null
+  },
+  "envelope": {
+    "wall_u": 0.6,
+    "roof_u": 0.35,
+    "floor_u": 0.6,
+    "win_u": 3.5,
+    "shgc": 0.55,
+    "n50": 7.0,
+    "materials": ""
+  },
+  "systems": {
+    "heat_type": "gas_boiler",
+    "heat_eff": 0.78,
+    "cool_type": "chiller",
+    "cool_cop": 2.8,
+    "cool_iplv": null,
+    "sfp": 2.8,
+    "hr_eff": 0.0,
+    "economizer": true,
+    "dhw_type": "gas",
+    "dhw_eff": 0.78,
+    "lpd": 12.0,
+    "epd": null,
+    "pv_kwp": 0.0,
+    "heat_cap_kw": null,
+    "cool_cap_kw": null,
+    "hvac_system": "vav_reheat",
+    "occupants": null,
+    "process_kw": 0.0,
+    "process_gain_frac": null,
+    "light_ctrl": null,
+    "misc_kwh_m2": null,
+    "vent_system": "",
+    "expected_elec_kwh": null,
+    "expected_fuel_kwh": null
+  },
+  "measured": {
+    "monthly_elec_kwh": null,
+    "monthly_fuel_kwh": null,
+    "annual_elec_kwh": null,
+    "annual_fuel_kwh": null,
+    "annual_dh_kwh": null,
+    "year": null,
+    "annual_site_kwh": 2123000.0
+  },
+  "datacenter": {
+    "it_kw": null,
+    "whitespace_m2": null,
+    "it_utilization": null,
+    "ups_eff": null,
+    "pue_target": null,
+    "supply_temp": 18.0,
+    "dc_cooling": null
+  },
+  "cost": {
+    "construction_cost": null,
+    "unit_overrides": {}
+  },
+  "prices": {
+    "elec_tariff": null,
+    "custom_elec_kwh": null,
+    "custom_demand_kw": null,
+    "custom_gas_kwh": null,
+    "include_vat": true
+  },
+  "econ": {
+    "discount_rate": null,
+    "inflation": null,
+    "escalation": "esc2",
+    "custom_escalation": 0.03,
+    "years": 30,
+    "indirect": false,
+    "rent_m2_year": null,
+    "rent_premium_pct": 3.0,
+    "value_premium_pct": 0.0
+  },
+  "site": {
+    "quality": "avg"
+  },
+  "cert": {
+    "schemes": [
+      "LEED_v5",
+      "LEED_v41",
+      "GSEED_2016",
+      "BREEAM_NL_611"
+    ],
+    "objective": "lcc",
+    "lcc_years": 20
+  }
+}

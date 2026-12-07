@@ -1,0 +1,11 @@
+﻿소형 1층 업무 500m² 서울                EUI   176.4  options 12  rec G-SEED 2016 비주거용 (녹색건축 인증, 신축·기존 등급기준 자동 적용) — 일반(그린4등급)  3.7s
+초고층 업무 100,000m² 40층 서울          EUI   165.8  options 11  rec LEED v5 BD+C: New Construction — Silver  3.5s
+판매시설 8,000m² 부산                  EUI   181.2  options 12  rec LEED v4.1 BD+C: New Construction — Silver  3.7s
+공동주택 20,000m² 대전                 EUI    69.5  options 12  rec G-SEED 2016 비주거용 (녹색건축 인증, 신축·기존 등급기준 자동 적용) — 일반(그린4등급)  3.8s
+기존 업무 리모델링 12,000m² 제주           EUI   160.8  options 11  rec LEED v4.1 BD+C: New Construction — Certified  3.7s
+데이터센터 5,000m² 암스테르담              EUI  6219.2  options  9  rec LEED v5 BD+C: New Construction — Certified  5.5s
+업무 3,000m² 탬파                    EUI   122.9  options  8  rec LEED v4.1 BD+C: New Construction — Certified  3.6s
+업무 60,000m² 시카고                  EUI   139.8  options  8  rec LEED v4.1 BD+C: New Construction — Certified  3.5s
+주거 6,000m² 흐로닝언                  EUI    40.6  options  8  rec LEED v5 BD+C: New Construction — Certified  3.7s
+판매 2,000m² 덴버 기존                 EUI   207.4  options  8  rec LEED v4.1 BD+C: New Construction — Certified  3.6s
+CHECKS 587 FAILS 0

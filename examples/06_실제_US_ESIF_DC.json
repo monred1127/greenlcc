@@ -1,0 +1,117 @@
+{
+  "project": {
+    "name": "NREL ESIF HPC Data Center, Golden CO [실제 프로젝트 검증]",
+    "city_id": "US_Denver",
+    "use": "datacenter",
+    "project_type": "new",
+    "public": true,
+    "mode": "detailed",
+    "epw_override": null
+  },
+  "geometry": {
+    "gfa": 1500.0,
+    "floors": 1,
+    "floor_height": 6.0,
+    "footprint": null,
+    "aspect_ratio": 1.5,
+    "orientation": 0.0,
+    "wwr": 0.05,
+    "cond_ratio": 1.0,
+    "site_area": null
+  },
+  "spaces": [],
+  "operation": {
+    "op_start": null,
+    "op_end": null,
+    "op_days": null,
+    "heat_setback": null,
+    "cool_setback": null
+  },
+  "envelope": {
+    "wall_u": null,
+    "roof_u": null,
+    "floor_u": null,
+    "win_u": null,
+    "shgc": null,
+    "n50": null,
+    "materials": ""
+  },
+  "systems": {
+    "heat_type": null,
+    "heat_eff": null,
+    "cool_type": "chiller",
+    "cool_cop": null,
+    "cool_iplv": null,
+    "sfp": null,
+    "hr_eff": null,
+    "economizer": null,
+    "dhw_type": null,
+    "dhw_eff": null,
+    "lpd": 5.0,
+    "epd": 2.0,
+    "pv_kwp": 0.0,
+    "heat_cap_kw": null,
+    "cool_cap_kw": null,
+    "hvac_system": null,
+    "occupants": null,
+    "process_kw": 0.0,
+    "process_gain_frac": null,
+    "light_ctrl": null,
+    "misc_kwh_m2": null,
+    "vent_system": "",
+    "expected_elec_kwh": null,
+    "expected_fuel_kwh": null
+  },
+  "measured": {
+    "monthly_elec_kwh": null,
+    "monthly_fuel_kwh": null,
+    "annual_elec_kwh": null,
+    "annual_fuel_kwh": null,
+    "annual_dh_kwh": null,
+    "year": null
+  },
+  "datacenter": {
+    "it_kw": 1000.0,
+    "whitespace_m2": 930.0,
+    "it_utilization": 0.888,
+    "ups_eff": 0.99,
+    "pue_target": 1.06,
+    "supply_temp": 24.0,
+    "dc_cooling": "liquid"
+  },
+  "cost": {
+    "construction_cost": null,
+    "unit_overrides": {}
+  },
+  "prices": {
+    "elec_tariff": null,
+    "custom_elec_kwh": null,
+    "custom_demand_kw": null,
+    "custom_gas_kwh": null,
+    "include_vat": true
+  },
+  "econ": {
+    "discount_rate": null,
+    "inflation": null,
+    "escalation": "esc2",
+    "custom_escalation": 0.03,
+    "years": 30,
+    "indirect": false,
+    "rent_m2_year": null,
+    "rent_premium_pct": 3.0,
+    "value_premium_pct": 0.0
+  },
+  "site": {
+    "quality": "avg"
+  },
+  "cert": {
+    "schemes": [
+      "LEED_v5",
+      "LEED_v41",
+      "GSEED_2016",
+      "BREEAM_NL_611"
+    ],
+    "objective": "lcc",
+    "lcc_years": 20
+  }
+}

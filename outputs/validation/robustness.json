@@ -1,0 +1,2941 @@
+{
+ "fails": 0,
+ "n": 587,
+ "results": [
+  {
+   "case": "소형 1층 업무 500m² 서울: 실행·EUI 범위(20~600)",
+   "ok": true,
+   "detail": "EUI 176, 3.7s"
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 일반(그린4등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 일반(그린4등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 일반(그린4등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 일반(그린4등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 일반(그린4등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 우량(그린3등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 우량(그린3등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 우량(그린3등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 우량(그린3등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 우량(그린3등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 우수(그린2등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 우수(그린2등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 우수(그린2등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 우수(그린2등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 우수(그린2등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 최우수(그린1등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 최우수(그린1등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 최우수(그린1등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 최우수(그린1등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 최우수(그린1등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "1,912.8M / 1,927.5M / 1,951.0M / 2,037.5M"
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v5 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[25.4, 25.4, 27.7, 21.6]"
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "1,853.5M / 1,860.4M / 1,874.2M / 1,899.6M"
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: GSEED_2016 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[24.0, 24.0, 24.0, 24.0]"
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "1,895.6M / 1,904.4M / 1,918.7M / 1,993.2M"
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: LEED_v41 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[24.0, 24.0, 24.0, 24.0]"
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: 추천 인증 적용가능",
+   "ok": true,
+   "detail": "G-SEED 2016 비주거용 (녹색건축 인증, 신축·기존 등급기준 자동 적용) — 일반(그린4등급)"
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: 적용불가 제도는 비용 미산출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "소형 1층 업무 500m² 서울: 불확실성 P10≤P50≤P90",
+   "ok": true,
+   "detail": "155/182/207"
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: 실행·EUI 범위(20~600)",
+   "ok": true,
+   "detail": "EUI 166, 3.5s"
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 일반(그린4등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 일반(그린4등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 일반(그린4등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 일반(그린4등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 일반(그린4등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 우량(그린3등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 우량(그린3등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 우량(그린3등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 우량(그린3등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 우량(그린3등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 우수(그린2등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 우수(그린2등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 우수(그린2등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 우수(그린2등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 우수(그린2등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 최우수(그린1등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 최우수(그린1등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 최우수(그린1등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 최우수(그린1등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 최우수(그린1등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "367,551.1M / 368,153.3M / 369,215.7M"
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v5 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[27.0, 28.5, 28.5]"
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "367,216.4M / 367,616.9M / 368,226.9M / 368,989.0M"
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: GSEED_2016 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[27.0, 27.0, 27.0, 27.0]"
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "367,338.1M / 367,447.1M / 367,820.9M / 371,567.8M"
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: LEED_v41 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[27.0, 27.0, 27.0, 27.0]"
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: 추천 인증 적용가능",
+   "ok": true,
+   "detail": "LEED v5 BD+C: New Construction — Silver"
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: 적용불가 제도는 비용 미산출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "초고층 업무 100,000m² 40층 서울: 불확실성 P10≤P50≤P90",
+   "ok": true,
+   "detail": "140/170/195"
+  },
+  {
+   "case": "판매시설 8,000m² 부산: 실행·EUI 범위(20~600)",
+   "ok": true,
+   "detail": "EUI 181, 3.7s"
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 일반(그린4등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 일반(그린4등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 일반(그린4등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 일반(그린4등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 일반(그린4등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 우량(그린3등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 우량(그린3등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 우량(그린3등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 우량(그린3등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 우량(그린3등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 우수(그린2등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 우수(그린2등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 우수(그린2등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 우수(그린2등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 우수(그린2등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 최우수(그린1등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 최우수(그린1등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 최우수(그린1등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 최우수(그린1등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 최우수(그린1등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "25,353.9M / 25,437.5M / 25,534.0M / 26,139.5M"
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v5 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[38.6, 38.6, 38.6, 40.3]"
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "25,291.7M / 25,339.1M / 25,401.5M / 25,498.8M"
+  },
+  {
+   "case": "판매시설 8,000m² 부산: GSEED_2016 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[38.6, 38.6, 38.6, 38.6]"
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "25,282.0M / 25,309.0M / 25,369.3M / 25,607.5M"
+  },
+  {
+   "case": "판매시설 8,000m² 부산: LEED_v41 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[38.6, 38.6, 38.6, 38.6]"
+  },
+  {
+   "case": "판매시설 8,000m² 부산: 추천 인증 적용가능",
+   "ok": true,
+   "detail": "LEED v4.1 BD+C: New Construction — Silver"
+  },
+  {
+   "case": "판매시설 8,000m² 부산: 적용불가 제도는 비용 미산출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매시설 8,000m² 부산: 불확실성 P10≤P50≤P90",
+   "ok": true,
+   "detail": "162/184/208"
+  },
+  {
+   "case": "공동주택 20,000m² 대전: 실행·EUI 범위(20~600)",
+   "ok": true,
+   "detail": "EUI 69, 3.8s"
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 일반(그린4등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 일반(그린4등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 일반(그린4등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 일반(그린4등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 일반(그린4등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 우량(그린3등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 우량(그린3등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 우량(그린3등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 우량(그린3등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 우량(그린3등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 우수(그린2등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 우수(그린2등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 우수(그린2등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 우수(그린2등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 우수(그린2등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 최우수(그린1등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 최우수(그린1등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 최우수(그린1등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 최우수(그린1등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 최우수(그린1등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "57,611.3M / 57,738.9M / 57,905.7M / 58,871.4M"
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v5 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[7.3, 7.3, 7.3, 37.2]"
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "57,524.4M / 57,597.9M / 57,672.9M / 57,816.8M"
+  },
+  {
+   "case": "공동주택 20,000m² 대전: GSEED_2016 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[7.3, 7.3, 7.3, 7.3]"
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "57,515.1M / 57,588.4M / 57,704.6M / 58,340.2M"
+  },
+  {
+   "case": "공동주택 20,000m² 대전: LEED_v41 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[7.3, 7.3, 7.3, 14.3]"
+  },
+  {
+   "case": "공동주택 20,000m² 대전: 추천 인증 적용가능",
+   "ok": true,
+   "detail": "G-SEED 2016 비주거용 (녹색건축 인증, 신축·기존 등급기준 자동 적용) — 일반(그린4등급)"
+  },
+  {
+   "case": "공동주택 20,000m² 대전: 적용불가 제도는 비용 미산출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "공동주택 20,000m² 대전: 불확실성 P10≤P50≤P90",
+   "ok": true,
+   "detail": "66/73/79"
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: 실행·EUI 범위(20~600)",
+   "ok": true,
+   "detail": "EUI 161, 3.7s"
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 일반(그린4등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 일반(그린4등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 일반(그린4등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 일반(그린4등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 일반(그린4등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 우량(그린3등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 우량(그린3등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 우량(그린3등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 우량(그린3등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 우량(그린3등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 우수(그린2등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 우수(그린2등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 우수(그린2등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 우수(그린2등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 우수(그린2등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 최우수(그린1등급) 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 최우수(그린1등급) 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 최우수(그린1등급) 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 최우수(그린1등급) 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 최우수(그린1등급) 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "44,500.9M / 44,676.6M / 44,949.6M"
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v5 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[17.7, 17.7, 19.2]"
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "44,276.1M / 44,361.1M / 44,469.3M / 44,597.3M"
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: GSEED_2016 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[17.6, 17.6, 17.6, 17.7]"
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "44,297.7M / 44,350.1M / 44,478.1M / 45,050.1M"
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: LEED_v41 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[17.7, 17.7, 17.7, 17.7]"
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: 추천 인증 적용가능",
+   "ok": true,
+   "detail": "LEED v4.1 BD+C: New Construction — Certified"
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: 적용불가 제도는 비용 미산출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "기존 업무 리모델링 12,000m² 제주: 불확실성 P10≤P50≤P90",
+   "ok": true,
+   "detail": "135/165/191"
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: 실행·EUI 범위(20~15000)",
+   "ok": true,
+   "detail": "EUI 6219, 5.5s"
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: BREEAM_NL_611 Pass 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: BREEAM_NL_611 Pass 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: BREEAM_NL_611 Pass 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: BREEAM_NL_611 Pass 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: BREEAM_NL_611 Pass 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: BREEAM_NL_611 Good 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: BREEAM_NL_611 Good 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: BREEAM_NL_611 Good 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: BREEAM_NL_611 Good 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: BREEAM_NL_611 Good 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "112.3M / 112.4M / 112.5M"
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v5 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[16.5, 16.5, 16.5]"
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: BREEAM_NL_611 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "112.2M / 112.4M"
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: BREEAM_NL_611 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[16.5, 16.5]"
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "112.3M / 112.3M / 112.4M / 112.9M"
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: LEED_v41 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[16.5, 16.5, 16.5, 16.5]"
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: 추천 인증 적용가능",
+   "ok": true,
+   "detail": "LEED v5 BD+C: New Construction — Certified"
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: 적용불가 제도는 비용 미산출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "데이터센터 5,000m² 암스테르담: 불확실성 P10≤P50≤P90",
+   "ok": true,
+   "detail": "6124/6245/6385"
+  },
+  {
+   "case": "업무 3,000m² 탬파: 실행·EUI 범위(20~600)",
+   "ok": true,
+   "detail": "EUI 123, 3.6s"
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "13.8M / 13.8M / 13.9M / 14.1M"
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v5 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[20.8, 20.8, 20.8, 31.1]"
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "13.7M / 13.7M / 13.8M / 13.9M"
+  },
+  {
+   "case": "업무 3,000m² 탬파: LEED_v41 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[12.2, 12.2, 12.2, 12.2]"
+  },
+  {
+   "case": "업무 3,000m² 탬파: 추천 인증 적용가능",
+   "ok": true,
+   "detail": "LEED v4.1 BD+C: New Construction — Certified"
+  },
+  {
+   "case": "업무 3,000m² 탬파: 적용불가 제도는 비용 미산출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 3,000m² 탬파: 불확실성 P10≤P50≤P90",
+   "ok": true,
+   "detail": "107/127/146"
+  },
+  {
+   "case": "업무 60,000m² 시카고: 실행·EUI 범위(20~600)",
+   "ok": true,
+   "detail": "EUI 140, 3.5s"
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "272.9M / 273.4M / 274.3M / 280.2M"
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v5 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[11.7, 11.7, 27.3, 48.3]"
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "272.5M / 272.7M / 273.3M / 275.8M"
+  },
+  {
+   "case": "업무 60,000m² 시카고: LEED_v41 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[11.7, 11.7, 16.0, 27.3]"
+  },
+  {
+   "case": "업무 60,000m² 시카고: 추천 인증 적용가능",
+   "ok": true,
+   "detail": "LEED v4.1 BD+C: New Construction — Certified"
+  },
+  {
+   "case": "업무 60,000m² 시카고: 적용불가 제도는 비용 미산출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "업무 60,000m² 시카고: 불확실성 P10≤P50≤P90",
+   "ok": true,
+   "detail": "129/149/169"
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: 실행·EUI 범위(20~600)",
+   "ok": true,
+   "detail": "EUI 41, 3.7s"
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "14.8M / 14.8M / 14.9M / 15.1M"
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v5 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[4.2, 2.6, 2.6, 2.6]"
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "14.7M / 14.7M / 14.8M / 15.0M"
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: LEED_v41 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[4.2, 4.2, 4.2, 4.2]"
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: 추천 인증 적용가능",
+   "ok": true,
+   "detail": "LEED v5 BD+C: New Construction — Certified"
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: 적용불가 제도는 비용 미산출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "주거 6,000m² 흐로닝언: 불확실성 P10≤P50≤P90",
+   "ok": true,
+   "detail": "37/42/46"
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: 실행·EUI 범위(20~600)",
+   "ok": true,
+   "detail": "EUI 207, 3.6s"
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Certified 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Certified 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Certified 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Certified 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Certified 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Silver 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Silver 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Silver 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Silver 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Silver 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Gold 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Gold 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Gold 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Gold 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Gold 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Platinum 투자비 구성합=총액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Platinum 비에너지 항목합=계상액",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Platinum 절감액 ≤ 기준 에너지비",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Platinum 최종 점수 ≥ 기준(또는 재검토 표시)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 Platinum 투자비 ≥ 인증수수료",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "7.2M / 7.2M / 7.3M / 7.6M"
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v5 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[1.3, 20.2, 30.4, 53.5]"
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 상위등급 LCC 비감소",
+   "ok": true,
+   "detail": "7.1M / 7.1M / 7.2M / 7.4M"
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: LEED_v41 절감률 0~100% 범위",
+   "ok": true,
+   "detail": "[12.8, 12.8, 12.8, 15.9]"
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: 추천 인증 적용가능",
+   "ok": true,
+   "detail": "LEED v4.1 BD+C: New Construction — Certified"
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: 적용불가 제도는 비용 미산출",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "판매 2,000m² 덴버 기존: 불확실성 P10≤P50≤P90",
+   "ok": true,
+   "detail": "192/217/245"
+  }
+ ]
+}

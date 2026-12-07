@@ -1,0 +1,117 @@
+{
+  "project": {
+    "name": "네덜란드 사무소(Kantoor: overig) 2,500~5,000 m², 1994년 이후 준공 평균 (CBS 에너지원단위) [실제 프로젝트 검증]",
+    "city_id": "NL_Utrecht",
+    "use": "office",
+    "project_type": "existing",
+    "public": false,
+    "mode": "detailed",
+    "epw_override": null
+  },
+  "geometry": {
+    "gfa": 4000.0,
+    "floors": 5,
+    "floor_height": 3.5,
+    "footprint": null,
+    "aspect_ratio": 2.0,
+    "orientation": 0.0,
+    "wwr": 0.4,
+    "cond_ratio": 0.9,
+    "site_area": null
+  },
+  "spaces": [],
+  "operation": {
+    "op_start": null,
+    "op_end": null,
+    "op_days": null,
+    "heat_setback": null,
+    "cool_setback": null
+  },
+  "envelope": {
+    "wall_u": 0.35,
+    "roof_u": 0.3,
+    "floor_u": 0.4,
+    "win_u": 2.2,
+    "shgc": 0.55,
+    "n50": 4.0,
+    "materials": ""
+  },
+  "systems": {
+    "heat_type": "gas_boiler",
+    "heat_eff": 0.9,
+    "cool_type": "chiller",
+    "cool_cop": 3.0,
+    "cool_iplv": null,
+    "sfp": 2.0,
+    "hr_eff": 0.0,
+    "economizer": false,
+    "dhw_type": "electric",
+    "dhw_eff": 0.95,
+    "lpd": 11.0,
+    "epd": null,
+    "pv_kwp": 0.0,
+    "heat_cap_kw": null,
+    "cool_cap_kw": null,
+    "hvac_system": "fcu",
+    "occupants": null,
+    "process_kw": 0.0,
+    "process_gain_frac": null,
+    "light_ctrl": null,
+    "misc_kwh_m2": null,
+    "vent_system": "",
+    "expected_elec_kwh": null,
+    "expected_fuel_kwh": null
+  },
+  "measured": {
+    "monthly_elec_kwh": null,
+    "monthly_fuel_kwh": null,
+    "annual_elec_kwh": 324800.0,
+    "annual_fuel_kwh": 379200.0,
+    "annual_dh_kwh": null,
+    "year": null
+  },
+  "datacenter": {
+    "it_kw": null,
+    "whitespace_m2": null,
+    "it_utilization": null,
+    "ups_eff": null,
+    "pue_target": null,
+    "supply_temp": 18.0,
+    "dc_cooling": null
+  },
+  "cost": {
+    "construction_cost": null,
+    "unit_overrides": {}
+  },
+  "prices": {
+    "elec_tariff": null,
+    "custom_elec_kwh": null,
+    "custom_demand_kw": null,
+    "custom_gas_kwh": null,
+    "include_vat": true
+  },
+  "econ": {
+    "discount_rate": null,
+    "inflation": null,
+    "escalation": "esc2",
+    "custom_escalation": 0.03,
+    "years": 30,
+    "indirect": false,
+    "rent_m2_year": null,
+    "rent_premium_pct": 3.0,
+    "value_premium_pct": 0.0
+  },
+  "site": {
+    "quality": "avg"
+  },
+  "cert": {
+    "schemes": [
+      "LEED_v5",
+      "LEED_v41",
+      "GSEED_2016",
+      "BREEAM_NL_611"
+    ],
+    "objective": "lcc",
+    "lcc_years": 20
+  }
+}
