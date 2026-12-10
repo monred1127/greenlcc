@@ -1,5 +1,20 @@
 # 변경 이력 (CHANGELOG)
 
+## v4.3 — 2026-12-10 : 건축·환경·경제 스크리닝 도구 4종 (신규 화면)
+
+건축·환경·경제 키워드 도구 조사(블로그 글 분석과 기존 도구 레퍼런스 확인, 개인 연구 노트)에서 나온 추천 1~4위를 사이드바 화면으로 추가했다. 네 화면 모두 GreenLCC의 경제성·배출계수 모듈(`economics.py`, `factors.json`)을 함께 쓰며, 기본값은 JSON에서 고칠 수 있는 예시값이다.
+
+| 화면 | 하는 일 | 코드·데이터·설명·테스트 |
+|---|---|---|
+| 🏢 노후 공동주택 판정 | 장기수선충당금 부족 진단(최초 부족 연도·세대당 부족액·필요 단가), 재건축 비례율·분담금과 공사비×용적률 민감도, 유지(내용연수 도달 시 재건축)·리모델링·재건축 3안의 세대당 NPV(잔존가치 반영)·내재/운영탄소·갈림길 연도 | `core/apartment.py`, `ui_apartment.py`, `data/apartment_defaults.json`, `docs/apartment_lcc.md`, `tests/test_apartment.py` (13건) |
+| 🔥 에너지비용 충격·연료전환 LCC | 가스보일러·지역난방·EHP·지열·하이브리드·전기보일러를 평시/LNG 충격/폭염 시나리오별 LCC(교체·잔존가치·탄소비용)·운영/냉매 누설 탄소·회수기간으로 비교, 가스×전기 요금 변화 손익분기 지도 | `core/fuelswitch.py`, `ui_fuelswitch.py`, `data/fuelswitch_defaults.json`, `docs/fuelswitch_lcc.md`, `tests/test_fuelswitch.py` (9건) |
+| 🧱 저탄소 자재·CBAM 비교 | 물량표(또는 연면적 간이 산정)로 레미콘·철근·형강·시멘트 대안별 내재탄소(A1–A3+A4 운송)·원가·탄소 1t 감축비용·K-ETS/CBAM 노출액, 레미콘 90분 운반 경고 | `core/materials.py`, `ui_materials.py`, `data/materials_defaults.json`, `docs/materials_cbam.md`, `tests/test_materials.py` (8건) |
+| 🖥️ AI 데이터센터 사전검토 | 랙 밀도별 냉각방식(공랭·외기냉방·DLC·액침) PUE/TUE·전력·물·탄소·비용, 전원 조달안과 전력 확보 지연 비용, 45℃ 폐열 활용량, 전력계통영향평가 참고용 자체 점검표, 기존 건물 전환(층고·하중) 점검 | `core/datacenter.py`, `ui_datacenter.py`, `data/datacenter_defaults.json`, `docs/datacenter_precheck.md`, `tests/test_datacenter.py` (8건) |
+
+- 모두 초기 검토용 스크리닝 결과이며 투자·설계·법적 판단 자문이 아니다. 기본값은 실제 자료(K-apt·장기수선계획서·감정평가, 국가 LCI DB·EPD, 한전 요금표, 계통영향평가 고시)로 바꿔 넣어야 한다.
+- 데이터센터 점검표의 배점은 자체 예시이며, 통과선(수도권 75·비수도권 70)만 2026-11-16 시행 운영규정 기준이다(세부 매뉴얼 2027년 초 예정).
+- `tests/t_ui_flow.py`의 사이드바 화면 수 확인을 13개로 바꿨다.
+
 ## v4.2 — 2026-11-24 : 국내외 문헌 조사 반영 (열쾌적·CFD·혼합운전·풍환경)
 
 조사 보고서: [reports/건물 에너지 설계 문헌 반영안.md](reports/건물%20에너지%20설계%20문헌%20반영안.md) (주제별 노트 `research_notes/`).

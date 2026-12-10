@@ -1,0 +1,84 @@
+{
+  "_meta": {"note": "에너지비용 충격·연료전환 LCC 스크리닝 기본값. 모든 수치는 편집 가능한 '예시'이며 출처 확인 후 실제 값으로 바꿔 넣어야 합니다."},
+  "building_types": {
+    "apartment": {"label": "공동주택 세대", "heat": 50.0, "cool": 15.0, "dhw": 20.0, "peak_w_m2": 60.0,
+                  "note": "예시값(kWh_th/㎡·yr): 에너지공단·국토부 공동주택 에너지 사용 통계 수준을 참고한 가정치. 단지 실측 또는 EnergyPlus 결과로 교체"},
+    "office": {"label": "업무시설", "heat": 35.0, "cool": 35.0, "dhw": 5.0, "peak_w_m2": 70.0,
+               "note": "예시값: 건축물 에너지소비량 통계 수준 가정치. 실측으로 교체"},
+    "school": {"label": "학교", "heat": 40.0, "cool": 15.0, "dhw": 3.0, "peak_w_m2": 60.0,
+               "note": "예시값: 방학 중 미사용 반영 가정치. 실측으로 교체"},
+    "retail": {"label": "판매·상업시설", "heat": 30.0, "cool": 50.0, "dhw": 5.0, "peak_w_m2": 80.0,
+               "note": "예시값: 가정치. 실측으로 교체"}
+  },
+  "prices": {
+    "gas": {"label": "도시가스", "won_per_kwh": 105.0, "note": "예시: 도시가스 약 1,100원/㎥ ÷ 약 10.5 kWh/㎥ = 약 105원/kWh. 한국가스공사·지자체 도시가스 공급규정 최신 단가로 교체"},
+    "elec": {"label": "전기", "won_per_kwh": 150.0, "note": "예시: 전기 평균 단가 약 150원/kWh(한전 요금표 평균 가정). 누진·계시별 요금은 tariff 모듈로 별도 계산"},
+    "district": {"label": "지역난방", "won_per_kwh": 110.0, "note": "예시: 지역난방 열요금 약 110원/kWh_th(한국지역난방공사 요금표 수준 가정)"}
+  },
+  "emission_fallback": {
+    "elec": 0.4173, "gas": 0.202, "district": 0.15,
+    "note": "app/data/factors.json(KR)이 있으면 그 값을 우선 사용합니다. 없을 때의 예비값(kgCO2e/kWh)."
+  },
+  "scenarios": [
+    {"id": "normal", "label": "평시", "gas": 1.0, "elec": 1.0, "district": 1.0, "cooling_load": 1.0,
+     "note": "기준 가격·부하"},
+    {"id": "lng_shock", "label": "LNG 충격", "gas": 1.5, "elec": 1.2, "district": 1.3, "cooling_load": 1.0,
+     "note": "가스 +50%, 전기 +20%(요청 사양). 지역난방 +30%는 연료비 연동을 가정한 예시"},
+    {"id": "heatwave", "label": "폭염", "gas": 1.0, "elec": 1.0, "district": 1.0, "cooling_load": 1.3,
+     "note": "냉방부하 +30%(요청 사양), 가격은 평시"}
+  ],
+  "economics": {
+    "years": 20, "discount": 0.04, "infl": 0.02, "energy_esc": 0.03,
+    "carbon_price": 15000.0, "carbon_esc": 0.03, "current_remaining_life": 8,
+    "note": "예시: 명목 할인율 4%, 물가 2%, 에너지가격 상승률 3%/년, 탄소가격 1.5만원/tCO2e(배출권 거래가격 수준의 가정치, 상승률 3%)"
+  },
+  "systems": [
+    {"id": "gas_boiler", "name": "가스보일러(콘덴싱)+에어컨",
+     "heat_fuel": "gas", "heat_eff": 0.92, "hybrid_fuel": "elec", "hybrid_eff": 3.0, "hybrid_share": 0.0,
+     "dhw_fuel": "gas", "dhw_eff": 0.92, "cool_fuel": "elec", "cool_eff": 3.5,
+     "capex_per_kw": 800000.0, "life": 15, "maint_pct": 2.0,
+     "refrigerant": "R32", "charge_kg_per_kw": 0.25, "gwp": 675.0, "leak_pct": 2.0,
+     "subsidy_eligible": false,
+     "note": "예시: 보일러 효율 0.92(저위발열량 기준 가정), 냉방은 별도 룸에어컨(전기 COP 3.5) 포함, capex는 난방·냉방·급탕 일체 가정. GWP는 IPCC AR4/AR5 수준"},
+    {"id": "district_heat", "name": "지역난방+에어컨",
+     "heat_fuel": "district", "heat_eff": 0.95, "hybrid_fuel": "elec", "hybrid_eff": 3.0, "hybrid_share": 0.0,
+     "dhw_fuel": "district", "dhw_eff": 0.95, "cool_fuel": "elec", "cool_eff": 3.5,
+     "capex_per_kw": 700000.0, "life": 20, "maint_pct": 1.5,
+     "refrigerant": "R32", "charge_kg_per_kw": 0.25, "gwp": 675.0, "leak_pct": 2.0,
+     "subsidy_eligible": false,
+     "note": "예시: 열교환(인입)설비 효율 0.95(손실 반영), 냉방은 별도 에어컨. 접속 가능 여부는 별도 확인"},
+    {"id": "ehp", "name": "EHP(공기열 히트펌프)",
+     "heat_fuel": "elec", "heat_eff": 3.0, "hybrid_fuel": "elec", "hybrid_eff": 3.0, "hybrid_share": 0.0,
+     "dhw_fuel": "elec", "dhw_eff": 2.5, "cool_fuel": "elec", "cool_eff": 3.8,
+     "capex_per_kw": 900000.0, "life": 15, "maint_pct": 2.5,
+     "refrigerant": "R410A", "charge_kg_per_kw": 0.35, "gwp": 2088.0, "leak_pct": 4.0,
+     "subsidy_eligible": true,
+     "note": "예시: 계절 COP(난방 3.0/급탕 2.5/냉방 3.8). R410A GWP 2,088(IPCC AR4), 충전량 0.35 kg/kW와 연 누설률 4%는 가정치. R32 등 저GWP 냉매로 바꾸면 누설 탄소가 줄어듦"},
+    {"id": "geo_hp", "name": "지열 히트펌프",
+     "heat_fuel": "elec", "heat_eff": 4.2, "hybrid_fuel": "elec", "hybrid_eff": 3.0, "hybrid_share": 0.0,
+     "dhw_fuel": "elec", "dhw_eff": 3.2, "cool_fuel": "elec", "cool_eff": 5.0,
+     "capex_per_kw": 2500000.0, "life": 25, "maint_pct": 2.0,
+     "refrigerant": "R410A", "charge_kg_per_kw": 0.25, "gwp": 2088.0, "leak_pct": 2.0,
+     "subsidy_eligible": true,
+     "note": "예시: 계절 COP(난방 4.2/급탕 3.2/냉방 5.0), 천공·배관 포함 capex, 설비 수명은 대표값 25년(지중배관은 더 길지만 단순화)"},
+    {"id": "hybrid", "name": "가스+EHP 하이브리드",
+     "heat_fuel": "gas", "heat_eff": 0.92, "hybrid_fuel": "elec", "hybrid_eff": 3.2, "hybrid_share": 0.5,
+     "dhw_fuel": "gas", "dhw_eff": 0.92, "cool_fuel": "elec", "cool_eff": 3.8,
+     "capex_per_kw": 1300000.0, "life": 15, "maint_pct": 3.0,
+     "refrigerant": "R410A", "charge_kg_per_kw": 0.2, "gwp": 2088.0, "leak_pct": 4.0,
+     "subsidy_eligible": true,
+     "note": "예시: 난방부하의 50%를 EHP(COP 3.2), 나머지와 급탕은 가스보일러가 담당. 냉방은 EHP. 분담비율은 hybrid_share로 조정"},
+    {"id": "elec_boiler", "name": "전기보일러+에어컨",
+     "heat_fuel": "elec", "heat_eff": 0.98, "hybrid_fuel": "elec", "hybrid_eff": 3.0, "hybrid_share": 0.0,
+     "dhw_fuel": "elec", "dhw_eff": 0.98, "cool_fuel": "elec", "cool_eff": 3.5,
+     "capex_per_kw": 650000.0, "life": 15, "maint_pct": 1.5,
+     "refrigerant": "R32", "charge_kg_per_kw": 0.25, "gwp": 675.0, "leak_pct": 2.0,
+     "subsidy_eligible": false,
+     "note": "예시: 전열 효율 0.98, 냉방은 별도 에어컨"}
+  ],
+  "map": {
+    "gas_changes_pct": [-20, 0, 25, 50, 75, 100, 150],
+    "elec_changes_pct": [-20, 0, 20, 40, 60, 80, 100],
+    "note": "손익분기 지도 격자(평시 가격 대비 변화율). 지역난방 가격은 평시로 고정"
+  }
+}

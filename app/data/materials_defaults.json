@@ -1,0 +1,61 @@
+{
+  "_note": "저탄소 자재·CBAM 비교기 기본값. 모든 수치는 편집 가능한 대표 예시이며 국가 LCI DB·EPD(탄소성적표지)·조달청 가격정보·EU CBAM 기본값으로 교체해야 한다.",
+  "items": [
+    {"id": "rmc24", "name": "레미콘 24MPa", "unit": "㎥", "cbam": false, "alternatives": [
+      {"id": "base", "name": "일반 레미콘(OPC)", "kg_per_unit": 300, "unit_cost": 90000, "note": "예시값. 국가 LCI DB·탄소성적표지 레미콘 값으로 교체 필요"},
+      {"id": "slag30", "name": "고로슬래그 30% 대체", "kg_per_unit": 230, "unit_cost": 92000, "note": "예시값. 시멘트 30%를 슬래그로 대체. EPD 값으로 교체 필요"},
+      {"id": "slag50", "name": "고로슬래그 50% 대체", "kg_per_unit": 180, "unit_cost": 94000, "note": "예시값. 초기강도·양생 영향 검토 필요. EPD 값으로 교체 필요"},
+      {"id": "co2", "name": "CO2 주입·광물탄산화 콘크리트", "kg_per_unit": 270, "unit_cost": 96000, "note": "예시값. 공급 가능 지역·제품별 EPD 확인 필요"}
+    ]},
+    {"id": "rmc30", "name": "레미콘 30MPa", "unit": "㎥", "cbam": false, "alternatives": [
+      {"id": "base", "name": "일반 레미콘(OPC)", "kg_per_unit": 340, "unit_cost": 98000, "note": "예시값. 국가 LCI DB·EPD 값으로 교체 필요"},
+      {"id": "slag30", "name": "고로슬래그 30% 대체", "kg_per_unit": 260, "unit_cost": 100000, "note": "예시값. EPD 값으로 교체 필요"},
+      {"id": "slag50", "name": "고로슬래그 50% 대체", "kg_per_unit": 205, "unit_cost": 102000, "note": "예시값. EPD 값으로 교체 필요"},
+      {"id": "co2", "name": "CO2 주입·광물탄산화 콘크리트", "kg_per_unit": 305, "unit_cost": 105000, "note": "예시값. EPD 값으로 교체 필요"}
+    ]},
+    {"id": "rmc40", "name": "레미콘 40MPa", "unit": "㎥", "cbam": false, "alternatives": [
+      {"id": "base", "name": "일반 레미콘(OPC)", "kg_per_unit": 420, "unit_cost": 108000, "note": "예시값. 국가 LCI DB·EPD 값으로 교체 필요"},
+      {"id": "slag30", "name": "고로슬래그 30% 대체", "kg_per_unit": 320, "unit_cost": 110000, "note": "예시값. EPD 값으로 교체 필요"},
+      {"id": "slag50", "name": "고로슬래그 50% 대체", "kg_per_unit": 250, "unit_cost": 113000, "note": "예시값. 고강도 적용성 검토 필요"},
+      {"id": "co2", "name": "CO2 주입·광물탄산화 콘크리트", "kg_per_unit": 380, "unit_cost": 117000, "note": "예시값. EPD 값으로 교체 필요"}
+    ]},
+    {"id": "rebar", "name": "철근", "unit": "t", "cbam": true, "benchmark_t_per_t": 1.37, "alternatives": [
+      {"id": "bfbof", "name": "고로-전로(BF-BOF)", "kg_per_unit": 2000, "unit_cost": 950000, "note": "예시값. 국가 LCI DB·EPD 값으로 교체 필요"},
+      {"id": "eaf", "name": "전기로(EAF)", "kg_per_unit": 600, "unit_cost": 1000000, "note": "예시값. 전력 배출계수에 따라 달라짐. EPD 값으로 교체 필요"},
+      {"id": "dri", "name": "수소환원(DRI-EAF, 미래)", "kg_per_unit": 400, "unit_cost": 1250000, "future": true, "note": "예시값. 상용 공급 전 가정. 시장 가격·공급 가능성 확인 필요"}
+    ]},
+    {"id": "section", "name": "형강(철골)", "unit": "t", "cbam": true, "benchmark_t_per_t": 1.37, "alternatives": [
+      {"id": "bfbof", "name": "고로-전로(BF-BOF)", "kg_per_unit": 2200, "unit_cost": 1100000, "note": "예시값. 국가 LCI DB·EPD 값으로 교체 필요"},
+      {"id": "eaf", "name": "전기로(EAF)", "kg_per_unit": 700, "unit_cost": 1150000, "note": "예시값. EPD 값으로 교체 필요"},
+      {"id": "dri", "name": "수소환원(DRI-EAF, 미래)", "kg_per_unit": 450, "unit_cost": 1450000, "future": true, "note": "예시값. 상용 공급 전 가정"}
+    ]},
+    {"id": "cement", "name": "시멘트(별도 구매분)", "unit": "t", "cbam": true, "benchmark_t_per_t": 0.7, "alternatives": [
+      {"id": "base", "name": "일반 포틀랜드(화석연료 소성)", "kg_per_unit": 840, "unit_cost": 90000, "note": "예시값. 레미콘에 이미 포함된 시멘트와 중복 입력하지 말 것. EPD 값으로 교체 필요"},
+      {"id": "scf", "name": "순환연료 대체 소성", "kg_per_unit": 760, "unit_cost": 95000, "note": "예시값. 열원 대체율에 따라 달라짐. EPD 값으로 교체 필요"}
+    ]},
+    {"id": "formwork", "name": "거푸집", "unit": "㎡", "cbam": false, "alternatives": [
+      {"id": "ply", "name": "합판 거푸집", "kg_per_unit": 8, "unit_cost": 25000, "note": "예시값. 전용 횟수·목재 탄소 처리 방식에 따라 크게 달라짐"},
+      {"id": "alform", "name": "알루미늄폼", "kg_per_unit": 3, "unit_cost": 32000, "note": "예시값. 전용 횟수 가정에 의존"}
+    ]}
+  ],
+  "quickfill": {
+    "_note": "연면적 × 대표 원단위 예시. 실제 구조계산서·물량산출서 값으로 대체할 것.",
+    "apartment_rc": {"label": "RC 공동주택(예시)", "qty_per_m2": {"rmc24": 0.85, "rebar": 0.10}},
+    "office_steel": {"label": "업무 철골조(예시)", "qty_per_m2": {"section": 0.12, "rmc24": 0.6, "rebar": 0.04}}
+  },
+  "transport": {
+    "concrete_kg_per_m3_km": 0.15, "concrete_note": "레미콘 트럭 왕복 공차 포함 예시값(kgCO2e/㎥·km). 실제 차량·연료 값으로 교체",
+    "steel_kg_per_t_km": 0.06, "steel_note": "철강·시멘트 화물 운송 예시값(kgCO2e/t·km)",
+    "speed_kmh": 40.0, "limit_min": 90, "limit_note": "레미콘 타설 한계 약 90분(KS F 4009 기준 취지). 운반시간 외 대기·타설시간도 있으므로 편도 운반시간 기준 참고용 경고",
+    "concrete_km": 30.0, "steel_km": 100.0
+  },
+  "carbon_price": {
+    "kets_krw_per_t": 10000, "kets_note": "K-ETS 배출권 가격 예시(원/tCO2e). 시장가로 교체",
+    "eu_eur_per_t": 70.0, "eu_note": "EU ETS 가격 예시(€/tCO2e). 시장가로 교체", "fx_krw_per_eur": 1500.0
+  },
+  "cbam": {
+    "free_share": 0.975, "free_note": "무상할당 비중 예시(2026년 97.5%, 2034년 0%로 단계 축소). EU 공식 CBAM 계수·벤치마크로 교체",
+    "import_share": 0.3, "origin_paid_krw_per_t": 0.0,
+    "note": "단순 모형: 노출액 = max(0, 내재배출 - 벤치마크×무상할당비중×물량) × (EU ETS가 - 원산지 기납부 탄소가격) × 수입비중. 시멘트·철강만 해당."
+  }
+}

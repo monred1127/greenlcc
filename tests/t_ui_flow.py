@@ -64,7 +64,7 @@ at = AppTest.from_file(os.path.join(APP, "app.py"), default_timeout=900)
 at.run()
 chk(not at.exception, "프로그램 시작 — 예외 없음", at.exception[0].value if at.exception else "")
 pages = list(at.sidebar.radio[0].options)
-chk(len(pages) == 9, "사이드바에 8개 화면(7: CFD 환경 검증 포함) + 도움말", len(pages))
+chk(len(pages) == 13, "사이드바에 8개 화면(7: CFD 환경 검증 포함) + 신규 도구 4개(노후 공동주택·연료전환·저탄소 자재·데이터센터) + 도움말", len(pages))
 P = {p[0]: p for p in pages}
 
 # ---- 화면 1: 프로젝트명, 대지면적·용도지역(저장된 도시 = 서울)

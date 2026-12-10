@@ -9,8 +9,8 @@
   },
   {
    "ok": true,
-   "check": "사이드바에 8개 화면(7: CFD 환경 검증 포함) + 도움말",
-   "detail": "9"
+   "check": "사이드바에 8개 화면(7: CFD 환경 검증 포함) + 신규 도구 4개(노후 공동주택·연료전환·저탄소 자재·데이터센터) + 도움말",
+   "detail": "13"
   },
   {
    "ok": true,
@@ -160,7 +160,7 @@
   {
    "ok": true,
    "check": "화면 7: CFD 화면 표시(설치 상태 또는 탭)",
-   "detail": "7. CFD 환경 검증 (OpenFOAM)\n건물 주변 바람을 풍향별로 계산해 **외벽 풍압계수(Cp)**, **보행자 풍쾌적(Lawson 기준)"
+   "detail": "7. CFD 환경 검증 (OpenFOAM)\n**설치 방법 (처음 한 번)**\n1. 관리자 PowerShell 에서 `wsl --install -"
   },
   {
    "ok": true,

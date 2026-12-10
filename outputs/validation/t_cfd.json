@@ -1,7 +1,9 @@
 {
- "n": 70,
+ "n": 46,
  "fails": [],
- "skipped": [],
+ "skipped": [
+  "OpenFOAM 실행 시험(--run 옵션으로 실행)"
+ ],
  "log": [
   {
    "ok": true,
@@ -232,126 +234,6 @@
    "ok": true,
    "check": "Windows 경로 → WSL 경로 변환",
    "detail": ""
-  },
-  {
-   "ok": true,
-   "check": "실외 영역: 폐색률 3% 미만(COST 732)",
-   "detail": "1.52%"
-  },
-  {
-   "ok": true,
-   "check": "실외 정육면체 CFD 실행",
-   "detail": "0초 "
-  },
-  {
-   "ok": true,
-   "check": "실외 결과 해석(Cp·보행자 풍속비)",
-   "detail": ""
-  },
-  {
-   "ok": true,
-   "check": "유입 대기경계층 유지: 풍상 기준점 풍속 ≈ 대수 법칙(±10%)",
-   "detail": "10.96 vs 11.19 m/s"
-  },
-  {
-   "ok": true,
-   "check": "정육면체 풍상면(서) 평균 Cp 0.4~0.9",
-   "detail": "0.6146779306758914"
-  },
-  {
-   "ok": true,
-   "check": "정육면체 풍하면(동) 평균 Cp −0.5~−0.1",
-   "detail": "-0.3056035411061251"
-  },
-  {
-   "ok": true,
-   "check": "정육면체 측면(북·남) 평균 Cp −0.9~−0.3",
-   "detail": "-0.5312760713850987, -0.5359790053909822"
-  },
-  {
-   "ok": true,
-   "check": "측면 대칭(북·남 Cp 차이 < 0.1)",
-   "detail": "-0.5312760713850987, -0.5359790053909822"
-  },
-  {
-   "ok": true,
-   "check": "정육면체 지붕 평균 Cp −1.0~−0.3",
-   "detail": "-0.6139847443971664"
-  },
-  {
-   "ok": true,
-   "check": "모서리 가속: 보행자 높이 최대 풍속 ≥ 교란 없는 풍속의 1.2배",
-   "detail": "K_max 1.00 / 자유류 0.68 = 1.47"
-  },
-  {
-   "ok": true,
-   "check": "실외 정육면체: 잔차 1e-4 이하 수렴",
-   "detail": ""
-  },
-  {
-   "ok": true,
-   "check": "EnergyPlus 설계일 경계조건(최대부하 외주부 존) 추출",
-   "detail": ""
-  },
-  {
-   "ok": true,
-   "check": "실내 cool·medium CFD 실행·해석",
-   "detail": "0초 "
-  },
-  {
-   "ok": true,
-   "check": "실내 cool·coarse CFD 실행·해석",
-   "detail": "0초 "
-  },
-  {
-   "ok": true,
-   "check": "실내 heat·medium CFD 실행·해석",
-   "detail": "0초 "
-  },
-  {
-   "ok": true,
-   "check": "실내 냉방: 열수지(발열+벽 열유속 = 급기 제거열) ±5%",
-   "detail": "-0.42%"
-  },
-  {
-   "ok": true,
-   "check": "실내 냉방: 천장 혼합 급기 공기교환 효율 ≈ 0.5(완전혼합 이론값)",
-   "detail": "0.457"
-  },
-  {
-   "ok": true,
-   "check": "실내 냉방: 재실 영역 평균 온도 ≈ 설정온도(±1 K)",
-   "detail": "26.15 vs 26.0"
-  },
-  {
-   "ok": true,
-   "check": "실내: 반복 후반 평균장으로 평가",
-   "detail": ""
-  },
-  {
-   "ok": true,
-   "check": "실내 냉방(서측 17.5시): SolarCal 직달 노출 시 PMV 가 블라인드 가정보다 높음",
-   "detail": "직달 면적 100%, PMV +0.91 → +2.62, ΔMRT 최대 12.7 K"
-  },
-  {
-   "ok": true,
-   "check": "실내 냉방: 수렴(엄격 또는 통계적 정상상태)",
-   "detail": ""
-  },
-  {
-   "ok": true,
-   "check": "실내 난방: 열수지 ±10%(부하 작음)",
-   "detail": "-9.13% (-9 W)"
-  },
-  {
-   "ok": true,
-   "check": "실내 난방: 수렴(엄격 또는 통계적 정상상태)",
-   "detail": ""
-  },
-  {
-   "ok": true,
-   "check": "격자 민감도: 평균 PMV 차이(15 cm vs 10 cm) ≤ 0.2",
-   "detail": "+0.95 vs +0.91"
   }
  ]
 }

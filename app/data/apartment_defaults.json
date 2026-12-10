@@ -1,0 +1,32 @@
+{
+  "_meta": {
+    "note": "노후 공동주택 판정기(core/apartment.py) 기본값. 모든 값은 편집 가능한 예시이며 단지의 장기수선계획서·K-apt·견적·감정평가 자료로 교체해야 한다. 확정 통계·법정 단가가 아님.",
+    "unit_cost_basis": "수선 항목 단가는 '연면적 ㎡당 환산 원(2026년 가격, 예시)'이다. 수선율은 1회 수선 시 대상 중 실제 수선하는 비율."
+  },
+  "repair_items": [
+    {"id": "roof_waterproof", "name": "지붕 방수", "cycle": 15, "rate": 1.0, "unit_cost": 4000, "source": "예시 기본값 - 공동주택관리법 시행규칙 별표1 장기수선계획 수립기준 형태(전면수선 주기 15년 안팎)에 맞춘 편집 가능한 값"},
+    {"id": "exterior_paint", "name": "외벽 도장", "cycle": 12, "rate": 1.0, "unit_cost": 7500, "source": "예시 기본값 - 별표1 형태(외벽 재도장 주기 약 10~15년)를 따른 편집 가능한 값"},
+    {"id": "water_supply_pipe", "name": "급수배관 교체", "cycle": 25, "rate": 1.0, "unit_cost": 50000, "source": "예시 기본값 - 별표1 형태(급수설비 전면교체 주기 약 25년)를 따른 편집 가능한 값"},
+    {"id": "drain_pipe", "name": "배수배관 교체", "cycle": 30, "rate": 1.0, "unit_cost": 40000, "source": "예시 기본값 - 별표1 형태(배수설비 전면교체 주기 약 30년)를 따른 편집 가능한 값"},
+    {"id": "heating_pipe", "name": "난방배관 교체", "cycle": 25, "rate": 1.0, "unit_cost": 45000, "source": "예시 기본값 - 별표1 형태(난방설비 전면교체 주기 약 25년)를 따른 편집 가능한 값"},
+    {"id": "elevator", "name": "승강기 교체", "cycle": 25, "rate": 1.0, "unit_cost": 15000, "source": "예시 기본값 - 별표1 형태(승강기 전면교체 주기 약 25년)를 따른 편집 가능한 값"},
+    {"id": "deck_waterproof", "name": "지하주차장 상부 방수", "cycle": 15, "rate": 1.0, "unit_cost": 12000, "source": "예시 기본값 - 별표1 형태를 따른 편집 가능한 값. '방수 마지막 교체연도' 입력이 있으면 그 연도 기준으로 첫 수선 시기를 정함"},
+    {"id": "electric", "name": "전기설비(수변전·분전반)", "cycle": 25, "rate": 1.0, "unit_cost": 18000, "source": "예시 기본값 - 별표1 형태(전기설비 교체 주기 약 20~30년)를 따른 편집 가능한 값"},
+    {"id": "fire", "name": "소방설비", "cycle": 20, "rate": 1.0, "unit_cost": 10000, "source": "예시 기본값 - 별표1 형태를 따른 편집 가능한 값"},
+    {"id": "window", "name": "공용부 창호", "cycle": 30, "rate": 1.0, "unit_cost": 30000, "source": "예시 기본값 - 별표1 형태를 따른 편집 가능한 값"},
+    {"id": "outdoor", "name": "옥외 포장·부대복리시설", "cycle": 15, "rate": 0.5, "unit_cost": 10000, "source": "예시 기본값 - 별표1 형태(수선율 50% 부분수선)를 따른 편집 가능한 값"}
+  ],
+  "carbon": {
+    "embodied_new_kg_m2": 500, "embodied_new_note": "신축 RC 공동주택 내재탄소 예시값(kgCO2e/㎡). 국가 LCI DB·EPD로 교체 권장",
+    "demolition_kg_m2": 40, "demolition_note": "철거 예시값(kgCO2e/㎡). 편집 가능",
+    "remodel_ratio": 0.35, "remodel_note": "리모델링 내재탄소 = 신축의 35%(예시)",
+    "energy_factor_new": 0.70, "energy_factor_new_note": "신축 운영에너지 = 노후 대비 -30%(예시)",
+    "energy_factor_remodel": 0.85, "energy_factor_remodel_note": "리모델링 운영에너지 = 노후 대비 -15%(예시)",
+    "kwh_price_krw": 130, "kwh_price_note": "에너지비를 kWh 환산할 때의 전력·가스 평균 단가 원/kWh(예시)",
+    "elec_share": 0.5, "elec_share_note": "에너지비 중 전력 비중. 배출계수는 data/factors.json 'co2.KR'(전력·가스)을 가중평균",
+    "carbon_price_krw_per_t": 10000, "carbon_price_note": "탄소 포함 총비용 산정용 탄소가격(원/tCO2e, 예시). 0이면 탄소비용 미반영"
+  },
+  "remodel_reset_age": 10,
+  "remodel_reset_note": "리모델링 후 수선 항목은 '경과 10년' 상태로 되돌아간다고 가정(예시)",
+  "limits": {"remodel_extra_max_ratio": 0.15, "chloride_limit_pct": 0.04, "waterproof_warn_years": 25}
+}
