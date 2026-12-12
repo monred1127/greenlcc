@@ -5,8 +5,9 @@
   필요 단가    p* = max_t (누적수선비_t − B_0) / (12×전용면적합×t)
   비례율       = (종후자산 총액 − 총사업비) / 종전자산 총액
   권리가액     = 종전자산 평가액 × 비례율,   분담금 = 조합원 분양가 − 권리가액
+  재초환       초과이익 = 종료시점 주택가액 − (개시시점 주택가액 + 정상주택가격상승분 + 개발비용), 조합원 1인 평균으로 구간별 누진 부과(면제 8천만원)
   PV           = Σ 비용_t / (1+r)^t  (운영비 성장은 economics.annuity_factor 와 같은 (1+g)^(t-1) 규약)
-값은 data/apartment_defaults.json 의 편집 가능한 예시이며, 투자·조합 의사결정 자문이 아니다.
+값은 data/apartment_defaults.json 의 출처 표기 값(법령·논문) 또는 편집 가능한 예시이며, 투자·조합 의사결정 자문이 아니다.
 """
 import copy
 import datetime
@@ -27,14 +28,26 @@ def default_inputs():
         "completion_year": 1992, "households": 1000, "unit_area": 59.0, "gfa": None,
         "far_now": 200.0, "far_allowed": 300.0, "site_share": 30.0, "structure": "벽식", "floors": 15,
         "chloride_pct": None, "carbonation_mm": None, "cover_mm": None, "waterproof_last_year": None,
-        "fund_rate": 279.0, "fund_balance": 1.5e9, "fund_guideline": 695.3,
+        "fund_rate": 279.0, "fund_balance": 1.5e9, "fund_guideline": None,
         "years": 40, "discount": 0.03, "infl": 0.025, "opex_growth": 0.02,
         "mgmt_cost": 12000.0, "energy_cost": 14000.0,
         "rebuild_cost_py": 900.0, "sale_price_py": 3200.0, "member_price_py": 2900.0, "prior_value": None, "land_price": 800.0,
         "remaining_life": None, "remodel_life_ext": 25, "asset_gain_py": 0.0,
         "rebuild_years": 4.0, "rent_month": 1.0e6, "other_cost_pct": 25.0, "new_unit_area": None,
         "remodel_cost_m2": 1.8e6, "extra_units": 150, "remodel_years": 2.5, "remodel_other_pct": 15.0,
+        # ---- v4.4 (None = apartment_defaults.json 의 값 사용)
+        "repair_cost_mult": None, "repair_calib": None, "safety_grade": None, "premium_pct": None, "remodel_premium_pct": None,
+        "rc_on": True, "rc_start_value": None, "rc_period_years": None, "rc_normal_rate": None,
+        "rc_one_house": False, "rc_holding_years": 0,
+        "special_on": False, "far_legal_cap": None, "far_special": None, "far_avg": None, "pc_low": None, "pc_high": None,
+        "deterioration_on": True,
     }
+
+
+def _dv(p, key, section, field):
+    """입력이 None 이면 defaults JSON 의 section.field."""
+    v = p.get(key)
+    return defaults()[section][field] if v is None else v
 
 
 def gross_area(p):
@@ -46,10 +59,13 @@ def design_life(p):
 
 
 def remaining_life(p):
-    """잔여 내용연수(년). 입력이 없으면 설계수명(벽식 50, 라멘·무량판 60) − 경과연수."""
+    """잔여 내용연수(년). 입력이 없으면 (설계수명 − 경과연수) × 안전진단 등급 배율(없으면 1)."""
     rl = p.get("remaining_life")
     if rl is None:
         rl = design_life(p) - (p["base_year"] - p["completion_year"])
+        g = p.get("safety_grade")
+        if g:
+            rl = rl * defaults()["deterioration"]["grade_life_factor"][g]
     return max(0, int(rl))
 
 
@@ -68,26 +84,78 @@ def prior_value_hh(p):
 
 
 # ------------------------------------------------------------------ 1. 장기수선
-def repair_outflows(items, area, age0, years, infl, t_offset=0, waterproof_age=None):
-    """t=1..years 연도별 수선비(명목). out[0]=0. 주기 도래 연도에 수선율×단가×면적×물가지수."""
-    out = [0.0] * (years + 1)
+def required_rates():
+    return [s["value"] for s in defaults()["required_rate_sources"]]
+
+
+def required_rate_median():
+    """문헌 필요 적립 단가(원/㎡·월, 2015~17년 가격)의 중앙값."""
+    v = sorted(required_rates())
+    n = len(v)
+    return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2
+
+
+def model_base_rate():
+    """보정 전 항목 단가(2016년 가격)로 새 건물을 40년간 수선할 때의 평균 필요 적립(원/㎡·월, 전용면적 기준, 실질)."""
+    items = copy.deepcopy(defaults()["repair_items"])
+    gfa_per_excl = 1.35
+    return sum(repair_outflows(items, gfa_per_excl, 0, 40, 0.0)) / (12 * 40)
+
+
+def calibration_factor(p=None, target=None):
+    """항목 단가 → 문헌 중앙값(또는 target)에 맞추는 단일 배율. p[repair_calib] 가 있으면 우선."""
+    if p is not None and p.get("repair_calib") is not None:
+        return p["repair_calib"]
+    return (required_rate_median() if target is None else target) / model_base_rate()
+
+
+def required_rate_reference():
+    """문헌 중앙값을 2026년 가격으로 보정한 필요 적립 단가 기준(원/㎡·월)."""
+    return required_rate_median() * defaults()["repair_cost_multiplier"]
+
+
+def repair_items(p=None):
+    """별표1 기반 수선 항목 단가에 공사비 보정 배율(repair_cost_mult)과 문헌 중앙값 보정 배율(calibration)을 곱한 사본."""
+    d = defaults()
+    m = d["repair_cost_multiplier"] if (p is None or p.get("repair_cost_mult") is None) else p["repair_cost_mult"]
+    k = calibration_factor(p)
+    items = copy.deepcopy(d["repair_items"])
     for it in items:
-        c = it["cycle"]
-        if waterproof_age is not None and it["id"] == "deck_waterproof":
-            first = max(1, c - int(waterproof_age))
-        else:
-            first = c - (int(age0) % c) if int(age0) % c else c
-        t = first
+        it["unit_cost"] = it["unit_cost"] * m * k
+    return items
+
+
+def _first_year(it, age0, waterproof_age=None):
+    c = it["cycle"]
+    if waterproof_age is not None and it["id"] == "deck_waterproof":
+        return max(1, c - int(waterproof_age))
+    return c - (int(age0) % c) if int(age0) % c else c
+
+
+def repair_outflows(items, area, age0, years, infl, t_offset=0, waterproof_age=None):
+    """t=1..years 연도별 수선비(명목). out[0]=0. 주기 도래 연도에 수선율×단가×면적×물가지수.
+    item 에 superseded_by 가 있으면 그 항목(전면교체)의 수선연도에는 부분수리를 생략한다."""
+    out = [0.0] * (years + 1)
+    ev = {}
+    for it in items:
+        t = _first_year(it, age0, waterproof_age)
+        s = set()
         while t <= years:
+            s.add(t)
+            t += it["cycle"]
+        ev[it["id"]] = s
+    for it in items:
+        skip = ev.get(it.get("superseded_by"), set())
+        for t in sorted(ev[it["id"]]):
+            if t in skip:
+                continue
             out[t] += it["rate"] * it["unit_cost"] * area * (1 + infl) ** (t + t_offset)
-            t += c
     return out
 
 
 def fund_diagnosis(p, rate, items=None):
     """충당금 적립 단가 rate(원/㎡·월)로 적립할 때의 연도별 잔액과 부족 진단."""
-    d = defaults()
-    items = items or d["repair_items"]
+    items = items or repair_items(p)
     N, hh = int(p["years"]), p["households"]
     excl = hh * p["unit_area"]
     age = p["base_year"] - p["completion_year"]
@@ -115,29 +183,124 @@ def fund_diagnosis(p, rate, items=None):
             "levelized_rate": max(0.0, (sum(out) - p["fund_balance"]) / (12 * excl * N))}
 
 
-# ------------------------------------------------------------------ 2. 재건축 분담금
+# ------------------------------------------------------------------ 열화 → 구조 보수비
+def structural_repair(p):
+    """염분 > 한도 또는 중성화 ≥ 피복두께일 때 구조 보수비(원, 전체 단지, 현재가격). 가정 단가(JSON deterioration)."""
+    if not p.get("deterioration_on", True):
+        return {"total": 0.0, "share": 0.0, "reasons": []}
+    d, lim = defaults()["deterioration"], defaults()["limits"]
+    share, why = 0.0, []
+    cl = p.get("chloride_pct")
+    if cl is not None and cl > lim["chloride_limit_pct"]:
+        share += d["chloride_share"]
+        why.append("염분")
+    cm, cv = p.get("carbonation_mm"), p.get("cover_mm")
+    if cm is not None and cv is not None and cm >= cv:
+        share += d["carbonation_share"]
+        why.append("중성화")
+    return {"total": share * d["section_repair_cost_m2"] * gross_area(p), "share": share, "reasons": why}
+
+
+# ------------------------------------------------------------------ 2. 재건축 분담금 · 재초환
+def special_far(p):
+    """노후계획도시 특별법 적용 시 허용 용적률(법정상한×1.5, 또는 입력)."""
+    sa = defaults()["special_act"]
+    cap = _dv(p, "far_legal_cap", "special_act", "legal_cap_far")
+    return p.get("far_special") or cap * sa["multiplier"]
+
+
+def public_contribution_rate(p, far):
+    """용적률 증가분 중 공공기여(기부채납) 비율(%). 평균 용적률 이하 구간 pc_low, 초과 구간 pc_high 로 가중."""
+    far_now = p["far_now"]
+    avg = _dv(p, "far_avg", "special_act", "far_avg")
+    lo, hi = _dv(p, "pc_low", "special_act", "rate_low"), _dv(p, "pc_high", "special_act", "rate_high")
+    seg_lo = max(0.0, min(far, avg) - far_now)
+    seg_hi = max(0.0, far - max(avg, far_now))
+    return 0.0 if seg_lo + seg_hi <= 0 else (lo * seg_lo + hi * seg_hi) / (seg_lo + seg_hi)
+
+
+def holding_relief(years):
+    """1세대1주택 장기보유 감면율: 6~9년 10~40%, 10년 50%, 15년 60%, 20년 70%."""
+    if years >= 20:
+        return 0.70
+    if years >= 15:
+        return 0.60
+    if years >= 10:
+        return 0.50
+    if years >= 6:
+        return 0.10 * (int(years) - 5)
+    return 0.0
+
+
+def rechobi_charge(excess_per_member):
+    """조합원 1인 평균 초과이익 → 부담금(원, 구간별 누진, 면제 이하 0)."""
+    r = defaults()["rechobi"]
+    x, lo, tot = excess_per_member, r["exempt"], 0.0
+    if x <= lo:
+        return 0.0
+    for b in r["brackets"]:
+        up = b["upto"] if b["upto"] is not None else float("inf")
+        if x > lo:
+            tot += (min(x, up) - lo) * b["rate"]
+        lo = up
+        if x <= up:
+            break
+    return tot
+
+
+def rechobi(p, rb):
+    """재건축초과이익환수 부담금. 초과이익 = 종료 − (개시 + 정상상승분 + 개발비용), 조합원 1인 평균."""
+    hh = p["households"]
+    r = defaults()["rechobi"]
+    prem = _dv(p, "premium_pct", "premium", "rebuild_pct") / 100
+    start_hh = p.get("rc_start_value") or prior_value_hh(p)
+    n = min(10, _dv(p, "rc_period_years", "rechobi", "period_years"))
+    rate = _dv(p, "rc_normal_rate", "rechobi", "normal_rate")
+    start_total = hh * start_hh
+    normal = start_total * ((1 + rate) ** n - 1)
+    end_total = hh * rb["member_unit_price"] * (1 + prem) + rb["general_value"]
+    dev = rb["total_cost"]
+    excess_total = end_total - (start_total + normal + dev)
+    per_member = max(0.0, excess_total / hh)
+    avg_charge = rechobi_charge(per_member)
+    relief = holding_relief(p.get("rc_holding_years", 0)) if p.get("rc_one_house") else 0.0
+    on = bool(p.get("rc_on", True))
+    return {"on": on, "start_total": start_total, "normal": normal, "end_total": end_total, "dev_cost": dev,
+            "excess_total": excess_total, "excess_per_member": per_member, "charge_avg": avg_charge if on else 0.0,
+            "relief": relief, "charge_hh": avg_charge * (1 - relief) if on else 0.0,
+            "charge_total": avg_charge * (1 - relief) * hh if on else 0.0, "period_years": n, "normal_rate": rate}
+
+
 def rebuild_contribution(p, cost_py=None, far_allowed=None):
     cost_py = p["rebuild_cost_py"] if cost_py is None else cost_py
-    far = p["far_allowed"] if far_allowed is None else far_allowed
+    if far_allowed is not None:
+        far = far_allowed
+    elif p.get("special_on"):
+        far = special_far(p)
+    else:
+        far = p["far_allowed"]
     hh = p["households"]
     ratio = max(far / p["far_now"], 1.0)
     new_units = max(hh, int(math.floor(hh * ratio + 1e-9)))
     add_units = new_units - hh
+    pc_rate = public_contribution_rate(p, far) if (p.get("special_on") and far_allowed is None) else 0.0
+    sale_units = int(math.floor(add_units * (1 - pc_rate / 100) + 1e-9))
     new_gfa = gross_area(p) * ratio
     py_unit = (p.get("new_unit_area") or p["unit_area"]) / PY
     construction = cost_py * 1e4 * new_gfa / PY
     total_cost = construction * (1 + p["other_cost_pct"] / 100)
     member_unit = p["member_price_py"] * 1e4 * py_unit
     member_value = hh * member_unit
-    general_value = add_units * p["sale_price_py"] * 1e4 * py_unit
+    general_value = sale_units * p["sale_price_py"] * 1e4 * py_unit
     post_total = member_value + general_value
     pv0 = prior_value_hh(p)
     pre_total = hh * pv0
     prop_ratio = (post_total - total_cost) / pre_total
     rights = pv0 * prop_ratio
-    return {"ratio_far": ratio, "new_units": new_units, "add_units": add_units, "new_gfa": new_gfa,
+    return {"ratio_far": ratio, "far_applied": far, "new_units": new_units, "add_units": add_units, "sale_units": sale_units,
+            "public_units": add_units - sale_units, "public_rate": pc_rate, "new_gfa": new_gfa,
             "construction": construction, "total_cost": total_cost, "member_unit_price": member_unit,
-            "post_total": post_total, "pre_total": pre_total, "proportional_rate": prop_ratio,
+            "general_value": general_value, "post_total": post_total, "pre_total": pre_total, "proportional_rate": prop_ratio,
             "rights_value": rights, "contribution": member_unit - rights}
 
 
@@ -172,7 +335,7 @@ def compare(p):
     area_hh = area / hh
     age = p["base_year"] - p["completion_year"]
     wp = (p["base_year"] - p["waterproof_last_year"]) if p.get("waterproof_last_year") else None
-    items = d["repair_items"]
+    items = repair_items(p)
     ef = _carbon_factor()
     kwh_m2 = p["energy_cost"] / cb["kwh_price_krw"]
     dl, rem = design_life(p), remaining_life(p)
@@ -180,8 +343,15 @@ def compare(p):
     forced = tf <= N
     rc_unit = p["rebuild_cost_py"] * 1e4 / PY          # 신축 공사비 원/㎡ (잔존가치 기준)
     infl_n = (1 + p["infl"]) ** N
-    gain_hh = p.get("asset_gain_py", 0.0) * 1e4 * p["unit_area"] / PY   # 자산가치 상승(세대당)
+    asset_py_hh = p.get("asset_gain_py", 0.0) * 1e4 * p["unit_area"] / PY   # 자산가치 상승 입력(세대당, 비물가)
     rb = rebuild_contribution(p)
+    rc = rechobi(p, rb)
+    pv0 = prior_value_hh(p)
+    prem_rb = _dv(p, "premium_pct", "premium", "rebuild_pct") / 100
+    prem_rm = _dv(p, "remodel_premium_pct", "premium", "remodel_pct") / 100
+    gain_rb = asset_py_hh + prem_rb * rb["member_unit_price"] * infl_n      # 재건축 후 시세 프리미엄(말기 가치)
+    gain_rm = asset_py_hh + prem_rm * pv0 * infl_n
+    sr = structural_repair(p)
     tb = max(1, math.ceil(p["rebuild_years"]))
     new_area_hh = rb["new_gfa"] / rb["new_units"]
 
@@ -189,7 +359,7 @@ def compare(p):
         return (1 + p["opex_growth"]) ** (t - 1)
 
     def blank():
-        return {k: [0.0] * (N + 1) for k in ("repair", "contribution", "construction", "relocation", "mgmt", "energy", "residual", "asset")}
+        return {k: [0.0] * (N + 1) for k in ("repair", "contribution", "construction", "relocation", "mgmt", "energy", "residual", "asset", "rechobi")}
 
     def operate(c, start, end, area_one, e_factor):
         for t in range(start + 1, min(end, N) + 1):
@@ -205,17 +375,19 @@ def compare(p):
             arr[t] += total_hh / n * ((1 + p["infl"]) ** t if infl_for_cost else growth(t))
 
     def rebuild_from(c, start):
-        """start년 말 이후 재건축 착수: 분담금·이주비·신축 수선·운영비·잔존가치·자산가치. 신축 운영 연수 반환."""
+        """start년 말 이후 재건축 착수: 분담금·이주비·재초환·신축 수선·운영비·잔존가치·자산가치. 신축 운영 연수 반환."""
         spread(c["contribution"], rb["contribution"], p["rebuild_years"], None, True, start)
         spread(c["relocation"], p["rent_month"] * 12 * p["rebuild_years"], p["rebuild_years"], og, False, start)
         done = start + tb
+        if done <= N:
+            c["rechobi"][done] += rc["charge_hh"] * (1 + p["infl"]) ** done      # 준공 시 부과
         if done < N:
             rp = repair_outflows(items, new_area_hh, 0, N - done, p["infl"], t_offset=done)
             for t in range(1, N - done + 1):
                 c["repair"][t + done] = rp[t]
         operate(c, done, N, new_area_hh, cb["energy_factor_new"])
         if done <= N:
-            c["asset"][N] -= gain_hh
+            c["asset"][N] -= gain_rb
             c["residual"][N] -= rc_unit * new_area_hh * infl_n * residual_share(dl - (N - done), p)   # 신축 새 수명 시작
         return max(0, N - done)
 
@@ -226,6 +398,7 @@ def compare(p):
     rep = repair_outflows(items, area, age, end, p["infl"], waterproof_age=wp)
     for t in range(1, end + 1):
         c["repair"][t] = rep[t] / hh
+    c["repair"][1] += sr["total"] / hh * (1 + p["infl"])      # 열화 지표에 따른 구조 보수(1년차)
     operate(c, 0, end, area_hh, 1.0)
     keep = {"label": "① 유지(장기수선)", "c": c, "units": hh, "embodied_t": 0.0, "extra": {}, "forced_year": None}
     op_kwh = kwh_m2 * area * end
@@ -250,13 +423,14 @@ def compare(p):
     c = blank()
     spread(c["construction"], rm["net_cost"] / hh, p["remodel_years"], None, True)
     spread(c["relocation"], p["rent_month"] * 12 * p["remodel_years"], p["remodel_years"], og, False)
+    c["repair"][1] += sr["total"] / hh * (1 + p["infl"])      # 구조 보수는 리모델링에서도 필요(공사 중 선행)
     if tr < N:
         rp = repair_outflows(items, area, d["remodel_reset_age"], N - tr, p["infl"], t_offset=tr)
         for t in range(1, N - tr + 1):
-            c["repair"][t + tr] = rp[t] / hh
+            c["repair"][t + tr] += rp[t] / hh
     operate(c, tr, N, area_hh, cb["energy_factor_remodel"])
     if tr <= N:
-        c["asset"][N] -= gain_hh
+        c["asset"][N] -= gain_rm
         c["residual"][N] -= rc_unit * area_hh * infl_n * residual_share(rem + p.get("remodel_life_ext", 25) - N, p)
     tot_area = area + rm["add_area"]
     S["remodel"] = {"label": "② 리모델링", "c": c, "units": hh + rm["add_units"],
@@ -277,11 +451,76 @@ def compare(p):
     for k in ("remodel", "rebuild"):
         S[k]["crossover_year"] = next((p["base_year"] + t for t in range(1, N + 1) if S["keep"]["cum_pv"][t] > S[k]["cum_pv"][t]), None)
     S["keep"]["crossover_year"] = None
+    S["rechobi"] = rc
+    S["structural"] = sr
     return S
 
 
+CASES = ("keep", "remodel", "rebuild")
+
+
+def uncertainty(p):
+    """주요 입력 5개를 하나씩(OAT) low/high 로 바꿔 3안의 세대당 NPV 범위와 최저비용안 변화를 구한다."""
+    u = defaults()["uncertainty"]
+    base_p = dict(p)
+
+    def npvs(q):
+        S = compare(q)
+        return {k: S[k]["npv_hh"] for k in CASES}
+
+    base = npvs(base_p)
+    base_prem = (_dv(p, "premium_pct", "premium", "rebuild_pct"), _dv(p, "remodel_premium_pct", "premium", "remodel_pct"))
+    rm0 = defaults()["repair_cost_multiplier"] if p.get("repair_cost_mult") is None else p["repair_cost_mult"]
+
+    def v_discount(s):
+        q = dict(p)
+        q["discount"] = max(0.001, p["discount"] + (u["discount"]["low"] if s == "low" else u["discount"]["high"]))
+        return q, f"{q['discount'] * 100:.1f}%"
+
+    def v_cost(s):
+        k = u["cost_scale"][s]
+        q = dict(p, rebuild_cost_py=p["rebuild_cost_py"] * k, remodel_cost_m2=p["remodel_cost_m2"] * k, repair_cost_mult=rm0 * k)
+        return q, f"×{k:g}"
+
+    def v_price(s):
+        k = u["price_scale"][s]
+        q = dict(p, sale_price_py=p["sale_price_py"] * k, member_price_py=p["member_price_py"] * k)
+        return q, f"×{k:g}"
+
+    def v_prem(s):
+        v = u["premium_pct"][s]
+        q = dict(p, premium_pct=v, remodel_premium_pct=v)
+        return q, f"{v:g}%"
+
+    def v_life(s):
+        dlt = u["life_years"][s]
+        q = dict(p, remaining_life=max(0, remaining_life(p) + dlt))
+        return q, f"{dlt:+d}년"
+
+    def v_level(s):
+        v = min(required_rates()) if s == "low" else max(required_rates())
+        q = dict(p, repair_calib=calibration_factor(None, v))
+        return q, f"{v:g}원/㎡·월"
+
+    rows = []
+    for name, fn in (("할인율", v_discount), ("공사비", v_cost), ("분양가", v_price), ("시세 프리미엄", v_prem), ("잔여수명", v_life),
+                     ("수선비 수준", v_level)):
+        row = {"var": name}
+        for s in ("low", "high"):
+            q, lab = fn(s)
+            row[s + "_label"] = lab
+            row[s] = npvs(q)
+            row["cheapest_" + s] = min(row[s], key=row[s].get)
+        row["base"] = base
+        row["cheapest_base"] = min(base, key=base.get)
+        row["changes"] = row["cheapest_low"] != row["cheapest_base"] or row["cheapest_high"] != row["cheapest_base"]
+        row["swing"] = {k: abs(row["high"][k] - row["low"][k]) for k in CASES}
+        rows.append(row)
+    return {"base": base, "cheapest_base": min(base, key=base.get), "rows": rows}
+
+
 def recommendation(p, S, fund):
-    best = min(S, key=lambda k: S[k]["total_with_carbon_hh"])
+    best = min(CASES, key=lambda k: S[k]["total_with_carbon_hh"])
     txt = (f"스크리닝 결과, 입력 가정에서 탄소비용(탄소가격 가정 포함) 반영 세대당 총비용이 가장 낮은 안은 '{S[best]['label']}'입니다. ")
     if fund["first_shortfall_year"]:
         txt += f"현재 적립 단가로는 {fund['first_shortfall_year']}년에 장기수선충당금이 부족해집니다. "
@@ -298,11 +537,14 @@ def warnings(p):
     cm, cv = p.get("carbonation_mm"), p.get("cover_mm")
     if cm is not None and cv is not None and cm >= cv:
         w.append(f"중성화 깊이 {cm:g}mm가 피복두께 {cv:g}mm 이상: 철근 위치까지 중성화 진행")
+    sr = structural_repair(p)
+    if sr["total"] > 0:
+        w.append(f"열화({'·'.join(sr['reasons'])})로 구조 보수비 {sr['total'] / 1e8:,.1f}억원(현재가격, 가정 단가)을 유지·리모델링안 1년차에 반영")
     if p.get("waterproof_last_year"):
         a = p["base_year"] - p["waterproof_last_year"]
         if a > lim["waterproof_warn_years"]:
             w.append(f"지하주차장 상부 방수 교체 후 {a}년 경과(>{lim['waterproof_warn_years']}년): 누수 위험")
-    if p["far_allowed"] <= p["far_now"]:
+    if p["far_allowed"] <= p["far_now"] and not p.get("special_on"):
         w.append("허용 용적률이 현재 용적률 이하: 재건축 일반분양분이 없어 분담금이 커질 수 있음")
     if p.get("extra_units", 0) > math.floor(p["households"] * lim["remodel_extra_max_ratio"] + 1e-9):
         w.append(f"리모델링 증축 세대수가 최대 {lim['remodel_extra_max_ratio']:.0%} 한도로 제한되어 계산됨")
@@ -311,11 +553,12 @@ def warnings(p):
 
 def run_all(p):
     fund_cur = fund_diagnosis(p, p["fund_rate"])
-    fund_gl = fund_diagnosis(p, p["fund_guideline"])
+    fund_gl = fund_diagnosis(p, p["fund_guideline"] if p.get("fund_guideline") is not None else required_rate_reference())
     S = compare(p)
     best, text = recommendation(p, S, fund_cur)
-    return {"fund_current": fund_cur, "fund_guideline": fund_gl, "rebuild": rebuild_contribution(p),
-            "sensitivity": rebuild_sensitivity(p), "scenarios": S, "best": best, "text": text, "warnings": warnings(p)}
+    return {"fund_current": fund_cur, "fund_guideline": fund_gl, "rebuild": rebuild_contribution(p), "rechobi": S["rechobi"],
+            "sensitivity": rebuild_sensitivity(p), "scenarios": {k: S[k] for k in CASES}, "structural": S["structural"],
+            "uncertainty": uncertainty(p), "best": best, "text": text, "warnings": warnings(p)}
 
 
 def yearly_table(p, res):
@@ -323,9 +566,10 @@ def yearly_table(p, res):
     rows = []
     for t in range(int(p["years"]) + 1):
         r = {"연차": t, "연도": p["base_year"] + t,
-             "충당금잔액_현재단가(원)": fc[t]["balance"], "충당금잔액_가이드라인(원)": fg[t]["balance"]}
+             "충당금잔액_현재단가(원)": fc[t]["balance"], "충당금잔액_비교단가(원)": fg[t]["balance"]}
         for k, s in S.items():
             r[f"{s['label']} 연비용(세대당,원)"] = s["nominal"][t]
             r[f"{s['label']} 누적PV(세대당,원)"] = s["cum_pv"][t]
         rows.append(r)
     return rows
+

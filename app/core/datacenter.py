@@ -1,19 +1,28 @@
 """AI 데이터센터 사전검토 — 전력·냉각·물·탄소·비용·전원조달·폐열·입지 점검 (스크리닝용, Streamlit 의존 없음).
 
-산식
-  외기냉방 비율 f = Σ_월 (월시간 × Φ((T_기준 - T_월평균)/σ)) / 8760   (Φ = 정규분포 누적)
-  냉각전력/IT   = f × cool_econ + (1-f) × cool_design
-  PUE           = 1 + 냉각전력/IT + 기타손실/IT
-  ITUE          = 1 / (1 - 서버팬비중)        (IT전력 중 팬이 차지하는 몫을 빼야 순수 연산전력)
-  TUE           = PUE × ITUE
-  IT 에너지     = IT부하(MW) × 가동률 × 8760,  설비 에너지 = IT 에너지 × PUE
-  전력지연비용  = max(0, 전원확보개월 - 목표개월) × 월 손실마진
+산식 (v4.4)
+  시간별 PUE_t   = 1 + [외기냉방 가능(t) ? cool_econ : cool_design] + 기타손실/IT      (t = 8760시간)
+                   외기냉방 가능 = 건구온도(또는 수측 이코노마이저는 습구온도) <= 방식별 기준온도, EPW(TMYx) 시간별 자료
+                   EPW가 없으면 월평균 외기온 + 정규분포 근사로 대체(fallback)
+  IT 부하        = IT부하(MW) × 가동률 (연중 일정), 설비전력_t = IT 부하 × PUE_t
+  PUE(연)        = Σ설비전력 / Σ IT전력 = 평균(PUE_t)
+  ITUE = 1/(1-서버팬비중),  TUE = PUE × ITUE
+  전기요금       = [Σ 설비전력_t × 단가_t(계절·시간대·부가요금) + 계약전력 × 기본요금 × 12] × (1+전력기금) (× (1+부가세))
+                   계약전력 = IT 설계부하 × 연중 최대 PUE_t
+  전력지연비용   = max(0, 전원확보개월 - 목표개월) × 월 손실마진
   폐열          = IT 에너지 × 회수율 × 이용률 (MWh_th),  세대수 = MWh_th / (MWh_th/세대·년)
-값은 data/datacenter_defaults.json 의 편집 가능한 예시이며 투자·설계·인허가 자문이 아니다.
+값은 data/datacenter_defaults.json 의 편집 가능한 값이며 출처가 확인된 값만 출처를 적었다. 투자·설계·인허가 자문이 아니다.
 """
+import glob
 import math
+import os
+import re
+from functools import lru_cache
+
+import numpy as np
 
 from . import db
+from . import weather as wxm
 
 HOURS = 8760.0
 MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
@@ -23,20 +32,34 @@ def defaults():
     return db.load("datacenter_defaults.json")
 
 
-def grid_factor():
-    """kgCO2e/kWh (= tCO2e/MWh). factors.json KR 전력계수, 실패 시 JSON 대체값."""
+def grid_factor_info():
+    """kgCO2e/kWh (= tCO2e/MWh) 값과 출처·연도. factors.json KR 전력계수, 실패 시 JSON 대체값."""
     try:
-        return float(db.load("factors.json")["co2"]["KR"]["electricity"])
+        f = db.load("factors.json")
+        kr = f["co2"]["KR"]
+        meta = f.get("co2_meta", {}).get("KR", {})
+        return {"value": float(kr["electricity"]), "source": kr.get("source", ""), "year": meta.get("year", ""),
+                "scope": meta.get("scope", ""), "origin": "factors.json"}
     except Exception:
-        return float(defaults()["general"]["grid_factor_fallback"])
+        g = defaults()["general"]
+        return {"value": float(g["grid_factor_fallback"]), "source": g["grid_factor_note"], "year": "2023년도 전력(소비단)",
+                "scope": "", "origin": "datacenter_defaults.json 대체값"}
+
+
+def grid_factor():
+    return grid_factor_info()["value"]
 
 
 def default_inputs():
     d = defaults()
     g = d["general"]
+    t = d["tariff"]
     return {
         "it_mw": 20.0, "rack_kw": d["rack"]["default_kw"], "util": 0.7, "region": "수도권",
         "tariff": g["tariff_won_kwh"], "grid_factor": grid_factor(),
+        "tariff_mode": t["mode_default"], "tariff_id": t["default_id"], "include_vat": t["include_vat_default"],
+        "tariff_scale": 1.0, "lead_scale": 1.0,
+        "station": d["climate"]["default_station"], "use_epw": True,
         "convert": False, "height_m": d["building"]["default_height_m"], "load_kn_m2": d["building"]["default_load_kn_m2"],
         "cooling_id": None, "power_id": "grid", "ppa_share": 0.5,
         "target_months": d["delay"]["target_months"], "monthly_margin_eok": d["delay"]["monthly_margin_eok"],
@@ -47,13 +70,64 @@ def default_inputs():
     }
 
 
-# ------------------------------------------------------------------ 1. 외기냉방
+# ------------------------------------------------------------------ 1. 기상(EPW) · 외기냉방
+def stations(d=None):
+    """data/weather 의 한국 EPW 목록 [{id(파일명), label, path}] (기온 가감 변형본 '__dT' 제외)."""
+    d = d or defaults()
+    names = d["climate"].get("station_names_ko", {})
+    out = []
+    for path in sorted(glob.glob(os.path.join(db.WEATHER_DIR, "KOR_*.epw"))):
+        fn = os.path.basename(path)
+        if "__dT" in fn:
+            continue
+        key = fn.split("_")[2].split(".")[0].split("-")[0] if fn.count("_") >= 2 else fn
+        m = re.search(r"\.(\d{6})_", fn)
+        tag = {"WS": " 기상대", "AP": " 공항"}.get(fn.split("_")[2].split(".")[1] if "." in fn.split("_")[2] else "", "")
+        out.append({"id": fn, "label": f"{names.get(key, key)}{tag} (WMO {m.group(1) if m else '-'})", "path": path})
+    return out
+
+
+def wet_bulb(tdb, rh):
+    """Stull(2011) 습구온도 근사 (℃). rh: %, 5~99로 제한."""
+    rh = np.clip(np.asarray(rh, float), 5.0, 99.0)
+    t = np.asarray(tdb, float)
+    tw = (t * np.arctan(0.151977 * np.sqrt(rh + 8.313659)) + np.arctan(t + rh) - np.arctan(rh - 1.676331)
+          + 0.00391838 * rh ** 1.5 * np.arctan(0.023101 * rh) - 4.686035)
+    return np.minimum(tw, t)
+
+
+@lru_cache(maxsize=16)
+def _wx_from_path(path):
+    w = wxm.load(path)
+    tdb = np.asarray(w.tdb, float)
+    return {"tdb": tdb, "twb": wet_bulb(tdb, w.rh), "label": f"{w.city} (WMO {w.wmo})", "file": os.path.basename(path),
+            "source": w.source}
+
+
+def get_wx(p, d=None):
+    """선택 관측소의 시간별 건구·습구온도. 없거나 use_epw=False 이면 None(→ 정규분포 대체)."""
+    if not p.get("use_epw", True):
+        return None
+    d = d or defaults()
+    cand = [p.get("station"), d["climate"]["default_station"]]
+    for fn in cand:
+        if not fn:
+            continue
+        path = os.path.join(db.WEATHER_DIR, os.path.basename(fn))
+        if os.path.exists(path):
+            try:
+                return _wx_from_path(path)
+            except Exception:
+                continue
+    return None
+
+
 def _phi(z):
     return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
 def hours_below(region, threshold_c, d=None, sigma=None):
-    """월평균 외기온 + 정규분포 가정으로 외기온이 threshold_c 이하인 연간 시간 추정."""
+    """[대체 방식] 월평균 외기온 + 정규분포 가정으로 외기온이 threshold_c 이하인 연간 시간 추정."""
     d = d or defaults()
     cl = d["climate"]
     sigma = cl["sigma_c"] if sigma is None else sigma
@@ -70,7 +144,83 @@ def econ_fraction(region, threshold_c, d=None, sigma=None):
     return min(1.0, hours_below(region, threshold_c, d, sigma) / HOURS)
 
 
-# ------------------------------------------------------------------ 2. 냉각방식 비교
+def econ_mask(opt, wx):
+    """시간별 외기냉방 가능 여부(bool 8760). econ_basis='wet' 이면 습구온도, 아니면 건구온도 기준."""
+    thr = opt.get("econ_threshold_c")
+    if thr is None:
+        return np.zeros(8760, bool)
+    arr = wx["twb"] if opt.get("econ_basis", "dry") == "wet" else wx["tdb"]
+    return arr <= thr
+
+
+def hourly_pue(opt, p, d=None, wx=None):
+    """(PUE_t 배열 8760, 외기냉방 비율, 산정 방식 문구)."""
+    d = d or defaults()
+    if wx is None:
+        f = econ_fraction(p["region"], opt.get("econ_threshold_c"), d, p.get("sigma_c"))
+        cool = f * opt["cool_econ"] + (1 - f) * opt["cool_design"]
+        return np.full(8760, 1.0 + cool + p["other_loss"]), f, "월평균 외기온 정규분포 근사(EPW 없음)"
+    mask = econ_mask(opt, wx)
+    cool_h = np.where(mask, opt["cool_econ"], opt["cool_design"])
+    basis = "습구" if opt.get("econ_basis", "dry") == "wet" else "건구"
+    return 1.0 + cool_h + p["other_loss"], float(mask.mean()), f"EPW 시간별 {basis}온도 ({wx['label']})"
+
+
+# ------------------------------------------------------------------ 2. 전기요금 (산업용(을))
+def tariff_options(d=None):
+    d = d or defaults()
+    return d["tariff"]["options"]
+
+
+def rate_hourly(tid, d=None):
+    """8760시간 전력량요금(원/kWh, 기후환경·연료비조정 가산 포함, 부가세·기금 제외)."""
+    d = d or defaults()
+    tc = d["tariff"]
+    topt = tc["options"][tid]
+    month1 = wxm.MONTH_OF_HOUR + 1
+    hod = wxm.HOUR_OF_DAY
+    dow = wxm.DAY_OF_YEAR % 7                      # tariff.py 와 동일 규칙: 6=일요일, 5=토요일
+    winter = np.isin(month1, (11, 12, 1, 2))
+    summer = np.isin(month1, (6, 7, 8))
+    pw, ps = tc["periods"]["winter"], tc["periods"]["summer_spring_fall"]
+    off = np.where(winter, np.isin(hod, pw["off"]), np.isin(hod, ps["off"]))
+    peak = np.where(winter, np.isin(hod, pw["peak"]), np.isin(hod, ps["peak"]))
+    band = np.where(off, 0, np.where(peak, 2, 1))   # 0 경부하, 1 중간부하, 2 최대부하
+    sun, sat = dow == 6, dow == 5
+    band = np.where(sun, 0, band)
+    band = np.where(sat & (band == 2), 1, band)
+    e = topt["energy"]
+    tab = np.array([[e[s][b] for b in ("off", "mid", "peak")] for s in ("summer", "spring_fall", "winter")])
+    sidx = np.where(summer, 0, np.where(winter, 2, 1))
+    base = tab[sidx, band]
+    wd = tc["weekend_discount"]
+    disc = np.isin(month1, wd["months"]) & np.isin(hod, wd["hours"]) & (sat | sun)
+    base = np.where(disc, base * wd["factor"], base)
+    return base + sum(tc["adders_per_kwh"].values())
+
+
+def tariff_cost(fac_kw_h, design_it_kw, pue_h, p, d=None):
+    """연간 전기요금. fac_kw_h: 시간별 설비전력(kW). 기본요금은 계약전력(= IT 설계부하 × 최대 PUE) 기준."""
+    d = d or defaults()
+    tc = d["tariff"]
+    tid = p.get("tariff_id") or tc["default_id"]
+    topt = tc["options"][tid]
+    sc = p.get("tariff_scale", 1.0)
+    rate = rate_hourly(tid, d) * sc
+    e_h = fac_kw_h * rate                                          # 원
+    contract_kw = design_it_kw * float(np.max(pue_h))
+    basic_month = contract_kw * topt["basic_per_kw_month"] * sc
+    mult = (1.0 + tc["fund_rate"]) * ((1.0 + tc["vat"]) if p.get("include_vat", tc["include_vat_default"]) else 1.0)
+    monthly = (np.bincount(wxm.MONTH_OF_HOUR, weights=e_h, minlength=12) + basic_month) * mult
+    total = float(monthly.sum())
+    mwh = float(fac_kw_h.sum() / 1000.0)
+    return {"total_won": total, "energy_won": float(e_h.sum()) * mult, "basic_won": basic_month * 12 * mult,
+            "contract_kw": contract_kw, "avg_won_kwh": total / (mwh * 1000.0) if mwh else 0.0,
+            "monthly_eok": monthly / 1e8, "monthly_mwh": np.bincount(wxm.MONTH_OF_HOUR, weights=fac_kw_h, minlength=12) / 1000.0,
+            "tariff_label": topt["label"], "estimated": bool(topt.get("estimated"))}
+
+
+# ------------------------------------------------------------------ 3. 냉각방식 비교
 def crf(rate, years):
     if rate <= 0:
         return 1.0 / years
@@ -84,24 +234,39 @@ def suitable(opt, rack_kw):
 def eval_cooling(opt, p, d=None):
     d = d or defaults()
     g = d["general"]
-    f = econ_fraction(p["region"], opt.get("econ_threshold_c"), d, p.get("sigma_c"))
-    cool = f * opt["cool_econ"] + (1 - f) * opt["cool_design"]
-    pue = 1.0 + cool + p["other_loss"]
+    wx = get_wx(p, d)
+    pue_h, f, basis = hourly_pue(opt, p, d, wx)
+    pue = float(pue_h.mean())
+    cool = pue - 1.0 - p["other_loss"]
     itue = 1.0 / (1.0 - opt["fan_share"])
     tue = pue * itue
+    it_kw = p["it_mw"] * p["util"] * 1000.0
     it_mwh = p["it_mw"] * p["util"] * HOURS
-    mwh = it_mwh * pue
-    cost = mwh * 1000.0 * p["tariff"] / 1e8                    # 억원/년
-    carbon = mwh * p["grid_factor"]                             # tCO2e/년 (kg/kWh = t/MWh)
-    water = it_mwh * opt["wue_l_kwh"]                           # m3/년 (L/kWh = m3/MWh)
-    capex = p["it_mw"] * opt["capex_eok_per_mw"]                # 억원
+    fac_kw_h = it_kw * pue_h
+    mwh = float(fac_kw_h.sum() / 1000.0)
+    if p.get("tariff_mode", "kepco") == "kepco":
+        tc = tariff_cost(fac_kw_h, p["it_mw"] * 1000.0, pue_h, p, d)
+        cost = tc["total_won"] / 1e8                                 # 억원/년
+        extra = {"avg_won_kwh": tc["avg_won_kwh"], "basic_eok": tc["basic_won"] / 1e8, "contract_kw": tc["contract_kw"],
+                 "monthly_cost_eok": tc["monthly_eok"], "monthly_mwh": tc["monthly_mwh"], "tariff_label": tc["tariff_label"]}
+    else:
+        cost = mwh * 1000.0 * p["tariff"] / 1e8
+        extra = {"avg_won_kwh": p["tariff"], "basic_eok": 0.0, "contract_kw": p["it_mw"] * 1000.0 * float(pue_h.max()),
+                 "monthly_cost_eok": np.bincount(wxm.MONTH_OF_HOUR, weights=fac_kw_h, minlength=12) * p["tariff"] / 1e11,
+                 "monthly_mwh": np.bincount(wxm.MONTH_OF_HOUR, weights=fac_kw_h, minlength=12) / 1000.0, "tariff_label": "단일단가(수동)"}
+    carbon = mwh * p["grid_factor"]                                 # tCO2e/년 (kg/kWh = t/MWh)
+    water = it_mwh * opt["wue_l_kwh"]                               # m3/년 (L/kWh = m3/MWh)
+    capex = p["it_mw"] * opt["capex_eok_per_mw"]                    # 억원
     cap_ann = capex * crf(g["discount_rate"], g["asset_life_years"])
-    return {"id": opt["id"], "name": opt["name"], "econ_fraction": f, "cooling_per_it": cool, "pue": pue, "itue": itue, "tue": tue,
-            "it_mwh": it_mwh, "mwh": mwh, "cost_eok": cost, "carbon_t": carbon, "water_m3": water,
-            "wue": water / it_mwh if it_mwh else 0.0, "capex_eok": capex, "capex_ann_eok": cap_ann,
-            "total_ann_eok": cost + cap_ann, "suitable": suitable(opt, p["rack_kw"]),
-            "in_range": suitable(opt, p["rack_kw"]) and p["rack_kw"] >= opt.get("min_rack_kw", 0.0),
-            "max_rack_kw": opt["max_rack_kw"], "min_rack_kw": opt.get("min_rack_kw", 0.0)}
+    out = {"id": opt["id"], "name": opt["name"], "econ_fraction": f, "cooling_per_it": cool, "pue": pue, "itue": itue, "tue": tue,
+           "pue_min": float(pue_h.min()), "pue_max": float(pue_h.max()), "pue_h": pue_h, "basis": basis,
+           "it_mwh": it_mwh, "mwh": mwh, "cost_eok": cost, "carbon_t": carbon, "water_m3": water,
+           "wue": water / it_mwh if it_mwh else 0.0, "capex_eok": capex, "capex_ann_eok": cap_ann,
+           "total_ann_eok": cost + cap_ann, "suitable": suitable(opt, p["rack_kw"]),
+           "in_range": suitable(opt, p["rack_kw"]) and p["rack_kw"] >= opt.get("min_rack_kw", 0.0),
+           "max_rack_kw": opt["max_rack_kw"], "min_rack_kw": opt.get("min_rack_kw", 0.0)}
+    out.update(extra)
+    return out
 
 
 def compare_cooling(p, opts=None, d=None):
@@ -116,10 +281,10 @@ def recommend_cooling(rows):
     return min(ok, key=lambda r: r["total_ann_eok"]) if ok else None
 
 
-# ------------------------------------------------------------------ 3. 전원 조달
-def lead_months(po, region):
+# ------------------------------------------------------------------ 4. 전원 조달
+def lead_months(po, region, scale=1.0):
     ly = po["lead_years"]
-    return (ly[region] if isinstance(ly, dict) else ly) * 12.0
+    return (ly[region] if isinstance(ly, dict) else ly) * 12.0 * scale
 
 
 def delay_cost(lead_m, target_m, monthly_margin_eok):
@@ -131,25 +296,31 @@ def eval_power(p, mwh, opts=None, d=None):
     d = d or defaults()
     opts = opts if opts is not None else d["power_options"]
     rows = []
+    grid_cost = p.get("grid_cost_won_kwh")          # run_all 이 산업용(을) 계산 평균단가를 넣어 준다
     for po in opts:
         kind = po["carbon_kind"]
+        cost_won = po["cost_won_kwh"]
         if kind == "grid":
             cf, share = p["grid_factor"], 0.0
+            if grid_cost is not None:
+                cost_won = grid_cost
         elif kind == "grid_ppa":
             sh = p.get("ppa_share", po.get("renewable_share", 0.5))
             cf, share = p["grid_factor"] * (1 - sh), sh
+            if grid_cost is not None:
+                cost_won = grid_cost + po.get("premium_won_kwh", 15.0)
         else:
             cf, share = po["carbon_kg_kwh"], po.get("self_share") or 0.0
-        lm = lead_months(po, p["region"])
+        lm = lead_months(po, p["region"], p.get("lead_scale", 1.0))
         dm, dc = delay_cost(lm, p["target_months"], p["monthly_margin_eok"])
-        cost = mwh * 1000.0 * po["cost_won_kwh"] / 1e8
-        rows.append({"id": po["id"], "name": po["name"], "cost_won_kwh": po["cost_won_kwh"], "carbon_kg_kwh": cf,
+        cost = mwh * 1000.0 * cost_won / 1e8
+        rows.append({"id": po["id"], "name": po["name"], "cost_won_kwh": cost_won, "carbon_kg_kwh": cf,
                      "clean_share": share, "lead_months": lm, "delay_months": dm, "delay_cost_eok": dc,
                      "energy_cost_eok": cost, "carbon_t": mwh * cf})
     return rows
 
 
-# ------------------------------------------------------------------ 4. 폐열
+# ------------------------------------------------------------------ 5. 폐열
 def waste_heat(p, row, opt, d=None):
     d = d or defaults()
     mwh_th = row["it_mwh"] * opt["heat_share"] * p["heat_util"]
@@ -159,7 +330,7 @@ def waste_heat(p, row, opt, d=None):
     return {"mwh_th": mwh_th, "households": hh, "offset_t": offset, "heat_ratio": mwh_th / row["it_mwh"] if row["it_mwh"] else 0.0}
 
 
-# ------------------------------------------------------------------ 5. 기존 건물 전환
+# ------------------------------------------------------------------ 6. 기존 건물 전환
 def building_check(p, opt, d=None):
     d = d or defaults()
     b, rk = d["building"], d["rack"]
@@ -174,7 +345,7 @@ def building_check(p, opt, d=None):
             "overall": "pass" if (h_ok and l_ok) else "warn"}
 
 
-# ------------------------------------------------------------------ 6. 전력계통영향평가 사전점검표
+# ------------------------------------------------------------------ 7. 전력계통영향평가 사전점검표
 def _band(v, table, ascending_threshold=True):
     """ascending_threshold=True: v <= 상한이면 점수. False: v >= 하한이면 점수."""
     for lim, sc in table:
@@ -208,11 +379,57 @@ def checklist(p, row, power_row, heat, d=None):
     total = sum(i[1] * i[2] for i in items) / wsum
     pass_line = c["pass_score"][p["region"]]
     return {"items": [{"항목": n, "점수": s, "배점비중": wt, "비고": note} for n, s, wt, note in items],
-            "total": total, "pass_line": pass_line, "passed": total >= pass_line, "label": c["label"]}
+            "total": total, "pass_line": pass_line, "passed": total >= pass_line, "label": c["label"],
+            "official": c["official_structure"], "placeholder": c["manual_placeholder"], "pass_source": c["pass_score_source"],
+            "in_scope_10mw": fac_mw >= 10.0}
 
 
-# ------------------------------------------------------------------ 7. 종합
-def run_all(p, opts=None, power_opts=None):
+# ------------------------------------------------------------------ 8. 불확실성 (한 번에 하나씩 + 전부 낮음/높음)
+UNC_PARAMS = [("util", "IT 가동률"), ("other_loss", "UPS·배전 손실(PUE 구성)"), ("tariff_scale", "전기요금 단가 배율"),
+              ("lead_scale", "전력 확보 기간 배율(지연개월)"), ("grid_factor", "계통 배출계수")]
+
+
+def _outcomes(p, opt, d):
+    row = eval_cooling(opt, p, d)
+    pw = eval_power(dict(p, grid_cost_won_kwh=row["avg_won_kwh"]), row["mwh"], d=d)
+    g = next(r for r in pw if r["id"] == "grid")
+    return {"cost_eok": row["cost_eok"], "carbon_t": row["carbon_t"], "delay_cost_eok": g["delay_cost_eok"], "pue": row["pue"]}
+
+
+def _set(p, key, v):
+    q = dict(p)
+    if key in ("tariff_scale", "lead_scale"):
+        q[key] = p.get(key, 1.0) * v
+    else:
+        q[key] = v
+    return q
+
+
+def uncertainty(p, opt, d=None):
+    """선택 냉각방식 기준 낮음/기준/높음 (연 전기료·탄소·계통 지연비용). 반환: oat 표, combined(전부 낮음/기준/전부 높음)."""
+    d = d or defaults()
+    cfg = d["uncertainty"]
+    base = _outcomes(p, opt, d)
+    rows = []
+    for key, label in UNC_PARAMS:
+        lo, _, hi = cfg[key]
+        a = _outcomes(_set(p, key, lo), opt, d)
+        b = _outcomes(_set(p, key, hi), opt, d)
+        shown = (lo, p.get(key), hi) if key in ("util", "other_loss", "grid_factor") else (p.get(key, 1.0) * lo, p.get(key, 1.0), p.get(key, 1.0) * hi)
+        rows.append({"key": key, "항목": label, "낮음": shown[0], "기준": shown[1], "높음": shown[2],
+                     "전기료_낮음": a["cost_eok"], "전기료_높음": b["cost_eok"], "탄소_낮음": a["carbon_t"], "탄소_높음": b["carbon_t"],
+                     "지연비용_낮음": a["delay_cost_eok"], "지연비용_높음": b["delay_cost_eok"],
+                     "전기료_폭": abs(b["cost_eok"] - a["cost_eok"]), "탄소_폭": abs(b["carbon_t"] - a["carbon_t"])})
+    pl, ph = dict(p), dict(p)
+    for key, _ in UNC_PARAMS:
+        lo, _, hi = cfg[key]
+        pl = _set(pl, key, lo)
+        ph = _set(ph, key, hi)
+    return {"oat": rows, "combined": {"낮음": _outcomes(pl, opt, d), "기준": base, "높음": _outcomes(ph, opt, d)}}
+
+
+# ------------------------------------------------------------------ 9. 종합
+def run_all(p, opts=None, power_opts=None, with_uncertainty=True):
     d = defaults()
     opts = opts if opts is not None else d["cooling_options"]
     rows = compare_cooling(p, opts, d)
@@ -220,7 +437,7 @@ def run_all(p, opts=None, power_opts=None):
     sel_id = p.get("cooling_id") or (rec["id"] if rec else rows[-1]["id"])
     sel = next(r for r in rows if r["id"] == sel_id)
     sel_opt = next(o for o in opts if o["id"] == sel_id)
-    pw = eval_power(p, sel["mwh"], power_opts, d)
+    pw = eval_power(dict(p, grid_cost_won_kwh=sel["avg_won_kwh"]), sel["mwh"], power_opts, d)
     pw_sel = next((r for r in pw if r["id"] == p["power_id"]), pw[0])
     heat = waste_heat(p, sel, sel_opt, d)
     chk = checklist(p, sel, pw_sel, heat, d)
@@ -230,14 +447,20 @@ def run_all(p, opts=None, power_opts=None):
         warns.append(f"{sel['name']}은(는) 랙당 {p['rack_kw']:.0f}kW 밀도에 적합하지 않습니다(예시 한계 {sel['max_rack_kw']:.0f}kW).")
     if rec is None:
         warns.append("입력한 랙 밀도를 감당하는 냉각방식이 목록에 없습니다.")
+    if p.get("use_epw", True) and get_wx(p, d) is None:
+        warns.append("EPW 기상파일을 찾지 못해 월평균 외기온 + 정규분포 근사로 대체했습니다.")
+    if p.get("tariff_mode", "kepco") == "kepco" and d["tariff"]["options"].get(p.get("tariff_id") or d["tariff"]["default_id"], {}).get("estimated"):
+        warns.append("선택한 요금제(고압B)의 전력량요금은 공식 단가표가 아닌 추정값입니다. 한전 고지서·요금표로 교체하세요.")
+    unc = uncertainty(p, sel_opt, d) if with_uncertainty else None
     return {"cooling": rows, "recommended": rec, "selected": sel, "power": pw, "power_selected": pw_sel, "heat": heat,
-            "checklist": chk, "building": bld, "warnings": warns}
+            "checklist": chk, "building": bld, "warnings": warns, "uncertainty": unc}
 
 
 def csv_rows(R):
     out = []
     for r in R["cooling"]:
         out.append({"구분": "냉각", "방식": r["name"], "적합": "Y" if r["suitable"] else "N", "PUE": round(r["pue"], 3), "TUE": round(r["tue"], 3),
+                    "외기냉방(%)": round(r["econ_fraction"] * 100, 1),
                     "전력량(MWh/년)": round(r["mwh"]), "전기료(억원/년)": round(r["cost_eok"], 2), "탄소(tCO2e/년)": round(r["carbon_t"]),
                     "물(m3/년)": round(r["water_m3"]), "설비투자(억원)": round(r["capex_eok"], 1), "연 총비용(억원)": round(r["total_ann_eok"], 2)})
     for r in R["power"]:
@@ -245,4 +468,9 @@ def csv_rows(R):
                     "확보기간(개월)": r["lead_months"], "지연(개월)": r["delay_months"], "지연비용(억원)": round(r["delay_cost_eok"], 1)})
     for it in R["checklist"]["items"]:
         out.append({"구분": "점검표(참고용)", "방식": it["항목"], "점수": round(it["점수"], 1), "비고": it["비고"]})
+    if R.get("uncertainty"):
+        for u in R["uncertainty"]["oat"]:
+            out.append({"구분": "불확실성", "방식": u["항목"], "전기료(억원/년)": f"{u['전기료_낮음']:.1f} ~ {u['전기료_높음']:.1f}",
+                        "탄소(tCO2e/년)": f"{u['탄소_낮음']:,.0f} ~ {u['탄소_높음']:,.0f}",
+                        "지연비용(억원)": f"{u['지연비용_낮음']:.1f} ~ {u['지연비용_높음']:.1f}"})
     return out

@@ -15,15 +15,75 @@
 값은 data/fuelswitch_defaults.json 의 편집 가능한 예시이며, 투자·설계 의사결정 자문이 아닙니다.
 """
 import copy
+import os
+from functools import lru_cache
 
-from . import db, economics
+import numpy as np
+
+from . import db, economics, tariff, weather
 
 FUELS = ("gas", "elec", "district")
 SERVICES = ("heat", "cool", "dhw")
+MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+# v4.4 변경 요약 (자세한 내용·출처는 docs/fuelswitch_lcc.md, data/fuelswitch/prices_v44.json)
+#  - price_mode="tariff": 전기(주택용 누진제 / 일반용(갑)Ⅰ 기본요금+계절별, core/tariff.py·tariffs.json), 도시가스(서울 MJ 단가),
+#    지역난방(기본요금 원/㎡·월 + 사용요금 원/Mcal 계절별)을 월별 사용량으로 계산. "flat" 이면 기존 단일 평균 단가(원/kWh).
+#  - 부하는 서울 EPW 월별 HDD/CDD(난방·냉방), 급탕은 급수온도 근사 가중으로 12개월 배분.
+#  - cop_mode="monthly": 월평균 외기온 기반 COP(공기열: 7/-7℃ 정격점 선형보간+제상 감소, 지열: ±5% 이내). "seasonal" 이면 기존 계절 COP.
+#  - 시설부담금(계약전력 증설), 냉매 GWP 기준(AR4/AR5/AR6), 불확실성(민감도·몬테카를로).
 
 
 def defaults():
     return db.load("fuelswitch_defaults.json")
+
+
+def v44():
+    """v4.4 실요금·냉매·곡선 데이터 (출처 포함)."""
+    return db.load("fuelswitch/prices_v44.json")
+
+
+@lru_cache(maxsize=8)
+def _climate_cached(path):
+    wx = weather.load(path)
+    base_h, base_c = v44()["climate"]["hdd_base"], v44()["climate"]["cdd_base"]
+    t = wx.tdb
+    tm = [float(x) for x in wx.monthly_mean(t)]
+    hdd = [float(x) for x in np.bincount(weather.MONTH_OF_HOUR, weights=np.clip(base_h - t, 0, None), minlength=12) / 24.0]
+    cdd = [float(x) for x in np.bincount(weather.MONTH_OF_HOUR, weights=np.clip(t - base_c, 0, None), minlength=12) / 24.0]
+    return {"tm": tm, "hdd": hdd, "cdd": cdd, "source": f"EPW {os.path.basename(path)} (HDD{base_h:g}/CDD{base_c:g})"}
+
+
+def climate_monthly(epw_path=None):
+    """월별 평균 외기온(℃)·HDD·CDD. EPW(기본 서울)에서 계산, 실패하면 예시 월평균기온 근사."""
+    V = v44()["climate"]
+    try:
+        path = epw_path or os.path.join(db.WEATHER_DIR, V["weather_file"])
+        return copy.deepcopy(_climate_cached(path))
+    except Exception:
+        tm = list(V["fallback_month_mean_t"])
+        return {"tm": tm, "hdd": [max(0.0, V["hdd_base"] - x) * d for x, d in zip(tm, MONTH_DAYS)],
+                "cdd": [max(0.0, x - V["cdd_base"]) * d for x, d in zip(tm, MONTH_DAYS)],
+                "source": "예시 월평균기온 근사(EPW 읽기 실패)"}
+
+
+def _norm(a):
+    a = np.clip(np.asarray(a, float), 0, None)
+    s = a.sum()
+    return (a / s).tolist() if s > 0 else (np.array(MONTH_DAYS) / 365.0).tolist()
+
+
+def month_weights(clim):
+    """연 부하를 12개월로 나누는 비율(합 1). 난방∝HDD, 냉방∝CDD, 급탕∝일수×(45℃-급수온도), 급수온도≈0.5×(월평균+연평균)."""
+    tm = np.asarray(clim["tm"], float)
+    tmains = 0.5 * (tm + tm.mean())
+    dhw = np.array(MONTH_DAYS) * np.clip(45.0 - tmains, 1.0, None)
+    return {"heat": _norm(clim["hdd"]), "cool": _norm(clim["cdd"]), "dhw": _norm(dhw)}
+
+
+def weights_from_monthly(monthly):
+    """월별 부하 배열(kWh/월) → 비율. GreenLCC 기준안 해석 결과 연결에 사용."""
+    return _norm(monthly)
 
 
 def emission_factors():
@@ -41,10 +101,24 @@ def emission_factors():
 
 def default_inputs(building_type="apartment"):
     D = defaults()
+    V = v44()
     bt = D["building_types"][building_type]
     e = D["economics"]
+    clim = climate_monthly()
+    systems = copy.deepcopy(D["systems"])
+    for s in systems:
+        if s["refrigerant"] in V["gwp"]:
+            s["gwp"] = V["gwp"][s["refrigerant"]][V["gwp"]["default_basis"]]
     return {
         "building_type": building_type, "area": 1000.0,
+        "price_mode": "tariff", "cop_mode": "monthly", "gwp_basis": V["gwp"]["default_basis"],
+        "elec_tariff_key": V["elec_tariff"]["apartment"] if building_type == "apartment" else V["elec_tariff"]["default_nonres"],
+        "include_vat": True, "district_season": "seasonal",
+        "gross_area_per_hh": V["elec_tariff"]["gross_area_per_household_m2"],
+        "non_hvac_kwh_hh_month": V["elec_tariff"]["non_hvac_kwh_per_household_month"],
+        "facility_won_per_kw": V["facility_charge"]["won_per_kw"],
+        "climate": clim, "weights": month_weights(clim), "load_source": "예시 원단위",
+        "cop_scale": 1.0, "capex_scale": 1.0, "leak_scale": 1.0, "price_mult": {"gas": 1.0, "elec": 1.0, "district": 1.0},
         "loads": {"heat": bt["heat"], "cool": bt["cool"], "dhw": bt["dhw"]},
         "peak_w_m2": bt["peak_w_m2"],
         "current": "gas_boiler", "candidates": ["district_heat", "ehp", "geo_hp", "hybrid", "elec_boiler"],
@@ -53,7 +127,7 @@ def default_inputs(building_type="apartment"):
         "current_remaining_life": e["current_remaining_life"],
         "subsidy_pct": 0.0, "subsidy_won": 0.0,
         "prices": {k: v["won_per_kwh"] for k, v in D["prices"].items()},
-        "systems": copy.deepcopy(D["systems"]),
+        "systems": systems,
         "scenarios": copy.deepcopy(D["scenarios"]),
     }
 
@@ -91,6 +165,185 @@ def refrigerant_leak_t(sysd, kw):
     return kw * sysd["charge_kg_per_kw"] * sysd["leak_pct"] / 100.0 * sysd["gwp"] / 1000.0
 
 
+def apply_gwp_basis(p, basis):
+    """냉매 GWP를 IPCC 평가보고서 기준(ar4/ar5/ar6)으로 설정 (표에 없는 냉매는 그대로)."""
+    G = v44()["gwp"]
+    p["gwp_basis"] = basis
+    for s in p["systems"]:
+        if s["refrigerant"] in G:
+            s["gwp"] = G[s["refrigerant"]][basis]
+    return p
+
+
+# ---------------------------------------------------------------- 월별 COP
+def ashp_cop(T, c=None):
+    """공기열 히트펌프 난방 COP(월평균 외기온 T℃): 7℃/-7℃ 정격점 선형보간·외삽, 5℃ 미만 제상 감소계수."""
+    c = c or v44()["cop_curves"]["ashp"]
+    cop = c["cop_lo"] + (c["cop_hi"] - c["cop_lo"]) * (T - c["t_lo"]) / (c["t_hi"] - c["t_lo"])
+    cop = min(max(cop, c["cop_min"]), c["cop_max"])
+    return cop * (c["defrost_factor"] if T < c["defrost_below"] else 1.0)
+
+
+def gshp_factor(T):
+    g = v44()["cop_curves"]["gshp"]
+    return min(max(1 + g["slope_per_k"] * (T - g["t_ref"]), g["clip"][0]), g["clip"][1])
+
+
+def chiller_factor(T):
+    C = v44()["cop_curves"]
+    return min(max(1 + C["cool_slope_per_k"] * (C["cool_t_ref"] - T), C["cool_clip"][0]), C["cool_clip"][1])
+
+
+def _scale_eff(p, fuel, eff):
+    return eff * p.get("cop_scale", 1.0) if (fuel == "elec" and eff > 1.5) else eff
+
+
+def _seasonal_norm(shape, load_w, eff):
+    """모양(shape)을 부하가중 조화평균(=계절 COP)이 eff가 되도록 정규화."""
+    s, w = np.asarray(shape, float), np.asarray(load_w, float)
+    if w.sum() <= 0:
+        return [eff] * 12
+    scop = w.sum() / (w / s).sum()
+    return (s * eff / scop).tolist()
+
+
+def monthly_cops(p, sysd):
+    """월별 COP/효율. cop_mode='seasonal' 이면 모두 상수(기존 방식). 반환: heat, hyb, dhw, cool 각 12개."""
+    tm, W = p["climate"]["tm"], p["weights"]
+    mode, model = p.get("cop_mode", "monthly"), sysd.get("cop_model")
+    heat = [_scale_eff(p, sysd["heat_fuel"], sysd["heat_eff"])] * 12
+    hyb = [_scale_eff(p, sysd["hybrid_fuel"], sysd["hybrid_eff"])] * 12
+    dhw = [_scale_eff(p, sysd["dhw_fuel"], sysd["dhw_eff"])] * 12
+    cool = [_scale_eff(p, sysd["cool_fuel"], sysd["cool_eff"])] * 12
+    if mode != "monthly":
+        return {"heat": heat, "hyb": hyb, "dhw": dhw, "cool": cool}
+    cs = p.get("cop_scale", 1.0)
+    shape = [ashp_cop(t) for t in tm] if model == "ashp" else ([gshp_factor(t) for t in tm] if model == "gshp" else None)
+    if shape is not None:
+        if sysd["heat_fuel"] == "elec":
+            heat = [x * cs for x in shape] if model == "ashp" else [sysd["heat_eff"] * x * cs for x in shape]
+        if sysd["hybrid_fuel"] == "elec" and sysd.get("hybrid_share", 0) > 0:
+            hyb = _seasonal_norm(shape, W["heat"], hyb[0])
+        if sysd["dhw_fuel"] == "elec":
+            dhw = _seasonal_norm(shape, W["dhw"], dhw[0])
+    if sysd["cool_fuel"] == "elec":
+        cshape = [1.0] * 12 if model == "gshp" else [chiller_factor(t) for t in tm]
+        cool = _seasonal_norm(cshape, W["cool"], cool[0])
+    return {"heat": heat, "hyb": hyb, "dhw": dhw, "cool": cool}
+
+
+def energy_monthly(p, sysd, loads):
+    """월별 연료 사용량 {fuel: [12]} (kWh). loads: 연간 열부하 {heat,cool,dhw} kWh_th."""
+    W, C = p["weights"], monthly_cops(p, sysd)
+    s2 = min(1.0, max(0.0, float(sysd.get("hybrid_share", 0.0) or 0.0)))
+    out = {f: [0.0] * 12 for f in FUELS}
+    for m in range(12):
+        h = loads["heat"] * W["heat"][m]
+        out[sysd["heat_fuel"]][m] += h * (1 - s2) / C["heat"][m]
+        if s2 > 0:
+            out[sysd["hybrid_fuel"]][m] += h * s2 / C["hyb"][m]
+        out[sysd["dhw_fuel"]][m] += loads["dhw"] * W["dhw"][m] / C["dhw"][m]
+        out[sysd["cool_fuel"]][m] += loads["cool"] * W["cool"][m] / C["cool"][m]
+    return out
+
+
+def seasonal_cop(p, sysd, service="heat"):
+    """연간 부하가중 계절 COP(월별 모델의 결과)."""
+    C = monthly_cops(p, sysd)
+    key = {"heat": "heat", "dhw": "dhw", "cool": "cool"}[service]
+    w = np.asarray(p["weights"][service], float)
+    return float(w.sum() / (w / np.asarray(C[key])).sum())
+
+
+def elec_peak_kw(p, sysd):
+    """설비의 전기 피크(kW) 근사: 난방(전기식이면 열용량÷설계 COP: 공기열은 -7℃ 정격점, 제상 반영)과 냉방(열용량÷냉방 COP) 중 큰 값."""
+    kw, parts = capacity_kw(p), [0.0]
+    cs = p.get("cop_scale", 1.0)
+    monthly = p.get("cop_mode", "monthly") == "monthly"
+    model = sysd.get("cop_model") if monthly else None
+    s2 = min(1.0, max(0.0, float(sysd.get("hybrid_share", 0.0) or 0.0)))
+    if sysd["heat_fuel"] == "elec":
+        cd = ashp_cop(v44()["cop_curves"]["ashp"]["t_lo"] - 0.0) * cs if model == "ashp" else \
+            sysd["heat_eff"] * (0.95 if model == "gshp" else 1.0) * (cs if sysd["heat_eff"] > 1.5 else 1.0)
+        parts.append(kw * (1 - s2) / cd)
+    if s2 > 0 and sysd["hybrid_fuel"] == "elec":
+        cd = ashp_cop(v44()["cop_curves"]["ashp"]["t_lo"]) * sysd["hybrid_eff"] / v44()["cop_curves"]["ashp"]["cop_hi"] * cs if model == "ashp" else sysd["hybrid_eff"] * cs
+        parts.append(kw * s2 / cd)
+    if sysd["cool_fuel"] == "elec":
+        parts.append(kw * v44()["facility_charge"]["peak_cool_ratio"] / _scale_eff(p, "elec", sysd["cool_eff"]))
+    return max(parts)
+
+
+# ---------------------------------------------------------------- 요금 계산
+def households(p):
+    return max(1, int(round(p["area"] / max(p.get("gross_area_per_hh", 100.0), 1.0))))
+
+
+def _resi(p):
+    return p.get("building_type") == "apartment"
+
+
+def elec_bill(p, elec_m, peak_kw):
+    """전기 증분요금(원/년): 설비 전력(월별 kWh) 추가로 늘어나는 요금. 세금(기금 2.7%, 부가세 10%) 포함.
+    주택용 누진제: 세대별 월 사용량(비냉난방 기본부하 + 설비분/세대수)로 누진 구간 적용 후 (기본부하만일 때와의) 차이.
+    일반용(갑): 전력량요금(계절별 + 기후환경·연료비조정) + 기본요금(설비 전기 피크 kW × 원/kW·월 × 12)."""
+    t = tariff.tariff_data("KR")["electricity"][p["elec_tariff_key"]]
+    mult = 1 + t["taxes"]["power_fund"] + (t["taxes"]["vat"] if p.get("include_vat", True) else 0.0)
+    if t["type"] == "kr_residential":
+        hh = households(p)
+        base = p["non_hvac_kwh_hh_month"]
+        tot = sum(tariff.kr_resi_month(t, base + elec_m[m] / hh, m) - tariff.kr_resi_month(t, base, m) for m in range(12)) * hh
+        return tot * mult
+    add = sum(t.get("adders_per_kwh", {}).values())
+    season = {mm: s for s, ms in t["seasons"].items() for mm in ms}
+    energy = sum(elec_m[m] * (t["energy"][season[m + 1]] + add) for m in range(12))
+    return (energy + t["basic_per_kw_month"] * peak_kw * 12) * mult
+
+
+def gas_bill(p, gas_m):
+    g = v44()["gas"]["residential" if _resi(p) else "commercial"]
+    q = sum(gas_m)
+    if q <= 0:
+        return 0.0
+    fixed = g["fixed_month"] * 12 * (households(p) if _resi(p) else 1)
+    return (q * v44()["gas"]["mj_per_kwh"] * g["per_mj"] + fixed) * (1 + (g["vat"] if p.get("include_vat", True) else 0.0))
+
+
+def district_bill(p, dh_m):
+    D = v44()["district"]
+    if sum(dh_m) <= 0:
+        return 0.0
+    vat = 1 + (D["residential"]["vat"] if p.get("include_vat", True) else 0.0)
+    if not _resi(p):
+        return sum(dh_m) * D["commercial_won_per_kwh"] * vat
+    r = D["residential"]
+    rates = r["usage_won_per_mcal"]
+    cost = 0.0
+    for m in range(12):
+        mm = m + 1
+        if p.get("district_season", "seasonal") == "seasonal":
+            k = "winter" if mm in r["season_months"]["winter"] else ("summer" if mm in r["season_months"]["summer"] else "spring_fall")
+        else:
+            k = "flat"
+        cost += dh_m[m] / r["kwh_per_mcal"] * rates[k]
+    return (cost + r["basic_won_per_m2_month"] * p["area"] * 12) * vat
+
+
+def fuel_bills(p, sysd, en_m):
+    """연료별 연간 요금(원, 가격배수 1). flat 모드는 기존 평균 단가×사용량."""
+    if p.get("price_mode", "tariff") == "flat":
+        return {f: sum(en_m[f]) * p["prices"][f] for f in FUELS}
+    return {"elec": elec_bill(p, en_m["elec"], elec_peak_kw(p, sysd)) if sum(en_m["elec"]) > 0 else 0.0,
+            "gas": gas_bill(p, en_m["gas"]), "district": district_bill(p, en_m["district"])}
+
+
+def effective_prices(p, sysd, loads):
+    """참고: 설비별 연료 평균 실효단가(원/kWh) = 요금 ÷ 사용량."""
+    en_m = energy_monthly(p, sysd, loads)
+    b = fuel_bills(p, sysd, en_m)
+    return {f: (b[f] / sum(en_m[f]) if sum(en_m[f]) > 0 else None) for f in FUELS}
+
+
 def asset_pv(capex, life, years, first_year, rate, infl):
     """교체비 PV, 잔존가치 PV.
     first_year: 첫 (재)설치 연도. 0이면 t=0 설치(초기비용은 별도 계상), 현재설비는 잔여수명.
@@ -121,33 +374,43 @@ def evaluate(p, sid, scen, role="candidate"):
     n, r, g = int(p["years"]), p["discount"], p["infl"]
     kw = capacity_kw(p)
     L = loads_kwh(p, scen.get("cooling_load", 1.0))
-    en = energy_by_fuel(sysd, L)
+    en_m = energy_monthly(p, sysd, L)
+    en = {f: float(sum(en_m[f])) for f in FUELS}
     ef = emission_factors()
-    mult = {"gas": scen.get("gas", 1.0), "elec": scen.get("elec", 1.0), "district": scen.get("district", 1.0)}
+    pm = p.get("price_mult", {})
+    mult = {f: scen.get(f, 1.0) * pm.get(f, 1.0) for f in FUELS}
     af_e = economics.annuity_factor(r, p["energy_esc"], n)
     af_m = economics.annuity_factor(r, g, n)
     af_c = economics.annuity_factor(r, p["carbon_esc"], n)
-    cost_f = {f: en[f] * p["prices"][f] * mult[f] for f in FUELS}
+    bill1 = fuel_bills(p, sysd, en_m)  # 연료별 연 요금, 시나리오·전역 가격배수 적용 전
+    cost_f = {f: bill1[f] * mult[f] for f in FUELS}
     pv_f = {f: cost_f[f] * af_e for f in FUELS}  # 배수 1 기준이 아니라 시나리오 반영 PV
-    pv_f_unit = {f: en[f] * p["prices"][f] * af_e for f in FUELS}  # 가격배수 1 기준 PV (손익분기 계산용)
-    capex_gross = kw * sysd["capex_per_kw"]
+    pv_f_unit = {f: bill1[f] * pm.get(f, 1.0) * af_e for f in FUELS}  # 시나리오 배수 1 기준 PV (손익분기 계산용)
+    capex_gross = kw * sysd["capex_per_kw"] * p.get("capex_scale", 1.0)
+    # 계약전력 증설 시설부담금: 후보 전기 피크 - 현재 설비 전기 피크 (양수분)
+    if role == "current":
+        facility = 0.0
+    else:
+        cur_pk = elec_peak_kw(p, get_system(p, p["current"]))
+        facility = max(0.0, elec_peak_kw(p, sysd) - cur_pk) * p.get("facility_won_per_kw", 0.0)
     if role == "current":
         sub, capex_net, first = 0.0, 0.0, max(1, int(p["current_remaining_life"]))
     else:
         sub = subsidy_amount(p, sysd, capex_gross)
-        capex_net, first = capex_gross - sub, 0
+        capex_net, first = capex_gross - sub + facility, 0
     maint1 = capex_gross * sysd["maint_pct"] / 100.0
     pv_maint = maint1 * af_m
     pv_repl, pv_resid = asset_pv(capex_gross, sysd["life"], n, first, r, g)
     energy1 = sum(cost_f.values())
     op_t = sum(en[f] * ef[f] for f in FUELS) / 1000.0
-    ref_t = refrigerant_leak_t(sysd, kw)
+    ref_t = refrigerant_leak_t(sysd, kw) * p.get("leak_scale", 1.0)
     carbon_t = op_t + ref_t
     pv_carbon_cost = carbon_t * p["carbon_price"] * af_c
     lcc = capex_net + sum(pv_f.values()) + pv_maint + pv_repl - pv_resid
     return {
         "id": sid, "name": sysd["name"], "role": role,
-        "energy_kwh": en, "energy_cost_by_fuel": cost_f, "energy_cost": energy1, "maint": maint1,
+        "energy_kwh": en, "energy_monthly": en_m, "facility": facility, "elec_peak_kw": elec_peak_kw(p, sysd),
+        "energy_cost_by_fuel": cost_f, "energy_cost": energy1, "maint": maint1,
         "annual_cost": energy1 + maint1,
         "capex_gross": capex_gross, "subsidy": sub, "capex_net": capex_net,
         "pv_energy": sum(pv_f.values()), "pv_energy_unit_by_fuel": pv_f_unit, "pv_maint": pv_maint,
@@ -228,7 +491,7 @@ def table_rows(rows):
             "시나리오": e["scenario"], "순위(탄소비용 포함 LCC)": e["rank"], "설비": e["name"],
             "구분": "현재" if e["role"] == "current" else "후보",
             "연 에너지비(원)": round(e["energy_cost"]), "연 유지보수비(원)": round(e["maint"]),
-            "순 초기비용(원)": round(e["capex_net"]), "보조금(원)": round(e["subsidy"]),
+            "순 초기비용(원)": round(e["capex_net"]), "보조금(원)": round(e["subsidy"]), "시설부담금(원)": round(e["facility"]),
             "LCC(원)": round(e["lcc"]), "탄소비용 포함 LCC(원)": round(e["lcc_c"]),
             "현재설비 대비 ΔLCC(원)": round(e["dlcc_vs_current"]),
             "운영탄소(tCO2e/yr)": round(e["op_carbon_t"], 2), "냉매누설탄소(tCO2e/yr)": round(e["ref_carbon_t"], 2),
@@ -236,3 +499,129 @@ def table_rows(rows):
             "단순회수기간(년)": None if e["payback"] is None else round(e["payback"], 1),
         })
     return out
+
+
+def emission_info():
+    """UI 표시용: 전력 배출계수 값과 출처(factors.json KR) 및 v4.4 확인 메모."""
+    ef = emission_factors()
+    src = ""
+    try:
+        src = db.load("factors.json")["co2"]["KR"].get("source", "")
+    except Exception:
+        pass
+    return {"factors": ef, "source": src, "check": v44()["emission_source"]}
+
+
+# ---------------------------------------------------------------- GreenLCC 기준안 해석 결과 연결
+def loads_from_baseline(res, dhw_eff=None):
+    """GreenLCC 기준안 해석 결과(res: design.simulate 반환, st.session_state['base_res'])에서 열부하를 추출.
+    난방·냉방: res['monthly']['QH'|'QC'] (월별 열부하 kWh), 급탕: 용도별 최종에너지(dhw_e/dhw_g/dhw_dh)에 효율을 곱해 열부하로 근사
+    (전기 급탕은 COP를 알 수 없어 효율 1.0 가정 -> 과소추정 가능). 연면적 = site_kwh / eui.
+    반환: {area, loads(kWh_th/㎡·yr), monthly{heat,cool,dhw}(kWh/월)} 또는 None."""
+    try:
+        mon = res["monthly"]
+        an = res["annual"]
+        area = float(res["site_kwh"]) / float(res["eui"])
+        eff = dhw_eff or {"dhw_g": 0.92, "dhw_dh": 0.95, "dhw_e": 1.0}
+        dhw_m = sum(np.asarray(mon[k], float) * eff[k] for k in ("dhw_g", "dhw_dh", "dhw_e") if k in mon)
+        heat_m, cool_m = np.asarray(mon["QH"], float), np.asarray(mon["QC"], float)
+        if area <= 0 or (heat_m.sum() + cool_m.sum() + np.sum(dhw_m)) <= 0:
+            return None
+        return {"area": area, "loads": {"heat": float(heat_m.sum()) / area, "cool": float(cool_m.sum()) / area,
+                                        "dhw": float(np.sum(dhw_m)) / area},
+                "monthly": {"heat": heat_m.tolist(), "cool": cool_m.tolist(), "dhw": np.asarray(dhw_m).tolist()}}
+    except Exception:
+        return None
+
+
+def apply_baseline(p, base):
+    """loads_from_baseline 결과를 입력 p에 적용(부하 원단위·월 배분)."""
+    p["area"] = base["area"]
+    p["loads"] = dict(base["loads"])
+    p["weights"] = {k: weights_from_monthly(v) for k, v in base["monthly"].items()}
+    p["load_source"] = "GreenLCC 기준안 해석 결과"
+    return p
+
+
+# ---------------------------------------------------------------- 불확실성
+LEVERS = ("gas", "elec", "cop", "capex", "discount")
+LEVER_LABEL = {"gas": "가스 가격", "elec": "전기 가격", "cop": "히트펌프 COP", "capex": "설치비", "discount": "할인율", "leak": "냉매 누설률"}
+
+
+def set_lever(p, name, level):
+    """p의 복사본에서 레버 하나를 값(level: 배수 또는 할인율)으로 설정."""
+    q = copy.deepcopy(p)
+    if name == "gas":
+        q["price_mult"]["gas"] *= level
+    elif name == "elec":
+        q["price_mult"]["elec"] *= level
+    elif name == "cop":
+        q["cop_scale"] *= level
+    elif name == "capex":
+        q["capex_scale"] *= level
+    elif name == "leak":
+        q["leak_scale"] *= level
+    elif name == "discount":
+        q["discount"] = level
+    return q
+
+
+def _lever_range(name):
+    U = v44()["uncertainty"]
+    return U[{"gas": "gas_price_mult", "elec": "elec_price_mult", "cop": "cop_mult", "capex": "capex_mult",
+              "discount": "discount", "leak": "leak_pct_mult"}[name]]
+
+
+def rank_normal(p, scen=None):
+    """평시(또는 scen) 시나리오에서 현재+후보 탄소비용 포함 LCC 순위 목록 [(id, lcc_c)]."""
+    sc = scen or {"gas": 1.0, "elec": 1.0, "district": 1.0, "cooling_load": 1.0}
+    ents = [evaluate(p, p["current"], sc, "current")] + [evaluate(p, c, sc, "candidate") for c in p["candidates"] if c != p["current"]]
+    return sorted([(e["id"], e["lcc_c"]) for e in ents], key=lambda x: x[1])
+
+
+def sensitivity(p, levers=LEVERS, scen=None):
+    """한 번에 하나씩 저/고 값을 바꿔 LCC 1위가 바뀌는지 확인.
+    반환: {base:[(id,lcc)], rows:[{lever,label,low,high,winner_low,winner_base,winner_high,changed,
+           best_cand, dlcc_low, dlcc_base, dlcc_high}]} - dlcc = (기준 1위 후보 LCC - 현재설비 LCC), 음수=전환 유리."""
+    base = rank_normal(p, scen)
+    cur = p["current"]
+    best = next((i for i, _ in base if i != cur), None)
+
+    def dl(q):
+        r = dict(rank_normal(q, scen))
+        return (r[best] - r[cur]) if best else 0.0
+    rows = []
+    for name in levers:
+        lo, mid, hi = _lever_range(name)
+        ql, qh = set_lever(p, name, lo), set_lever(p, name, hi)
+        rl, rh = rank_normal(ql, scen), rank_normal(qh, scen)
+        rows.append({"lever": name, "label": LEVER_LABEL[name], "low": lo, "high": hi,
+                     "winner_low": rl[0][0], "winner_base": base[0][0], "winner_high": rh[0][0],
+                     "changed": len({rl[0][0], base[0][0], rh[0][0]}) > 1,
+                     "best_cand": best, "dlcc_low": dl(ql), "dlcc_base": dl(p), "dlcc_high": dl(qh)})
+    return {"base": base, "rows": rows, "best_cand": best}
+
+
+def monte_carlo(p, n=200, seed=7, levers=LEVERS, scen=None):
+    """레버 5개(+냉매 누설)를 삼각분포(저/기준/고)로 동시에 흔든 몬테카를로. 반환: win_share{id: 확률}, lcc 분위수{id: (p10,p50,p90)}, p_switch_better(1위 후보가 현재보다 LCC 낮을 확률)."""
+    rng = np.random.default_rng(seed)
+    wins, lccs = {}, {}
+    better = 0
+    best_ids = [p["current"]] + [c for c in p["candidates"] if c != p["current"]]
+    base_best = next((i for i, _ in rank_normal(p, scen) if i != p["current"]), None)
+    for _ in range(n):
+        q = p
+        for name in list(levers) + ["leak"]:
+            lo, mid, hi = _lever_range(name)
+            v = float(rng.triangular(lo, mid, hi))
+            q = set_lever(q, name, v)
+        r = rank_normal(q, scen)
+        wins[r[0][0]] = wins.get(r[0][0], 0) + 1
+        d = dict(r)
+        for i in best_ids:
+            lccs.setdefault(i, []).append(d[i])
+        if base_best and d[base_best] < d[p["current"]]:
+            better += 1
+    return {"n": n, "win_share": {k: v / n for k, v in wins.items()},
+            "lcc_pct": {k: tuple(float(x) for x in np.percentile(v, [10, 50, 90])) for k, v in lccs.items()},
+            "p_switch_better": better / n, "best_cand": base_best}

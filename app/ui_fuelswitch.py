@@ -18,8 +18,8 @@ def _won(v):
     return f"{v / 1e8:,.2f}억원" if a >= 1e8 else f"{v / 1e4:,.0f}만원"
 
 
-def _systems_editor(D):
-    df = pd.DataFrame(D["systems"])[SYS_COLS]
+def _systems_editor(D, systems0):
+    df = pd.DataFrame(systems0)[SYS_COLS]
     ed = st.data_editor(
         df, key="fsw.sys", num_rows="fixed", hide_index=True, use_container_width=True,
         column_config={
@@ -43,8 +43,10 @@ def _systems_editor(D):
             "subsidy_eligible": st.column_config.CheckboxColumn("보조금 대상"),
         })
     notes = {s["id"]: s.get("note", "") for s in D["systems"]}
+    models = {s["id"]: s.get("cop_model") for s in D["systems"]}
     systems = []
     for rec in ed.to_dict("records"):
+        rec["cop_model"] = models.get(rec["id"])
         rec["subsidy_eligible"] = bool(rec["subsidy_eligible"])
         rec["life"] = max(1, int(rec["life"]))
         rec["note"] = notes.get(rec["id"], "")
@@ -52,7 +54,7 @@ def _systems_editor(D):
     return systems
 
 
-def _inputs():
+def _inputs(inp=None):
     D = fs.defaults()
     types = D["building_types"]
     with st.expander("① 건물·부하", expanded=True):
@@ -66,10 +68,30 @@ def _inputs():
         p["loads"]["heat"] = c[0].number_input("난방부하(kWh_th/㎡·yr)", value=float(types[bt]["heat"]), min_value=0.0, step=1.0, key=f"fsw.h.{bt}")
         p["loads"]["cool"] = c[1].number_input("냉방부하(kWh_th/㎡·yr)", value=float(types[bt]["cool"]), min_value=0.0, step=1.0, key=f"fsw.c.{bt}")
         p["loads"]["dhw"] = c[2].number_input("급탕부하(kWh_th/㎡·yr)", value=float(types[bt]["dhw"]), min_value=0.0, step=1.0, key=f"fsw.w.{bt}")
-        st.caption(f"예시 기본값입니다: {types[bt]['note']}. EnergyPlus 등 시뮬레이션 결과가 있으면 그 값(열부하)으로 바꿔 넣으세요.")
+        st.caption(f"예시 기본값입니다: {types[bt]['note']}. 연 부하는 서울 EPW 월별 HDD/CDD로 12개월에 배분합니다({p['climate']['source']}).")
+        base = None
+        if inp is not None or st.session_state.get("base_res"):
+            res = st.session_state.get("base_res")
+            base = fs.loads_from_baseline(res) if res else None
+            if base is None:
+                st.caption("GreenLCC 기준안 해석 결과가 없습니다. '설계' 화면에서 기준 설계안 에너지 시뮬레이션을 실행하면 부하를 불러올 수 있습니다.")
+            else:
+                use = st.toggle("GreenLCC 기준안 해석 결과 사용", value=False, key="fsw.usebase",
+                                help="기준안 해석의 월별 난방·냉방 열부하(QH/QC)와 급탕 에너지(효율 환산)로 연면적·부하·월 배분을 대체합니다.")
+                if use:
+                    fs.apply_baseline(p, base)
+                    stale = ""
+                    try:
+                        from ui_common import base_state
+                        stale = " (설계 입력이 해석 후 바뀌었습니다: 결과가 오래됨)" if inp is not None and base_state(inp)[1] else ""
+                    except Exception:
+                        pass
+                    st.success(f"기준안 결과 적용: 연면적 {p['area']:,.0f}㎡, 난방 {p['loads']['heat']:.1f} / 냉방 {p['loads']['cool']:.1f} / 급탕 {p['loads']['dhw']:.1f} kWh_th/㎡·yr{stale}. "
+                               "급탕은 최종에너지×효율(가스 0.92, 지역난방 0.95, 전기 1.0)로 환산한 근사입니다.")
+        p["_use_base"] = bool(base is not None and st.session_state.get("fsw.usebase"))
     with st.expander("② 설비 옵션 표 (편집 가능)"):
         st.caption("효율/COP는 계절 평균, 설치비는 난방·냉방·급탕 일체(원/kW). 값은 모두 예시이며 견적·제조사 자료로 교체하세요.")
-        p["systems"] = _systems_editor(D)
+        p["systems"] = _systems_editor(D, p["systems"])
     ids = [s["id"] for s in p["systems"]]
     names = {s["id"]: s["name"] for s in p["systems"]}
     with st.expander("③ 현재·후보 설비", expanded=True):
@@ -79,10 +101,41 @@ def _inputs():
                                           default=[i for i in D_default_candidates(ids, p["current"])], format_func=names.get, key=f"fsw.cand.{p['current']}")
         p["current_remaining_life"] = int(c[2].number_input("현재 설비 잔여수명(년)", value=int(D["economics"]["current_remaining_life"]), min_value=1, step=1, key="fsw.rem"))
     with st.expander("④ 가격·경제성·보조금"):
+        V = fs.v44()
+        mode = st.radio("에너지 요금 방식", ["실요금(GreenLCC tariff 엔진: 누진제·기본요금·계절별)", "단일 평균 단가(원/kWh, 기존 방식)"], horizontal=True, key="fsw.pmode")
+        p["price_mode"] = "tariff" if mode.startswith("실요금") else "flat"
+        if p["price_mode"] == "tariff":
+            T = fs.tariff.tariff_data("KR")["electricity"]
+            tkeys = [k for k, t in T.items() if t["type"] in ("kr_residential", "seasonal")]
+            c = st.columns(4)
+            p["elec_tariff_key"] = c[0].selectbox("전기 요금제", tkeys, index=tkeys.index(p["elec_tariff_key"]) if p["elec_tariff_key"] in tkeys else 0,
+                                                 format_func=lambda k: T[k]["label"], key=f"fsw.tk.{bt}",
+                                                 help="교육용 요금은 tariffs.json에 없어 학교는 일반용(갑)Ⅰ로 근사합니다. 일반용(을) 시간대별 요금은 월 단위 모델에서 제외했습니다.")
+            p["include_vat"] = c[1].checkbox("부가세 10% 포함", value=True, key="fsw.vat")
+            p["non_hvac_kwh_hh_month"] = c[2].number_input("세대당 비냉난방 전력(kWh/월)", value=float(V["elec_tariff"]["non_hvac_kwh_per_household_month"]), min_value=0.0, step=25.0, key="fsw.nh",
+                                                         help="주택용 누진 구간 위치를 정합니다. " + V["elec_tariff"]["non_hvac_note"])
+            p["gross_area_per_hh"] = c[3].number_input("세대당 연면적(㎡)", value=float(V["elec_tariff"]["gross_area_per_household_m2"]), min_value=20.0, step=10.0, key="fsw.gah",
+                                                     help=V["elec_tariff"]["gross_area_note"])
+            p["district_season"] = "seasonal" if st.checkbox("지역난방 사용요금 계절별 적용", value=True, key="fsw.dseason") else "flat"
+            st.caption(f"도시가스: {V['gas']['residential']['label'] if p['building_type']=='apartment' else V['gas']['commercial']['label']} "
+                       f"{(V['gas']['residential'] if p['building_type']=='apartment' else V['gas']['commercial'])['per_mj']} 원/MJ (1 kWh = 3.6 MJ). "
+                       f"지역난방(주택용): 기본요금 {V['district']['residential']['basic_won_per_m2_month']} 원/㎡·월 + 사용요금 원/Mcal(동절기 115.59 / 춘추 110.04 / 하절기 99.02, 112.32 단일). "
+                       "출처·확인 수준은 JSON 'source'와 docs 참고(지역난방 기본요금·계절별 단가는 2차자료).")
+        else:
+            c = st.columns(3)
+            for col, f in zip(c, fs.FUELS):
+                p["prices"][f] = col.number_input(f"{D['prices'][f]['label']} 단가(원/kWh)", value=float(D["prices"][f]["won_per_kwh"]), min_value=0.0, step=5.0, key=f"fsw.pr.{f}",
+                                                  help=D["prices"][f]["note"])
         c = st.columns(3)
-        for col, f in zip(c, fs.FUELS):
-            p["prices"][f] = col.number_input(f"{D['prices'][f]['label']} 단가(원/kWh)", value=float(D["prices"][f]["won_per_kwh"]), min_value=0.0, step=5.0, key=f"fsw.pr.{f}",
-                                              help=D["prices"][f]["note"])
+        cm = c[0].radio("히트펌프 COP", ["월별(외기온 의존)", "계절 평균(고정)"], horizontal=True, key="fsw.copmode")
+        p["cop_mode"] = "monthly" if cm.startswith("월별") else "seasonal"
+        basis = c[1].selectbox("냉매 GWP 기준", ["ar4", "ar5", "ar6"], index=["ar4", "ar5", "ar6"].index(V["gwp"]["default_basis"]),
+                               format_func=lambda k: k.upper() + " (IPCC)", key="fsw.gwpb", help=V["gwp"]["source"])
+        if basis != V["gwp"]["default_basis"]:
+            fs.apply_gwp_basis(p, basis)      # 기본 기준(AR5)이 아니면 표의 GWP를 해당 기준 값으로 덮어씀
+        p["facility_won_per_kw"] = c[2].number_input("계약전력 증설 시설부담금(원/kW)", value=float(V["facility_charge"]["won_per_kw"]), min_value=0.0, step=5000.0, key="fsw.fac",
+                                                     help=V["facility_charge"]["source"])
+        st.caption("공기열 COP 곡선(7℃/-7℃ 정격점·제상 감소)은 " + V["cop_curves"]["ashp"]["note"] + " / 지열: " + V["cop_curves"]["gshp"]["note"])
         e = D["economics"]
         c = st.columns(4)
         p["years"] = int(c[0].number_input("분석기간(년)", value=int(e["years"]), min_value=5, max_value=50, step=1, key="fsw.yr"))
@@ -92,7 +145,8 @@ def _inputs():
         c = st.columns(4)
         p["carbon_price"] = c[0].number_input("탄소가격(원/tCO2e)", value=float(e["carbon_price"]), min_value=0.0, step=1000.0, key="fsw.cp")
         p["carbon_esc"] = c[1].number_input("탄소가격 상승률(%/년)", value=e["carbon_esc"] * 100, step=0.5, key="fsw.ce") / 100
-        p["subsidy_pct"] = c[2].number_input("히트펌프 보조금(% capex)", value=0.0, min_value=0.0, max_value=100.0, step=5.0, key="fsw.sp")
+        p["subsidy_pct"] = c[2].number_input("히트펌프 보조금(% capex)", value=0.0, min_value=0.0, max_value=100.0, step=5.0, key="fsw.sp",
+                                             help="기본 0%. 한국에너지공단 신재생(지열) 주택·건물지원사업과 서울시 재생열(지열·수열) 공사비 보조 등이 있으나 2026-12 조회에서 지원단가·보조율을 확인하지 못해 예시로도 넣지 않았습니다. 공고 확인 후 입력하세요.")
         p["subsidy_won"] = c[3].number_input("히트펌프 보조금(정액, 원/설비)", value=0.0, min_value=0.0, step=100000.0, format="%.0f", key="fsw.sw",
                                           help="보조금 대상 체크된 설비에 각각 적용. 보조금률과 정액은 합산하되 설치비를 넘지 않습니다.")
     with st.expander("⑤ 사용자 정의 시나리오"):
@@ -114,7 +168,7 @@ def D_default_candidates(ids, current):
 def page_fuelswitch(inp=None):
     st.header("🔥 에너지비용 충격·연료전환 LCC")
     st.caption("가스·전기 가격 충격 시나리오에서 난방·냉방·급탕 설비 교체안의 생애주기비용·탄소(냉매 누설 포함)·손익분기 가격 비교 (스크리닝, 자문 아님)")
-    p = _inputs()
+    p = _inputs(inp)
     if not p["candidates"]:
         st.info("후보 설비를 하나 이상 선택하세요.")
         return
@@ -180,14 +234,70 @@ def page_fuelswitch(inp=None):
     st.dataframe(pd.DataFrame(be), hide_index=True, use_container_width=True)
     st.caption(f"현재 단가비(가스/전기) = {p['prices']['gas'] / p['prices']['elec']:.2f}. 음수 변화율은 현재 가격에서도 이미 전환이 유리하다는 뜻입니다.")
 
+    st.subheader("3. 불확실성: 입력이 흔들리면 순위가 바뀌는가")
+    sc_norm = {"gas": 1.0, "elec": 1.0, "district": 1.0, "cooling_load": 1.0}
+    sens = fs.sensitivity(p, scen=sc_norm)
+    best_c = sens["best_cand"]
+    st.caption(f"평시 기준 1위: {names[sens['base'][0][0]]}. 아래는 가스·전기 가격, 히트펌프 COP, 설치비, 할인율을 한 번에 하나씩 저/고 값으로 바꾼 결과입니다 "
+               f"(범위는 모두 예시값: {fs.v44()['uncertainty']['note']}).")
+    srows = []
+    for r in sens["rows"]:
+        fmt = (lambda v: f"{v * 100:.0f}%") if r["lever"] == "discount" else (lambda v: f"×{v:g}")
+        srows.append({"변수": r["label"], "저": fmt(r["low"]), "고": fmt(r["high"]),
+                      "1위(저)": names[r["winner_low"]], "1위(기준)": names[r["winner_base"]], "1위(고)": names[r["winner_high"]],
+                      "순위 변화": "예" if r["changed"] else "아니오",
+                      f"ΔLCC 저(억원, {names[best_c]}-현재)": round(r["dlcc_low"] / 1e8, 2), "ΔLCC 고(억원)": round(r["dlcc_high"] / 1e8, 2)})
+    st.dataframe(pd.DataFrame(srows), hide_index=True, use_container_width=True)
+    fig = go.Figure()
+    base_d = sens["rows"][0]["dlcc_base"] / 1e8
+    for r in sorted(sens["rows"], key=lambda r: abs(r["dlcc_high"] - r["dlcc_low"])):
+        lo, hi = r["dlcc_low"] / 1e8, r["dlcc_high"] / 1e8
+        fig.add_bar(y=[r["label"]], x=[lo - base_d], base=[base_d], orientation="h", name="저", marker_color="#42A5F5", showlegend=False,
+                    hovertemplate=f"저: ΔLCC {lo:.2f}억원<extra></extra>")
+        fig.add_bar(y=[r["label"]], x=[hi - base_d], base=[base_d], orientation="h", name="고", marker_color="#EF5350", showlegend=False,
+                    hovertemplate=f"고: ΔLCC {hi:.2f}억원<extra></extra>")
+    fig.add_vline(x=0, line_dash="dash")
+    fig.update_layout(barmode="overlay", title=f"토네이도: ΔLCC = {names[best_c]} - {names[p['current']]} (억원, 0 이하면 전환 유리)", height=320, margin=dict(t=45))
+    st.plotly_chart(fig, use_container_width=True)
+    n_mc = st.slider("동시 변동 몬테카를로 횟수", 50, 500, 150, 50, key="fsw.mc")
+    mc = fs.monte_carlo(p, n=n_mc, scen=sc_norm)
+    mdf = pd.DataFrame([{"설비": names[i], "1위 확률": f"{mc['win_share'].get(i, 0) * 100:.0f}%",
+                         "LCC P10(억원)": round(v[0] / 1e8, 2), "P50": round(v[1] / 1e8, 2), "P90": round(v[2] / 1e8, 2)}
+                        for i, v in sorted(mc["lcc_pct"].items(), key=lambda kv: kv[1][1])])
+    st.dataframe(mdf, hide_index=True, use_container_width=True)
+    st.caption(f"삼각분포(저/기준/고)로 가스·전기·COP·설치비·할인율·냉매누설률을 동시에 흔든 {mc['n']}회 시행. "
+               f"{names[best_c]}가 현재설비보다 LCC가 낮을 확률 {mc['p_switch_better'] * 100:.0f}%.")
+
+    with st.expander("월별 부하·COP·전기요금 확인"):
+        sid = st.selectbox("설비", [s["id"] for s in p["systems"]], format_func=names.get, key="fsw.mo")
+        sd = fs.get_system(p, sid)
+        C = fs.monthly_cops(p, sd)
+        L = fs.loads_kwh(p)
+        em = fs.energy_monthly(p, sd, L)
+        mdf = pd.DataFrame({"월": list(range(1, 13)), "월평균 외기온(℃)": [round(x, 1) for x in p["climate"]["tm"]],
+                            "난방부하(kWh)": [round(L["heat"] * w) for w in p["weights"]["heat"]],
+                            "냉방부하(kWh)": [round(L["cool"] * w) for w in p["weights"]["cool"]],
+                            "급탕부하(kWh)": [round(L["dhw"] * w) for w in p["weights"]["dhw"]],
+                            "난방 COP/효율": [round(x, 2) for x in C["heat"]], "냉방 COP": [round(x, 2) for x in C["cool"]],
+                            "전력(kWh)": [round(x) for x in em["elec"]], "가스(kWh)": [round(x) for x in em["gas"]],
+                            "지역난방(kWh)": [round(x) for x in em["district"]]})
+        st.dataframe(mdf, hide_index=True, use_container_width=True)
+        ep = fs.effective_prices(p, sd, L) if p["price_mode"] == "tariff" else {}
+        st.caption(f"부하 출처: {p.get('load_source')}. 난방 계절 COP {fs.seasonal_cop(p, sd, 'heat'):.2f} / 급탕 {fs.seasonal_cop(p, sd, 'dhw'):.2f} / 냉방 {fs.seasonal_cop(p, sd, 'cool'):.2f}. "
+                   + ("실효단가(요금÷사용량, 세금 포함): " + ", ".join(f"{FUEL_LABEL[f]} {v:,.0f}원/kWh" for f, v in ep.items() if v) if ep else ""))
+
+    ei = fs.emission_info()
+    st.caption(f"전력 배출계수 {ei['factors']['elec']} kgCO2e/kWh (factors.json). 출처: {ei['source']}. 확인: {ei['check']['checked']}")
+
     csv = pd.DataFrame(fs.table_rows(rows)).to_csv(index=False).encode("utf-8-sig")
     st.download_button("⬇️ 결과표 CSV 내려받기", csv, file_name="fuelswitch_results.csv", mime="text/csv")
 
     st.subheader("가정·한계")
     st.markdown(
-        "- 부하, 계절 COP, 설치비, 수명, 유지보수율, 냉매(충전량·GWP·누설률), 에너지 단가, 시나리오 배수, 탄소가격은 모두 **예시 기본값**입니다. 요금표·견적·제조사 자료·실측으로 바꿔 넣어야 합니다.\n"
+        "- v4.4: 전기·가스·지역난방 요금은 실요금 구조(누진제/일반용(갑)·MJ 단가·지역난방 기본+사용요금)로 계산합니다. 단 지역난방 기본요금·계절별 단가는 2차자료, 서울 도시가스 시행일과 업무용 단가는 tariffs.json과 달라 재확인이 필요하며, 시설부담금(80,000원/kW)·COP 정격점·누설률 대표값·비냉난방 전력(250 kWh/세대·월)·세대당 100㎡는 **예시값(출처 미확인)**입니다.\n"
+        "- 부하 원단위, 설치비, 수명, 유지보수율, 충전량, 시나리오 배수, 탄소가격은 여전히 **예시 기본값**입니다. 요금표·견적·제조사 자료·실측으로 바꿔 넣어야 합니다.\n"
         "- 이 화면은 대안을 거르는 스크리닝이며 **투자·설계·법률 자문이 아닙니다.**\n"
-        "- 전기는 평균 단가 하나로 계산해 누진제·계시별 요금·기본요금·계약전력은 반영하지 않았습니다. 지역난방은 접속 가능 여부와 기본요금을 다루지 않습니다.\n"
-        "- 부하는 설비와 무관한 고정값(열부하)으로 두고 효율로만 환산했습니다. 히트펌프의 외기온 의존, 제상, 피크 전력 증가, 배전 용량, 설치 공간은 반영하지 않았습니다.\n"
+        "- 교육용 요금과 일반용(을) 시간대별 요금은 월 단위 모델에서 다루지 않습니다(학교는 일반용(갑)Ⅰ 근사). 주택용은 슈퍼유저·복지할인·세대별 편차를 반영하지 않고 모든 세대가 같은 사용량이라고 가정합니다. 도시가스 요금은 총발열량 기준 MJ 단가이므로 보일러 효율도 같은 기준이어야 합니다.\n"
+        "- 부하는 설비와 무관한 고정값(열부하)이며 12개월 배분은 HDD/CDD 비례 근사입니다. 월평균 외기온으로 COP를 구하므로 일중 온도 변동·부분부하·실제 제상 손실은 단순화했습니다. 피크 전력은 계약전력 증설분(시설부담금)·일반용 기본요금에만 반영하고 배전 용량·설치 공간은 다루지 않습니다.\n"
         "- 현재 설비는 설치비 0(이미 설치)에서 잔여수명 후 동일 사양으로 교체한다고 가정합니다. 냉매는 연 누설만 반영하고 폐기 시 회수 손실은 제외했습니다. 전력 배출계수는 factors.json 값을 분석기간 내내 고정합니다(전력 탈탄소화 미반영).\n"
         "- LCC는 명목 현금흐름(연말)이며 에너지·탄소 가격은 상승률로 증가, 설치비는 물가로 증가합니다. 세금·금융비용·철거비는 제외했습니다.")

@@ -1,82 +1,175 @@
 {
   "_meta": {
-    "note": "AI 데이터센터 사전검토(core/datacenter.py) 기본값. 모든 값은 편집 가능한 예시이며 벤더 견적·한전 요금표·실측 기상자료·공식 고시로 교체해야 한다. 확정 통계나 법정 기준이 아니다.",
+    "note": "AI 데이터센터 사전검토(core/datacenter.py) 기본값. v4.4: 출처가 확인된 값은 각 항목 source/note에 제목·발행처·연도·URL·조회일(2026-12-12)을 적었고, 확인하지 못한 값은 '예시값(출처 미확인)'으로 표시했다. 확정 통계나 법정 기준이 아니며 벤더 견적·한전 고지·실측 자료로 교체해야 한다.",
+    "retrieved": "2026-12-12",
     "checklist_label": "참고용 자체 점검표, 공식 평가 아님; 세부 매뉴얼 2027년 초 예정, 2026-11-16 시행 운영규정 기준"
   },
   "general": {
     "other_loss_per_it": 0.08,
-    "other_loss_note": "예시: UPS·변압·배전 손실과 조명·보조전력의 합(IT 1kW당 kW). 일반적인 설계 범위의 가정값.",
+    "other_loss_note": "예시값(출처 미확인): UPS·변압·배전 손실과 조명·보조전력의 합(IT 1kW당 kW). 참고 범위: 최고 효율 설계는 UPS 99%·배전/조명 각 0.5% 가정으로 약 0.02 (Zhang·Masanet·Wang, 'AI Surge Accelerates the Transition to Liquid Cooling', arXiv 2611.23903, 2026, https://arxiv.org/pdf/2611.23903, 조회 2026-12-12). 불확실성 범위 0.03~0.12.",
     "tariff_won_kwh": 170.0,
-    "tariff_note": "예시: 산업용(을) 고압 평균 단가 가정 약 170원/kWh. 한전 요금표(app/data/tariffs.json)와 계약전력으로 교체.",
-    "grid_factor_fallback": 0.4747,
-    "grid_factor_note": "기본은 factors.json의 KR 전력계수를 사용하고, 읽지 못하면 이 값(예시)을 쓴다.",
+    "tariff_note": "'단일단가' 모드에서만 쓰는 예시값(출처 미확인). 기본은 한전 산업용(을) 요금표 모드(아래 tariff).",
+    "grid_factor_fallback": 0.4173,
+    "grid_factor_note": "기본은 factors.json의 KR 전력계수(2023년도 확정 0.4173 tCO2eq/MWh, 2025-12-17 공표)를 사용하고, 읽지 못하면 이 값을 쓴다. 출처·연도는 화면에 표시.",
     "district_heat_factor": 0.15,
     "discount_rate": 0.06,
     "asset_life_years": 15,
-    "finance_note": "예시: 설비 연환산 자본비용 계산용 할인율 6%, 내용연수 15년."
+    "finance_note": "예시값(출처 미확인): 설비 연환산 자본비용 계산용 할인율 6%, 내용연수 15년."
   },
   "climate": {
-    "note": "예시: 지역 대표 도시의 월평균 외기온(℃) 근사값. 시간별 외기온은 월평균 주위 정규분포(표준편차 sigma_c)로 가정해 외기냉방 가능 시간을 추정한다. 실제 TMY·기상청 자료(GreenLCC 기상 도구)로 교체 권장.",
+    "note": "v4.4: 기본은 GreenLCC 내장 EPW(TMYx 2011-2025, climate.onebuilding.org 계열) 시간별 건구·습구온도. 아래 월평균 표와 정규분포는 EPW를 찾지 못할 때의 대체(fallback)이며 월평균값은 예시값(출처 미확인).",
     "sigma_c": 5.0,
+    "default_station": "KOR_SO_Seoul.WS.471080_TMYx.2011-2025.epw",
+    "wet_bulb_method": "습구온도는 EPW 건구온도·상대습도에 Stull(2011) 근사식 적용(Stull, R., 'Wet-Bulb Temperature from Relative Humidity and Air Temperature', J. Appl. Meteor. Climatol. 50(11), 2011; 상대습도 5~99%, -20~50℃ 범위, 오차 약 ±1℃).",
     "monthly_mean_c": {
       "수도권": [-1.9, 0.9, 6.0, 12.5, 18.0, 22.4, 25.7, 26.3, 21.6, 14.8, 7.3, 0.2],
       "비수도권": [0.3, 2.3, 7.0, 13.0, 18.0, 22.0, 25.3, 26.0, 21.6, 15.6, 9.0, 2.5]
-    }
+    },
+    "station_names_ko": {"Seoul": "서울", "Incheon": "인천", "Daejeon": "대전", "Daegu": "대구", "Gwangju": "광주", "Busan": "부산", "Jeju": "제주", "Icheon": "이천", "Maesanri": "화성(매산리)", "Suwon": "수원"}
+  },
+  "metrics_refs": {
+    "note": "지표 정의와 문헌 범위(참고). 계산식은 core/datacenter.py에 구현.",
+    "items": [
+      {"name": "PUE", "text": "PUE = 총 설비전력 / IT전력 (The Green Grid; ISO/IEC 30134-2). 원문은 이번 세션에서 직접 확인하지 않은 일반 지식.", "source": "ISO/IEC 30134-2:2016 Key performance indicators - Power usage effectiveness"},
+      {"name": "PUE 현황", "text": "Uptime Institute 2025 조사: 전 세계 연평균 PUE 1.54(6년째 정체), 최근 5년 내 신규 시설 평균 1.48, 20MW 이상 대형 시설 약 1.44.", "source": "Uptime Institute, Global Data Center Survey 2025 (Annual Survey Report), https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/2025.Annual.Survey.Report.pdf (2차 요약 경유, 조회 2026-12-12)"},
+      {"name": "ITUE/TUE", "text": "ITUE는 IT 장비 내부 PUE 격(서버 팬·전원공급기 등), TUE = ITUE × PUE. 논문 사례: ITUE 1.49 × PUE 1.25 = TUE 1.86.", "source": "Patterson, M.K. et al., 'TUE, a New Energy-Efficiency Metric Applied at ORNL's Jaguar', ISC 2013, Springer LNCS, https://www.osti.gov/biblio/1567530 (조회 2026-12-12)"},
+      {"name": "서버 팬 비중", "text": "구형 정속 팬은 서버 전력의 약 20%까지, 다중코어 시기 2% 이하, 고밀도 서버는 다시 10~20%까지 증가. 랙 50kW에서 팬 5kW 이상.", "source": "ASHRAE TC 9.9, 'Emergence and Expansion of Liquid Cooling in Mainstream Data Centers', white paper, 2021, https://www.ashrae.org/file%20library/technical%20resources/bookstore/emergence-and-expansion-of-liquid-cooling-in-mainstream-data-centers_wp.pdf (조회 2026-12-12)"},
+      {"name": "액체냉각 PUE/WUE", "text": "액체냉각은 공랭(수냉칠러+수측 이코노마이저) 대비 냉각에너지 25~56% 절감. 완전 자연냉각 시 PUE 1.07~1.08(현행), 1.03~1.04(차세대); 589개 기후·냉각수온 조합의 PUE 범위 1.071~1.191(증발식 중앙값 1.083, 건식 1.075); 증발식 WUE 0.38~2.63 L/kWh.", "source": "Zhang, Y., Masanet, E., Wang, S., 'AI Surge Accelerates the Transition to Liquid Cooling: Rethinking Energy and Water Use in Data Center Cooling', arXiv 2611.23903, 2026, https://arxiv.org/pdf/2611.23903 (조회 2026-12-12; 모델링 연구)"},
+      {"name": "액체냉각 PUE(보조)", "text": "액체냉각 설계 PUE 약 1.10~1.15(Netceed), 시공 사례 최저 1.01(LiquidStack 벤더 주장), ASHRAE TC9.9: 액체냉각으로 PUE 1.1 미만 가능.", "source": "Netceed, 'Liquid cooling: The next wave of data center evolution' white paper, 2025, https://netceed.com/wp-content/uploads/2025/06/Netceed_Liquid_Cooling_Whitepaper.pdf ; LiquidStack white paper 2021 https://liquidstack.com/content/uploads/2021/09/LiquidStack_WhitepaperTemplate_090321.pdf (2차 요약 경유, 조회 2026-12-12)"}
+    ]
+  },
+  "chiller_ref": {
+    "note": "칠러 성능 참고표(압축기 기준 최소효율). 냉각 전력비(cool_design)는 칠러 외 팬·펌프·CRAH·가습을 포함하므로 아래 값과 직접 같지 않다. 1 kW/ton = 3.517/COP.",
+    "rows": [
+      {"type": "수냉식 원심 칠러 150~300RT 이상(전부하)", "kw_per_ton": 0.544, "cop": 6.46, "source": "FEMP 'Minimum Efficiency Requirements Tables' (ASHRAE 90.1-2019 Table 6.8.1-3 요약), https://www.energy.gov/cmei/femp/articles/minimum-efficiency-requirements-tables-heating-and-cooling-product-categories"},
+      {"type": "수냉식 원심 칠러 150RT 미만(전부하, Path A)", "kw_per_ton": 0.610, "cop": 5.77, "source": "ANSI/ASHRAE/IES Addendum x to 90.1-2019, https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/90_1_2019_x_20220204.pdf (표 6.8.1-3; 출처 간 150~300RT 값이 0.544/0.610으로 달라 원표 확인 필요)"},
+      {"type": "공랭식 칠러(EER 10.1, 2차 출처)", "kw_per_ton": 1.19, "cop": 2.96, "source": "예시값(출처 미확인): 블로그 2차 출처의 ASHRAE 90.1 Path A EER 10.1을 환산, 2019 표 원문 미확인"}
+    ]
   },
   "cooling_options": [
-    {"id": "air_chiller", "name": "공랭(CRAH+칠러)", "cool_design": 0.40, "cool_econ": 0.40, "econ_threshold_c": null,
+    {"id": "air_chiller", "name": "공랭(CRAH+칠러)", "cool_design": 0.40, "cool_econ": 0.40, "econ_threshold_c": null, "econ_basis": "dry",
      "fan_share": 0.10, "wue_l_kwh": 1.8, "capex_eok_per_mw": 12.0, "min_rack_kw": 0.0, "max_rack_kw": 30.0, "heat_share": 0.0,
-     "load_kn_m2": 7.5, "source": "예시 기본값 - 업계 일반 범위의 편집 가능한 가정(냉각전력 IT의 약 40%, 서버 팬 IT의 약 10%)"},
-    {"id": "air_econ", "name": "공랭+외기냉방", "cool_design": 0.40, "cool_econ": 0.12, "econ_threshold_c": 12.0,
+     "load_kn_m2": 7.5,
+     "source": "냉각전력비 0.40: Uptime 2025 신규시설 평균 PUE 1.48(=1+냉각 0.40+기타 0.08), 전체 평균 1.54와 일치하는 범위. 서버 팬 10%: ASHRAE TC9.9 2021(고밀도 서버 10~20%, 최저 2%). WUE 1.8·설비투자 12억/MW·바닥하중은 예시값(출처 미확인)"},
+    {"id": "air_econ", "name": "공랭+외기냉방", "cool_design": 0.40, "cool_econ": 0.12, "econ_threshold_c": 12.0, "econ_basis": "dry",
      "fan_share": 0.10, "wue_l_kwh": 1.5, "capex_eok_per_mw": 13.5, "min_rack_kw": 0.0, "max_rack_kw": 30.0, "heat_share": 0.0,
-     "load_kn_m2": 7.5, "source": "예시 기본값 - 외기 12℃ 이하에서 외기냉방 비율만큼 cool_econ 적용"},
-    {"id": "dlc", "name": "직접 액체냉각(DLC)", "cool_design": 0.22, "cool_econ": 0.10, "econ_threshold_c": 22.0,
+     "load_kn_m2": 7.5,
+     "source": "cool_design은 air_chiller와 동일 근거. cool_econ 0.12, 외기 12℃(건구) 기준, WUE, 설비투자는 예시값(출처 미확인)"},
+    {"id": "dlc", "name": "직접 액체냉각(DLC, 건식 드라이쿨러)", "cool_design": 0.22, "cool_econ": 0.06, "econ_threshold_c": 22.0, "econ_basis": "dry",
      "fan_share": 0.04, "wue_l_kwh": 0.8, "capex_eok_per_mw": 16.0, "min_rack_kw": 30.0, "max_rack_kw": 140.0, "heat_share": 0.60,
-     "load_kn_m2": 12.0, "source": "예시 기본값 - 열의 70~80%를 액체로 회수(나머지 공랭), 온수 드라이쿨러 외기 22℃ 이하 활용. 폐열 회수율은 IT열의 60% 가정"},
-    {"id": "immersion", "name": "액침냉각", "cool_design": 0.12, "cool_econ": 0.07, "econ_threshold_c": 25.0,
+     "load_kn_m2": 12.0,
+     "source": "cool_design 0.22: 공랭 0.40 대비 냉각에너지 25~56% 절감 범위 안(0.18~0.30), cool_econ 0.06: 완전 자연냉각 시 건식 PUE 중앙값 1.075 - 기타 0.02 = 0.055 (Zhang·Masanet·Wang, arXiv 2611.23903, 2026). 외기 22℃ 기준·팬 4%·WUE 0.8·설비투자·폐열 회수율 60%는 예시값(출처 미확인)"},
+    {"id": "dlc_evap", "name": "직접 액체냉각(DLC, 냉각탑·증발식)", "cool_design": 0.20, "cool_econ": 0.06, "econ_threshold_c": 24.0, "econ_basis": "wet",
+     "fan_share": 0.04, "wue_l_kwh": 1.2, "capex_eok_per_mw": 16.5, "min_rack_kw": 30.0, "max_rack_kw": 140.0, "heat_share": 0.55,
+     "load_kn_m2": 12.0,
+     "source": "수측 이코노마이저: 습구온도 기준. 냉각 전력비 0.06은 증발식 중앙값 PUE 1.083 - 기타 0.02에서 환산(Zhang 외 2026), WUE는 논문 범위 0.38~2.63 L/kWh 안의 예시값 1.2. 습구 24℃ 기준(랙 입구수 30℃ - 냉각탑·열교환기 접근온도 약 6K 가정), 설비투자, 폐열 회수율은 예시값(출처 미확인)"},
+    {"id": "immersion", "name": "액침냉각", "cool_design": 0.10, "cool_econ": 0.05, "econ_threshold_c": 25.0, "econ_basis": "dry",
      "fan_share": 0.0, "wue_l_kwh": 0.3, "capex_eok_per_mw": 22.0, "min_rack_kw": 50.0, "max_rack_kw": 150.0, "heat_share": 0.70,
-     "load_kn_m2": 16.0, "source": "예시 기본값 - 서버 팬 제거, 탱크 중량으로 바닥하중 큼. 폐열 회수율은 IT열의 70% 가정"}
+     "load_kn_m2": 16.0,
+     "source": "범위 참고: 액체냉각 PUE 1.10~1.15(Netceed 2025), 차세대 1.03~1.04(Zhang 외 2026), 벤더 최저 1.01(LiquidStack 2021). cool_design 0.10·cool_econ 0.05(기타 0.08 가산 시 PUE 1.13~1.18)는 이 범위를 참고한 예시값(출처 미확인). 서버 팬 제거, 탱크 중량 바닥하중 16kN/㎡·WUE·설비투자·폐열 회수율 70%도 예시값(출처 미확인)"}
   ],
   "rack": {
     "default_kw": 80.0, "min_kw": 10.0, "max_kw": 150.0,
     "high_density_kw": 50.0, "high_density_load_kn_m2": 12.0,
-    "note": "예시: 냉각방식별 min/max_rack_kw는 권장 적용 범위(max 초과 = 부적합, min 미만 = 과설계). 랙당 50kW 이상이면 바닥하중 최소 12kN/㎡ 요구로 가정(블로그 2026-02-21 랙당 60~120kW 언급 참고, 확정 기준 아님)."
+    "note": "예시값(출처 미확인): 냉각방식별 min/max_rack_kw는 권장 적용 범위(max 초과 = 부적합, min 미만 = 과설계). 랙 50kW 이상이면 바닥하중 최소 12kN/㎡ 요구로 가정. 참고: ASHRAE TC9.9 2021은 50kW 랙에서 서버 팬만 5kW 이상으로 액체냉각 전환 검토를 권고."
   },
   "building": {
     "min_height_m": 4.2, "default_height_m": 4.5, "default_load_kn_m2": 10.0,
-    "note": "예시: 층고 4.2m 이상(블로그 4.2~5m 언급), 하중은 냉각방식별 요구값과 비교. 구조검토 대체 아님."
+    "note": "예시값(출처 미확인): 층고 4.2m 이상, 하중은 냉각방식별 요구값과 비교. 구조검토 대체 아님."
+  },
+  "tariff": {
+    "default_id": "hvB_opt2",
+    "mode_default": "kepco",
+    "adders_per_kwh": {"climate_env": 9.0, "fuel_adjust": 5.0},
+    "fund_rate": 0.027,
+    "vat": 0.10,
+    "include_vat_default": false,
+    "adders_source": "기후환경요금 9.0원/kWh(2023-01-01~, 2026년 현재 동일 보도), 연료비조정단가 +5원/kWh(2026년 4분기 동결 유지, 뉴스웨이 2026-09-21 https://newsway.co.kr/news/view?ud=2026092109041207736), 전력산업기반기금 2.7%(app/data/tariffs.json 기준, 기획재정부 부담금 정비). 부가세는 사업자 환급 가능으로 보고 기본 제외. 조회 2026-12-12",
+    "periods": {
+      "summer_spring_fall": {"off": [22, 23, 0, 1, 2, 3, 4, 5, 6, 7], "peak": [15, 16, 17, 18, 19, 20]},
+      "winter": {"off": [22, 23, 0, 1, 2, 3, 4, 5, 6, 7], "peak": [9, 10, 11, 16, 17, 18]}
+    },
+    "periods_source": "2026-04-16 시행 산업용(을) 계절·시간대별 개편 후 시간대: 경부하 22~08시, 최대부하 여름·봄·가을 15~21시, 겨울 09~12시·16~19시, 나머지 중간부하 (ECOK 인사이트 #44가 인용한 한전 전기요금표(종합) 2026-06-01 시행판; 헤럴드경제 2026-03-12 https://www.heraldk.com/article/2026031223125332715). 조회 2026-12-12",
+    "weekend_rule": "일요일 전일 경부하, 토요일 최대부하는 중간부하로 처리(app/core/tariff.py의 한전 기준 근사와 동일, 공휴일·1월1일·명절 미반영). 봄·가을(3~5, 9~10월) 토·일 11~14시 전력량요금 50% 할인(산업용(을) 개편안, 헤럴드경제 2026-03-12; 2030-12-31까지).",
+    "weekend_discount": {"months": [3, 4, 5, 9, 10], "hours": [11, 12, 13], "factor": 0.5},
+    "options": {
+      "hvA_opt1": {
+        "label": "산업용(을) 고압A 선택Ⅰ", "basic_per_kw_month": 7220.0, "estimated": false,
+        "energy": {"summer": {"off": 121.5, "mid": 169.3, "peak": 234.5}, "spring_fall": {"off": 121.5, "mid": 138.9, "peak": 156.4}, "winter": {"off": 128.5, "mid": 169.5, "peak": 210.1}}
+      },
+      "hvA_opt2": {
+        "label": "산업용(을) 고압A 선택Ⅱ", "basic_per_kw_month": 8320.0, "estimated": false,
+        "energy": {"summer": {"off": 116.0, "mid": 163.8, "peak": 229.0}, "spring_fall": {"off": 116.0, "mid": 133.4, "peak": 150.9}, "winter": {"off": 123.0, "mid": 164.0, "peak": 204.6}}
+      },
+      "hvA_opt3": {
+        "label": "산업용(을) 고압A 선택Ⅲ", "basic_per_kw_month": 9810.0, "estimated": false,
+        "energy": {"summer": {"off": 115.1, "mid": 163.2, "peak": 216.6}, "spring_fall": {"off": 115.1, "mid": 132.1, "peak": 142.6}, "winter": {"off": 122.4, "mid": 163.4, "peak": 193.4}}
+      },
+      "hvB_opt2": {
+        "label": "산업용(을) 고압B 선택Ⅱ (154kV, 전력량요금 추정)", "basic_per_kw_month": 7380.0, "estimated": true,
+        "energy": {"summer": {"off": 127.6, "mid": 174.8, "peak": 239.1}, "spring_fall": {"off": 127.6, "mid": 144.8, "peak": 161.9}, "winter": {"off": 134.6, "mid": 174.8, "peak": 214.1}},
+        "estimate_note": "추정: 고압B 선택Ⅱ 기본요금 7,380원/kW는 확인(한전 한글 전기요금표·ECOK). 전력량요금은 개편 후 고압B 단가표를 구하지 못해 '개편 후 고압A 선택Ⅱ + 한전 2023-11-09 시행표의 고압B-고압A 차이(경부하 +11.6, 중간 +11.0~11.4, 최대 +9.5~11.0원)'로 환산했다. 고압B 선택Ⅰ 여름 최대부하 242.9원(보도·나무위키 인용) 대비 오차 약 2원 수준으로 점검했으나 공식 단가표로 교체 필요."
+      }
+    },
+    "source": "한국전력공사 전기요금표(종합) 2026-06-01 시행판(산업용(을)은 2026-04-16 시행) 산업용전력(을) 고압A 선택Ⅰ·Ⅱ·Ⅲ — ECOK 인사이트 #44 '산업용 전기요금 단가표 2026', https://www.ecokkorea.kr/energy-info/?bmode=view&idx=175573499 (한전 원표 직접 접속 실패, 2차 정리표 사용; 단가는 부가세·전력기금 제외). 교차검증: 개편 전 2025 고압A 선택Ⅱ 경부하 110.9원에 개편 +5.1원=116.0, 여름 최대부하 -16.9원, 봄·가을 -13.2원 (헤럴드경제 2026-03-12 및 기후에너지환경부 보도참고자료 2026-03-13 보도). 고압B 기본요금: 선택Ⅰ 6,630 / Ⅱ 7,380 / Ⅲ 8,190원/kW. 조회 2026-12-12",
+    "old_table_note": "app/data/tariffs.json의 KR 'general_eul_hvA_opt2'는 '일반용(을)'로 표기돼 있으나 단가(87.3/140.2/222.3 등)가 한전 산업용(을) 고압A 선택Ⅱ의 2023-05-16 시행표와 일치한다. 이 모듈은 그 파일을 쓰지 않고 위 2026 개편 후 표를 사용한다(해당 파일은 수정 권한 밖이므로 확인만 권고)."
   },
   "power_options": [
     {"id": "grid", "name": "계통", "cost_won_kwh": 170.0, "carbon_kind": "grid", "carbon_kg_kwh": null, "self_share": 0.0,
      "lead_years": {"수도권": 5.0, "비수도권": 3.0},
-     "source": "예시 기본값 - 요금은 산업용 평균 가정, 접속 대기기간은 지역별 가정"},
-    {"id": "ppa", "name": "계통+PPA(재생)", "cost_won_kwh": 185.0, "carbon_kind": "grid_ppa", "carbon_kg_kwh": null, "self_share": null,
+     "source": "단가는 위 산업용(을) 요금표 계산값(연 평균 단가)으로 대체되며 이 값은 단일단가 모드의 대체값. 접속 대기기간(수도권 5년/비수도권 3년)은 예시값(출처 미확인)"},
+    {"id": "ppa", "name": "계통+PPA(재생)", "cost_won_kwh": 185.0, "premium_won_kwh": 15.0, "carbon_kind": "grid_ppa", "carbon_kg_kwh": null, "self_share": null,
      "renewable_share": 0.5, "lead_years": {"수도권": 5.0, "비수도권": 3.0},
-     "source": "예시 기본값 - 재생 share만큼 배출 0으로 가정, 프리미엄 15원/kWh 가정"},
+     "source": "예시값(출처 미확인): 계통 평균단가 + 프리미엄 15원/kWh, 재생 share만큼 배출 0으로 가정"},
     {"id": "gas_turbine", "name": "현장 가스터빈", "cost_won_kwh": 200.0, "carbon_kind": "fixed", "carbon_kg_kwh": 0.50, "self_share": 1.0,
      "lead_years": {"수도권": 2.0, "비수도권": 2.0},
-     "source": "예시 기본값 - 단순/복합사이클 평균 배출 약 0.5kg/kWh, 발전단가 가정, 납기 2년 가정"},
+     "source": "예시값(출처 미확인): 단순/복합사이클 평균 배출 약 0.5kg/kWh, 발전단가, 납기 2년"},
     {"id": "sofc", "name": "연료전지(SOFC)", "cost_won_kwh": 240.0, "carbon_kind": "fixed", "carbon_kg_kwh": 0.38, "self_share": 1.0,
      "lead_years": {"수도권": 1.5, "비수도권": 1.5},
-     "source": "예시 기본값 - 천연가스 SOFC 배출 약 0.38kg/kWh, 발전단가 가정, 납기 1.5년 가정"}
+     "source": "예시값(출처 미확인): 천연가스 SOFC 배출 약 0.38kg/kWh, 발전단가, 납기 1.5년"}
   ],
   "delay": {
     "target_months": 24, "monthly_margin_eok": 3.0,
-    "note": "예시: 목표 가동까지 24개월, 지연 1개월당 손실 마진 3억원(입력값). 지연개월 = max(0, 전원 확보 개월 - 목표개월)."
+    "note": "예시값(출처 미확인): 목표 가동까지 24개월, 지연 1개월당 손실 마진 3억원(입력값). 지연개월 = max(0, 전원 확보 개월 - 목표개월)."
   },
   "waste_heat": {
     "utilization": 0.7, "mwh_th_per_household_year": 8.0,
-    "note": "예시: 45℃급 저온 폐열의 연중 수요처 이용률 70%, 세대 난방 8MWh_th/세대·년. 열펌프 승온·배관 손실은 반영 전."
+    "note": "예시값(출처 미확인): 45℃급 저온 폐열의 연중 수요처 이용률 70%, 세대 난방 8MWh_th/세대·년. 열펌프 승온·배관 손실은 반영 전. (ASHRAE TC9.9 2021은 W45 냉각수 등급을 제시하나 세대 환산값은 제시하지 않음)"
+  },
+  "grid_scenarios": {
+    "ndc2030": {
+      "low": 0.253, "base": 0.294, "high": 0.330,
+      "label": "2030 NDC 전력 배출계수 전망(참고)",
+      "note": "갱신 NDC 반영 시나리오 8종 중 4종(A-2 0.330, B-2 0.294, C-2 0.300, D-2 0.253 kgCO2/kWh)의 2030년 발전부문 CO2 배출강도. 기준 시나리오 B-2(석탄 이용률 제한) 0.294를 base로 사용. 발전단 CO2 기준이라 소비단(송배전손실 포함) 전력배출계수 0.4173과 정의가 달라 직접 비교에 주의. 출처: Jeong, W.-C., Lee, D.-H., Roh, J.H., Park, J.-B., 'Scenario Analysis of the GHG Emissions in the Electricity Sector through 2030 in South Korea Considering Updated NDC', Energies 15(9), 3310, 2022, https://www.mdpi.com/1996-1073/15/9/3310 (시나리오 라벨 매핑은 2차 추출, 조회 2026-12-12). 2035 NDC 발전 배출계수 목표는 공식 문서에서 확인하지 못함."
+    },
+    "previous_official": {"value": 0.4541, "note": "factors.json source 문구의 종전 공표값(2022년도 전력배출계수 추정, 2025-12-17 갱신 전)."}
+  },
+  "uncertainty": {
+    "note": "입력별 낮음/기준/높음. util·other_loss·tariff_scale·lead_scale은 예시 범위(출처 미확인), grid_factor는 위 문헌(낮음=2030 NDC 시나리오 0.294, 높음=종전 공표 0.4541).",
+    "util": [0.5, 0.7, 0.9],
+    "other_loss": [0.03, 0.08, 0.12],
+    "tariff_scale": [0.9, 1.0, 1.1],
+    "lead_scale": [0.6, 1.0, 1.4],
+    "grid_factor": [0.294, null, 0.4541]
   },
   "checklist": {
     "label": "참고용 자체 점검표, 공식 평가 아님; 세부 매뉴얼 2027년 초 예정, 2026-11-16 시행 운영규정 기준",
+    "manual_placeholder": "[자리표시] 기후에너지환경부가 세부 매뉴얼(평가항목별 기준·신속심사 절차)을 내면 아래 자체 배점·구간을 그 기준으로 교체할 예정. 보도 2건의 시점이 다르다: 에너지신문 2026-11-15는 '매뉴얼 연내 마련, 통합정보시스템 내년 초'로 전했고, 이 프로그램의 기존 안내는 '2027년 초'다. 공식 문서 확인 필요.",
     "pass_score": {"수도권": 75.0, "비수도권": 70.0},
+    "pass_score_source": "'전력계통영향평가 제도 운영에 관한 규정' 2026-11-16 시행(고시 제2026-284호). 데이터센터 수도권 75점(시범운영 70점에서 상향), 비수도권·기타 70점. 에너지신문 2026-11-15 https://www.energy-news.co.kr/news/articleView.html?idxno=229786 ; Shin&Kim 뉴스레터 https://www.shinkim.com/kor/media/newsletter/3607 ; 한국일보 2026-11-15 https://www.hankookilbo.com/news/article/A2026111514030003651 (조회 2026-12-12). 고시 원문은 직접 확인하지 못함.",
+    "official_structure": {
+      "technical": [["전력공급 여유", "25"], ["전력공급 여유 확보 난이도", "20"], ["적정전압 유지 가능 여부", "가/부"], ["전력공급 영향 최소화 방안(자가발전·xEMS·ESS)", "10"], ["적정전압 신청 여부", "-15 감점"]],
+      "non_technical": [["사업 추진 안정성", "5"], ["전력자립도", "10"], ["경제·사회 활성화 효과", "10"], ["전력정책부합도", "10"], ["국가정책기여도", "10"], ["비수도권 부지제공", "+5 가점"], ["특별법 지원사업", "+5 가점"], ["전력분산효과", "±15"], ["전력이용밀도", "-5 감점(신설)"]],
+      "other": "기술평가 55점 + 비기술평가 45점. 정상운전 시 설비 부하율 100% 이상이거나 적정전압 유지 기준 미충족이면 점수와 무관하게 부적합. 전력이용밀도가 지역 기준을 넘으면 5점 감점(전국 적용, 수도권에서는 비수도권 부지제공 가점 불가). 사용전력 10MW 이상 사업이 대상. 통보서 유효기간 1년(1회 최대 1년 연장), 양도 불가. 인허가 신청 3개월 이전 평가서 제출.",
+      "source": "Shin&Kim 뉴스레터(항목명·배점), 에너지신문 2026-11-15(10MW·부적합 요건·경과규정). 두 보도 사이에 항목 설명이 일부 다르다(에너지신문 본문은 '45점이 전력공급 여유·설비보강 난이도'로 서술돼 55/45 배분과 모순) → 항목별 배점은 Shin&Kim 표 기준, 공식 고시로 재확인 필요.",
+      "mapping": "자체 점검표 항목 → 공식 항목 대응(근사): 계통 접속 여유 ≈ 전력공급 여유·확보 난이도, 재생/자가발전 비중 ≈ 전력공급 영향 최소화·전력자립도, 지역 ≈ 전력분산효과·비수도권 부지제공, 전력이용밀도 ≈ 전력이용밀도(공식은 -5 감점), 폐열활용 ≈ (공식 항목 없음, 경제·사회 효과에 간접 반영 가능)"
+    },
     "weights": {"density": 25.0, "grid_margin": 30.0, "region": 10.0, "renewable": 20.0, "heat": 15.0},
     "density_w_m2": [[800.0, 100.0], [1500.0, 60.0], [1.0e9, 30.0]],
     "grid_margin_ratio": [[1.5, 100.0], [1.0, 80.0], [0.5, 50.0], [0.0, 20.0]],
     "region_score": {"수도권": 50.0, "비수도권": 80.0},
     "renewable_full_share": 0.30,
     "heat_full_ratio": 0.40,
-    "note": "예시: 항목 배점·구간은 공식 평가항목이 아닌 자체 가정이다. 통과점수 75/70은 사용자 요청 기준이며 고시 원문으로 확인 필요."
+    "note": "통과점수 75/70은 보도로 재확인했다(2026-12-12). 항목 배점·구간은 공식 평가항목이 아닌 자체 가정(예시값, 출처 미확인)이며 공식 세부 매뉴얼이 나오면 교체한다."
   }
 }

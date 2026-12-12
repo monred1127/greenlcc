@@ -71,7 +71,8 @@ with st.sidebar:
         st.session_state["nav"] = st.session_state.pop("nav_to")
     page = st.radio("화면", ["1. 프로젝트 생성·부지", "2. 건물 모델 설정", "3. 기준 설계안 생성", "4. 설계 옵션 변경", "5. 경제성·인증 비교",
                              "6. 자동 최적화", "7. CFD 환경 검증", "8. 보고서 출력", "🏢 노후 공동주택 판정", "🔥 에너지비용 충격·연료전환 LCC",
-                             "🧱 저탄소 자재·CBAM 비교", "🖥️ AI 데이터센터 사전검토", "ℹ️ 도움말·근거자료"], label_visibility="collapsed", key="nav")
+                             "🧱 저탄소 자재·CBAM 비교", "🖥️ AI 데이터센터 사전검토", "♨️ 서울 재건축 에너지 절감 예측",
+                             "ℹ️ 도움말·근거자료"], label_visibility="collapsed", key="nav")
     st.divider()
     st.caption("현재 프로젝트")
     st.write(f"**{inp['project']['name']}**")
@@ -141,6 +142,9 @@ elif page.startswith("🧱"):
 elif page.startswith("🖥"):
     import ui_datacenter
     ui_datacenter.page_datacenter(inp)
+elif page.startswith("♨"):
+    import ui_rebuild_energy
+    ui_rebuild_energy.page_rebuild_energy(inp)
 
 # ------------------------------------------------------------------ (화면 2 하단) 상세 입력
 if legacy == "1":

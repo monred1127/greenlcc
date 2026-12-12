@@ -1,0 +1,85 @@
+{
+  "_meta": {"retrieved": "2026-12-12",
+            "note": "v4.4 연료전환 모듈 실요금·냉매·시설부담금 데이터. 각 항목 source/status 참고. 출처 확인 못 한 값은 '예시값(출처 미확인)'."},
+  "elec_tariff": {
+    "apartment": "residential_low",
+    "default_nonres": "general_gap1_low",
+    "note": "app/data/tariffs.json(KR) 키를 사용. 주택용 누진제(저압, 하계 7~8월/기타) = residential_low, 일반용(갑)Ⅰ 저압(기본요금+계절별) = general_gap1_low. 교육용 요금은 tariffs.json에 없어 학교는 일반용(갑)Ⅰ로 근사(교육용(갑)은 일반용(갑)보다 약간 저렴 - 미반영). 일반용(을) 시간대별(TOU)은 월단위 모델로 다루지 않음.",
+    "non_hvac_kwh_per_household_month": 250.0,
+    "non_hvac_note": "예시값(출처 미확인): 세대당 조명·가전·취사 등 비냉난방 전력 250 kWh/월. 누진 구간 위치에 큰 영향을 주므로 단지 실적으로 교체",
+    "gross_area_per_household_m2": 100.0,
+    "gross_area_note": "예시값(출처 미확인): 세대수 = 연면적 ÷ 100㎡ (주택용 누진제는 세대 단위)",
+    "non_hvac_kwh_per_m2_month_nonres": 6.0,
+    "non_hvac_nonres_note": "예시값(출처 미확인): 비주택 건물의 비냉난방 전력 6 kWh/㎡·월. 기본요금(계약전력)의 기준 계약전력 계산에는 사용하지 않고, 설비 증분 기본요금만 계상"
+  },
+  "gas": {
+    "residential": {"per_mj": 22.5268, "fixed_month": 1250.0, "vat": 0.10, "label": "서울도시가스 주택용(취사·난방) 소매",
+      "source": "서울도시가스 가스요금표(서울지역) 주택용 취사·난방 22.5268원/MJ, 기본요금 1,250원/월 - https://www.seoulgas.co.kr/mobile/payment/gasPayTable (2026-12-12 조회; 표의 정확한 시행일 표기가 불명확하여 '변경후' 열 값을 사용)",
+      "status": "공식(공급사 요금표) / 시행일 재확인 필요. tariffs.json의 gas_residential(22.2954, 2024.8)보다 최신"},
+    "commercial": {"per_mj": 30.9216, "fixed_month": 0.0, "vat": 0.10, "label": "서울도시가스 업무난방용 소매",
+      "source": "서울도시가스 가스요금표 업무난방용 30.9216원/MJ(변경전 30.4894) - 동일 URL, 2026-12-12 조회. 주의: tariffs.json은 29.8989원/MJ(2026-10-01)로 기록되어 있어 두 값이 다름 - 공급사 요금표에서 시행일 확인 필요",
+      "status": "공식(공급사 요금표) / 시행일 불명확"},
+    "mj_per_kwh": 3.6,
+    "note": "kWh→MJ 3.6 환산. 요금은 총발열량(HHV) 기준 MJ 단가이므로 보일러 효율은 총발열량 기준으로 해석해야 하며, 모듈의 효율 0.92는 예시입니다(저위발열량 기준이면 약 0.83 상당)."
+  },
+  "district": {
+    "residential": {"basic_won_per_m2_month": 52.40, "vat": 0.10,
+      "usage_won_per_mcal": {"winter": 115.59, "spring_fall": 110.04, "summer": 99.02, "flat": 112.32},
+      "season_months": {"winter": [12, 1, 2], "summer": [6, 7, 8]},
+      "mcal_per_kwh": 0.860421, "kwh_per_mcal": 1.163,
+      "label": "한국지역난방공사 주택용 열요금",
+      "source": "단일 사용요금 112.32원/Mcal(2024.7.1 인상, 종전 101.57): 뉴시스 2024-07-31 https://www.newsis.com/view/NISX20240731_0002832747 / 계절별 사용요금(동 115.59·춘추 110.04·하 99.02)과 기본요금 52.40원/㎡·월: 요금계산 사이트 glasswallet.com/calculate/district-heating-cost (2차자료, 2026-12-12 조회). KDHC 공식 요금표 페이지(kdhc.co.kr)는 내용 준비중으로 직접 확인 못 함",
+      "status": "사용요금 단일값은 보도로 확인 / 계절별·기본요금은 2차자료(공식 요금표로 재확인 필요). 2026.7 이후 상한(시장기준요금의 97%) 반영 여부 미확인"},
+    "commercial_won_per_kwh": 95.0,
+    "commercial_note": "비주택은 tariffs.json district_heat per_kwh 95원/kWh(추정) 사용"
+  },
+  "facility_charge": {
+    "won_per_kw": 80000.0,
+    "source": "한국전력 전기공급약관 별표4 '표준시설부담금 단가표'의 기본시설부담금(신·증설 계약전력 kW당)은 약관 원문에서 현행 금액을 확인하지 못함(2026-12-12 검색: 개념만 확인 - inside114.com 해설). 80,000원/kW는 예시값(출처 미확인)",
+    "status": "예시값(출처 미확인)",
+    "peak_cool_ratio": 1.0,
+    "note": "계약전력 증설분 = 후보 설비 전기 피크(kW) - 현재 설비 전기 피크(kW), 0 미만이면 0. 전기 피크 = 열용량 ÷ 설계 COP(난방: -7℃ 정격점, 냉방: 냉방 COP)"
+  },
+  "gwp": {
+    "R32": {"ar4": 675.0, "ar5": 677.0, "ar6": 771.0},
+    "R410A": {"ar4": 2088.0, "ar5": 1923.5, "ar6": 2256.0},
+    "source": "R-32: 675/677/771 (AR4/AR5/AR6) - 독일 환경청(UBA) GWP 표 https://www.umweltbundesamt.de/system/files/document/2026-12_Global%20Warming%20Potential_GWP_AR4_AR5_AR6_Regulation2024-573_Homepage_english.pdf, GHG Protocol 'Global Warming Potential Values (Aug 2024)'. R-410A: AR4 2,088, AR6 2,256 (Bitzer/Drawdown 표). AR5는 R-32(677)와 R-125(3,170) 50:50 혼합 계산값 1,923.5 (Bitzer 표 1,920으로 반올림 표기). 2026-12-12 조회",
+    "default_basis": "ar5",
+    "status": "공식 평가보고서 값(2차 표 인용)"
+  },
+  "leak": {
+    "range_pct": [1.0, 10.0],
+    "source": "IPCC 2006 Guidelines Vol.3 Ch.7 Table 7.9: 주거·상업용 공조(히트펌프 포함) 연간 운전 누설 1~10%/년 (2019 Refinement에서 갱신됨). IPCC 원문 PDF가 403으로 열리지 않아 원문 재확인 못 함(2차 요약 기반). 2026-12-12 조회",
+    "status": "범위만 인용. 시스템별 대표값(2~4%)은 이 범위 안에서 고른 예시값(출처 미확인)"
+  },
+  "cop_curves": {
+    "ashp": {"t_hi": 7.0, "cop_hi": 3.9, "t_lo": -7.0, "cop_lo": 2.5, "defrost_below": 5.0, "defrost_factor": 0.92,
+             "cop_min": 1.5, "cop_max": 5.5,
+             "note": "정격점 7℃/-7℃(공기열 히트펌프 표준 평가점 - EN 14511·KS C 9306 계열의 외기 7℃ 건구/ -7℃ 조건)의 COP 3.9/2.5와 월평균 외기온 5℃ 미만 제상 감소계수 0.92는 예시값(출처 미확인)이며 제조사 성능표로 교체. 선형보간·외삽."},
+    "gshp": {"slope_per_k": 0.004, "t_ref": 5.0, "clip": [0.95, 1.05],
+             "note": "지열 히트펌프는 지중온도가 거의 일정하므로 COP 변동을 ±5% 이내로 제한. GreenLCC core/energy.py hp_cop()의 지열 보정식(1+0.004(Te-5), 0.95~1.05)과 동일."},
+    "cool_slope_per_k": 0.02, "cool_t_ref": 30.0, "cool_clip": [0.85, 1.35],
+    "cool_note": "냉방 COP 외기온 보정은 GreenLCC core/energy.py chiller_cop()과 동일(1+0.02(30-Te), 0.85~1.35). 계절 COP를 부하가중 평균으로 정규화."
+  },
+  "climate": {
+    "weather_file": "KOR_SO_Seoul.WS.471080_TMYx.2011-2025.epw",
+    "source": "GreenLCC 내장 서울(WMO 471080) TMYx 2011-2025 EPW(climate.onebuilding.org, Weather.load)에서 월평균 외기온·HDD·CDD 계산. 프로젝트 도시가 있으면 그 EPW 사용.",
+    "hdd_base": 18.0, "cdd_base": 22.0,
+    "base_note": "난방도일 기준 18℃, 냉방도일 기준 22℃는 예시(건물 평형온도에 따라 다름)",
+    "fallback_month_mean_t": [-2.4, 0.4, 5.7, 12.5, 17.8, 22.2, 25.7, 26.4, 21.8, 14.8, 7.2, 0.2],
+    "fallback_note": "EPW를 읽을 수 없을 때만 쓰는 서울 월평균기온 근사값 - 예시값(출처 미확인)"
+  },
+  "uncertainty": {
+    "gas_price_mult": [0.8, 1.0, 1.4],
+    "elec_price_mult": [0.9, 1.0, 1.3],
+    "cop_mult": [0.85, 1.0, 1.1],
+    "capex_mult": [0.8, 1.0, 1.3],
+    "discount": [0.02, 0.04, 0.06],
+    "leak_pct_mult": [0.5, 1.0, 2.5],
+    "note": "저/기준/고 범위는 모두 예시값(출처 미확인): 가스 -20/+40%, 전기 -10/+30%, COP -15/+10%, 설치비 -20/+30%, 할인율 2/4/6%. 한 번에 하나씩 바꾸는 민감도 + 동시 변동 몬테카를로(삼각분포)."
+  },
+  "emission_source": {
+    "label": "국가 전력배출계수 0.4173 tCO2eq/MWh (2023년 확정, 환경부 계열 온실가스종합정보센터/국가 온실가스 통계 관리위원회, 2025-12 공표, 종전 0.4541)",
+    "checked": "2026-12-12 검색에서 2024년 확정 전력배출계수는 찾지 못함(2024년 확정 통계는 2026년 하반기 공개 예고). factors.json 0.4173이 확인 가능한 최신값."
+  }
+}

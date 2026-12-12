@@ -51,11 +51,16 @@ def _inputs():
         p["cover_mm"] = v or None
         v = c[3].number_input("지하주차장 상부 방수 마지막 교체연도", value=0, step=1, key="apt.wp")
         p["waterproof_last_year"] = int(v) or None
+        g = st.selectbox("안전진단 등급(선택)", ["미입력", "A", "B", "C", "D", "E"], key="apt.sg",
+                         help="등급별 잔여수명 배율은 가정값입니다(A 1.0, B 0.8, C 0.5, D 0.25, E 0). 잔여 내용연수를 직접 넣으면 그 값이 우선합니다.")
+        p["safety_grade"] = None if g == "미입력" else g
+        p["deterioration_on"] = st.checkbox("염분·중성화 열화를 구조 보수비에 반영(유지·리모델링안 1년차, 가정 단가)", value=True, key="apt.det")
     with st.expander("③ 장기수선충당금", expanded=True):
         c = st.columns(3)
         p["fund_rate"] = c[0].number_input("현재 적립 단가(원/㎡·월)", value=279.0, step=10.0, key="apt.fr")
         p["fund_balance"] = c[1].number_input("현재 적립 잔액(원)", value=1.5e9, step=1e8, format="%.0f", key="apt.fb")
-        p["fund_guideline"] = c[2].number_input("가이드라인 단가(원/㎡·월)", value=695.3, step=10.0, key="apt.fg")
+        p["fund_guideline"] = c[2].number_input("비교 단가(원/㎡·월, 기본 문헌 필요 적립 중앙값×1.35)", value=round(apt.required_rate_reference(), 1), step=10.0, key="apt.fg",
+                                            help="필요 적립 문헌 4건(81.7·308·391·628.8원/㎡·월, 2015~17년 가격)의 중앙값 349.5원에 공사비 보정 1.35를 곱한 값. 현재 단가 기본 279원은 2024 전국 평균(서울 285원, 아파트아이·한국경제 2025.3.26). 기존 695.3원은 원 보고서를 찾지 못했습니다.")
     with st.expander("④ 경제 가정"):
         c = st.columns(3)
         p["years"] = int(c[0].number_input("분석기간(년)", value=40, step=5, min_value=10, max_value=60, key="apt.yr"))
@@ -78,6 +83,30 @@ def _inputs():
         p["other_cost_pct"] = c[2].number_input("기타사업비(공사비 대비 %)", value=25.0, step=1.0, key="apt.oc")
         p["land_price"] = c[3].number_input("토지단가(만원/㎡, 종전자산 추정용)", value=800.0, step=50.0, key="apt.lp")
         p["asset_gain_py"] = st.number_input("자산가치 상승분(만원/3.3㎡, 재건축·리모델링 후 세대 가치 증가, 기본 0)", value=0.0, step=100.0, key="apt.ag")
+        c = st.columns(3)
+        p["premium_pct"] = c[0].number_input("재건축 후 시세 프리미엄(%)", value=0.0, step=1.0, key="apt.pp",
+                                             help="신축-구축 가격 차이를 직접 추정한 논문을 찾지 못해 기본 0입니다. 재건축 세대 가치(조합원 분양가)에 곱해 말기 자산가치로 차감합니다.")
+        p["remodel_premium_pct"] = c[1].number_input("리모델링 후 시세 프리미엄(%)", value=0.0, step=1.0, key="apt.rpp")
+        st.markdown("**재건축초과이익환수(재초환)**")
+        c = st.columns(4)
+        p["rc_on"] = c[0].checkbox("재초환 부담금 반영", value=True, key="apt.rcon")
+        p["rc_period_years"] = c[1].number_input("개시~종료 기간(년, 최대 10)", value=8.0, step=1.0, min_value=1.0, max_value=10.0, key="apt.rcn")
+        p["rc_normal_rate"] = c[2].number_input("정상 주택가격 상승률(연 %)", value=3.0, step=0.5, key="apt.rcr") / 100
+        v = c[3].number_input("개시시점 주택가액(원/세대, 0=종전자산 평가액)", value=0.0, step=1e7, format="%.0f", key="apt.rcs")
+        p["rc_start_value"] = v or None
+        c = st.columns(2)
+        p["rc_one_house"] = c[0].checkbox("1세대 1주택 장기보유 감면 적용(내 세대 기준)", value=False, key="apt.rc1")
+        p["rc_holding_years"] = c[1].number_input("보유기간(년, 6년 이상부터 감면)", value=0, step=1, min_value=0, key="apt.rch", disabled=not p["rc_one_house"])
+        st.markdown("**노후계획도시 특별법(1기 신도시) 특례**")
+        c = st.columns(5)
+        p["special_on"] = c[0].checkbox("특별정비구역 용적률·공공기여 적용", value=False, key="apt.sa")
+        p["far_legal_cap"] = c[1].number_input("법정상한 용적률(%)", value=300.0, step=10.0, key="apt.slc", help="특례 상한 = 법정상한 × 1.5")
+        v = c[2].number_input("적용 용적률(%, 0=법정상한×1.5)", value=0.0, step=10.0, key="apt.sfs")
+        p["far_special"] = v or None
+        p["far_avg"] = c[3].number_input("평균 용적률(%, 공공기여 구간 기준)", value=200.0, step=10.0, key="apt.sfa")
+        c2 = c[4].columns(2)
+        p["pc_low"] = c2[0].number_input("기여율 이하구간(%)", value=25.0, step=5.0, key="apt.pcl")
+        p["pc_high"] = c2[1].number_input("기여율 초과구간(%)", value=55.0, step=5.0, key="apt.pch")
     with st.expander("⑥ 리모델링"):
         c = st.columns(4)
         p["remodel_cost_m2"] = c[0].number_input("㎡당 공사비(원)", value=1.8e6, step=1e5, format="%.0f", key="apt.mm")
@@ -109,12 +138,12 @@ def page_apartment(inp=None):
     c[1].metric("세대당 부족액(명목)", _won(fc["shortfall_hh_nominal"]))
     c[2].metric("세대당 부족액(현재가치)", _won(fc["shortfall_hh_pv"]))
     c[3].metric("필요 단가(원/㎡·월)", f"{fc['required_rate']:,.0f}",
-                f"기간 평준화 {fc['levelized_rate']:,.0f} · 현재 {p['fund_rate']:,.0f} · 가이드라인 {p['fund_guideline']:,.1f}", delta_color="off",
+                f"기간 평준화 {fc['levelized_rate']:,.0f} · 현재 {p['fund_rate']:,.0f} · 비교 {p['fund_guideline']:,.1f}", delta_color="off",
                 help="필요 단가 = 분석기간 내내 잔액이 음수가 되지 않는 최소 단가(초기 집중 수선에 좌우됨). 기간 평준화 = 기간 말 잔액이 0이 되는 단가.")
     fig = go.Figure()
     yrs = [p["base_year"] + r["t"] for r in fc["rows"]]
     fig.add_scatter(x=yrs, y=[r["balance"] / 1e8 for r in fc["rows"]], name=f"현재 단가 {p['fund_rate']:,.0f}", line=dict(color="#C62828"))
-    fig.add_scatter(x=yrs, y=[r["balance"] / 1e8 for r in fg["rows"]], name=f"가이드라인 {p['fund_guideline']:,.1f}", line=dict(color="#1565C0"))
+    fig.add_scatter(x=yrs, y=[r["balance"] / 1e8 for r in fg["rows"]], name=f"비교 단가 {p['fund_guideline']:,.1f}", line=dict(color="#1565C0"))
     fig.add_hline(y=0, line_color="black")
     fig.update_layout(title="장기수선충당금 잔액 (억원, 명목)", xaxis_title="연도", yaxis_title="억원", height=380, margin=dict(t=40))
     st.plotly_chart(fig, use_container_width=True)
@@ -124,9 +153,19 @@ def page_apartment(inp=None):
     c[0].metric("비례율", f"{rb['proportional_rate'] * 100:,.1f}%")
     c[1].metric("권리가액(세대당)", _won(rb["rights_value"]))
     c[2].metric("분담금(세대당)", _won(rb["contribution"]), "음수 = 환급", delta_color="off")
-    c[3].metric("신축 세대수", f"{rb['new_units']:,}", f"일반분양 {rb['add_units']:,}", delta_color="off")
+    c[3].metric("신축 세대수", f"{rb['new_units']:,}", f"일반분양 {rb['sale_units']:,}", delta_color="off")
     st.dataframe(pd.DataFrame([{"종후자산 총액": _won(rb["post_total"]), "총사업비": _won(rb["total_cost"]), "종전자산 총액": _won(rb["pre_total"]),
                                 "조합원 분양가(세대)": _won(rb["member_unit_price"])}]), hide_index=True, use_container_width=True)
+    rc = R["rechobi"]
+    st.markdown("**재건축초과이익환수 부담금(재초환)**")
+    c = st.columns(4)
+    c[0].metric("조합원 1인 평균 초과이익", _won(rc["excess_per_member"]), "면제 8천만원 이하면 부담금 0", delta_color="off")
+    c[1].metric("1인 평균 부담금(감면 전)", _won(rc["charge_avg"]))
+    c[2].metric("내 세대 부담금(감면 후)", _won(rc["charge_hh"]), f"장기보유 감면 {rc['relief']:.0%}", delta_color="off")
+    c[3].metric("단지 부담금 합계", _won(rc["charge_total"]))
+    st.caption(f"초과이익 = 종료시점 {_won(rc['end_total'])} - (개시시점 {_won(rc['start_total'])} + 정상상승분 {_won(rc['normal'])} + 개발비용 {_won(rc['dev_cost'])}) (단지 전체)")
+    if p.get("special_on"):
+        st.info(f"특례 적용 용적률 {rb['far_applied']:,.0f}%, 공공기여 {rb['public_rate']:.1f}% -> 공공 {rb['public_units']:,}세대 제외, 일반분양 {rb['sale_units']:,}세대")
     sens = apt.rebuild_sensitivity(p)
     df = pd.DataFrame(sens).pivot(index="cost_py", columns="far", values="contribution") / 1e8
     df.index = [f"{int(i):,}만원/평" for i in df.index]
@@ -140,12 +179,12 @@ def page_apartment(inp=None):
         s = S[k]
         rows.append({"안": s["label"], "세대당 NPV(만원)": s["npv_hh"] / 1e4,
                      "수선비": s["pv_by_cat"]["repair"] / 1e4, "분담금·공사비": (s["pv_by_cat"]["contribution"] + s["pv_by_cat"]["construction"]) / 1e4,
-                     "이주비": s["pv_by_cat"]["relocation"] / 1e4, "관리·에너지": (s["pv_by_cat"]["mgmt"] + s["pv_by_cat"]["energy"]) / 1e4,
+                     "재초환 부담금": s["pv_by_cat"]["rechobi"] / 1e4, "이주비": s["pv_by_cat"]["relocation"] / 1e4, "관리·에너지": (s["pv_by_cat"]["mgmt"] + s["pv_by_cat"]["energy"]) / 1e4,
                      "잔존가치·자산가치(차감)": (s["pv_by_cat"]["residual"] + s["pv_by_cat"]["asset"]) / 1e4,
                      "내재탄소(tCO2e)": s["embodied_t"], "운영탄소(tCO2e)": s["operational_t"], "총탄소(tCO2e)": s["carbon_t"],
                      "탄소 포함 세대당 총비용(만원)": s["total_with_carbon_hh"] / 1e4,
                      "갈림길 연도(유지 누적비용 추월)": s["crossover_year"] if s["crossover_year"] else "-"})
-    st.dataframe(pd.DataFrame(rows).style.format({c: "{:,.0f}" for c in ("세대당 NPV(만원)", "수선비", "분담금·공사비", "이주비", "관리·에너지", "잔존가치·자산가치(차감)", "내재탄소(tCO2e)", "운영탄소(tCO2e)", "총탄소(tCO2e)", "탄소 포함 세대당 총비용(만원)")}),
+    st.dataframe(pd.DataFrame(rows).style.format({c: "{:,.0f}" for c in ("세대당 NPV(만원)", "수선비", "분담금·공사비", "재초환 부담금", "이주비", "관리·에너지", "잔존가치·자산가치(차감)", "내재탄소(tCO2e)", "운영탄소(tCO2e)", "총탄소(tCO2e)", "탄소 포함 세대당 총비용(만원)")}),
                  hide_index=True, use_container_width=True)
     fig = go.Figure()
     for k in ("keep", "remodel", "rebuild"):
@@ -154,11 +193,35 @@ def page_apartment(inp=None):
     st.plotly_chart(fig, use_container_width=True)
     st.info(R["text"])
 
+    st.subheader("4. 불확실성 범위 (하나씩 바꾼 세대당 NPV)")
+    U = R["uncertainty"]
+    names = {"keep": "유지", "remodel": "리모델링", "rebuild": "재건축"}
+    ur = []
+    for r in U["rows"]:
+        row = {"변수": r["var"], "범위(낮음 / 높음)": f"{r['low_label']} / {r['high_label']}"}
+        for k in apt.CASES:
+            row[f"{names[k]} 낮음~높음(억원)"] = f"{r['low'][k] / 1e8:,.2f} ~ {r['high'][k] / 1e8:,.2f}"
+        row["최저비용안(낮음/기준/높음)"] = f"{names[r['cheapest_low']]} / {names[r['cheapest_base']]} / {names[r['cheapest_high']]}"
+        row["최저안 변동"] = "예" if r["changes"] else "아니오"
+        ur.append(row)
+    st.dataframe(pd.DataFrame(ur), hide_index=True, use_container_width=True)
+    fig = go.Figure()
+    for k in apt.CASES:
+        base_v = U["base"][k] / 1e8
+        fig.add_bar(y=[r["var"] for r in U["rows"]], x=[(r["high"][k] - r["low"][k]) / 1e8 for r in U["rows"]], base=[r["low"][k] / 1e8 for r in U["rows"]],
+                    orientation="h", name=f"{names[k]} (기준 {base_v:,.2f}억)", marker_color=COL[k], opacity=0.55)
+    fig.update_layout(title="세대당 NPV 민감도(토네이도, 억원): 변수별 낮음~높음", barmode="overlay", height=360, margin=dict(t=40), xaxis_title="억원")
+    st.plotly_chart(fig, use_container_width=True)
+    st.caption("범위는 가정값입니다(할인율 ±1%p, 공사비 0.85~1.2배, 분양가 0.9~1.1배, 시세 프리미엄 0~15%, 잔여수명 ±10년, 수선비 수준 문헌 최소 81.7~최대 628.8원/㎡·월). 기준 최저비용안: "
+               f"**{names[U['cheapest_base']]}**.")
+
     csv = pd.DataFrame(apt.yearly_table(p, R)).to_csv(index=False).encode("utf-8-sig")
     st.download_button("⬇️ 연도별 표 CSV 내려받기", csv, file_name="apartment_yearly.csv", mime="text/csv")
 
     st.subheader("가정·한계")
     st.markdown(
-        "- 수선 항목·주기·단가, 탄소 원단위, 분양가 등은 **예시 기본값**입니다. K-apt, 단지의 장기수선계획서, 안전진단·감정평가·시공사 견적으로 바꿔 넣어야 합니다.\n"
+        "- 수선 주기·수선율은 공동주택관리법 시행규칙 [별표 1](2024.12.27 개정) 값, 단가는 이강희·채창우(2016, KIEAE 16(3)) 40년 누적 수선비를 환산한 뒤, 문헌 4건 필요 적립 단가의 중앙값(349.5원/㎡·월)에 맞춰 일괄 보정하고 2026년 가격 ×1.35(가정)를 곱했습니다. 탄소 원단위·분양가·열화 보수 단가·등급별 잔여수명·시세 프리미엄(기본 0)·특례 공공기여율은 **예시/가정값**입니다. 단지 장기수선계획서·안전진단·감정평가·견적으로 바꿔 넣어야 합니다.\n"
+        "- 재초환은 2024.3.27 개정 부과구간(면제 8천만원, 5천만원 단위 10~50%)·장기보유 감면을 2차 자료로 확인해 적용했으며(법제처 원문 미확인), 종료시점 가액은 분양가 기반 추정입니다.\n"
         "- 이 화면은 대안을 거르는 스크리닝이며 **투자·조합 의사결정 자문이 아닙니다.**\n"
         "- 잔존가치는 선형(잔여수명/설계수명 × 신축 공사비/㎡ × 연면적)이며 분석기간 말에 차감합니다. 자산가치 상승분은 입력 시에만 반영합니다(기본 0). 세금, 금융비용, 이주 중 탄소, 전력 탈탄소화는 반영하지 않았습니다. 분담금은 현재 가격 기준 산식의 단순 모형입니다.")
+

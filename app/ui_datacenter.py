@@ -1,4 +1,4 @@
-"""화면: 🖥️ AI 데이터센터 사전검토 — 전력·냉각·물·탄소·비용·전원조달·폐열·입지 점검 (스크리닝용)."""
+﻿"""화면: 🖥️ AI 데이터센터 사전검토 — 전력·냉각·물·탄소·비용·전원조달·폐열·입지 점검 (스크리닝용)."""
 import copy
 
 import pandas as pd
@@ -8,7 +8,7 @@ import streamlit as st
 from core import datacenter as dc
 
 COL = ["#546E7A", "#1565C0", "#EF6C00", "#2E7D32"]
-_OPT_COLS = {"name": "방식", "cool_design": "냉각 kW/IT kW(설계)", "cool_econ": "냉각 kW/IT kW(외기냉방)", "econ_threshold_c": "외기냉방 기준 외기온(℃)",
+_OPT_COLS = {"name": "방식", "cool_design": "냉각 kW/IT kW(설계)", "cool_econ": "냉각 kW/IT kW(외기냉방)", "econ_threshold_c": "외기냉방 기준 온도(℃, 건구; 증발식 DLC는 습구)",
              "fan_share": "서버 팬 비중(IT 대비)", "wue_l_kwh": "WUE(L/kWh)", "capex_eok_per_mw": "설비투자(억원/MW)",
              "min_rack_kw": "권장 랙 하한(kW)", "max_rack_kw": "랙 상한(kW)", "heat_share": "폐열 회수율(IT열 대비)", "load_kn_m2": "요구 바닥하중(kN/㎡)"}
 
@@ -47,14 +47,43 @@ def _inputs(d):
         c = st.columns(4)
         p["gfa_m2"] = _n("연면적(㎡, 전력이용밀도 계산용)", "gfa", 20000.0, step=1000.0, min_value=100.0)
         p["grid_spare_mw"] = _n("인근 계통 접속 여유(MW)", "gs", 30.0, step=5.0, min_value=0.0)
-        p["sigma_c"] = _n("외기온 일변동 σ(℃)", "sg", d["climate"]["sigma_c"], step=0.5, min_value=1.0)
         p["other_loss"] = _n("UPS·배전·조명 손실(IT 대비)", "ol", d["general"]["other_loss_per_it"], step=0.01, min_value=0.0, format="%.2f")
+        sts = dc.stations(d)
+        if sts:
+            ids = [s["id"] for s in sts]
+            di = ids.index(d["climate"]["default_station"]) if d["climate"]["default_station"] in ids else 0
+            p["station"] = c[3].selectbox("기상 관측소(EPW)", ids, index=di, format_func=lambda x: next(s["label"] for s in sts if s["id"] == x), key="dc.st",
+                                          help="GreenLCC 내장 TMYx 2011-2025 시간별 자료. 외기냉방 시간을 8760시간으로 직접 셉니다.")
+            p["use_epw"] = True
+        else:
+            p["use_epw"] = False
+            st.warning("내장 EPW를 찾지 못해 월평균 외기온 + 정규분포 근사로 계산합니다.")
+        p["sigma_c"] = d["climate"]["sigma_c"]
     with st.expander("② 전기요금·탄소"):
+        t = d["tariff"]
+        c = st.columns(3)
+        mode = c[0].radio("요금 산정", ["한전 산업용(을) 요금표", "단일단가(수동)"], key="dc.tmode", horizontal=True)
+        p["tariff_mode"] = "kepco" if mode.startswith("한전") else "flat"
+        opts_t = t["options"]
+        if p["tariff_mode"] == "kepco":
+            p["tariff_id"] = c[1].selectbox("요금제", list(opts_t), index=list(opts_t).index(t["default_id"]), format_func=lambda k: opts_t[k]["label"], key="dc.ti")
+            p["include_vat"] = c[2].checkbox("부가세 10% 포함", value=t["include_vat_default"], key="dc.vat")
+            st.caption("기본요금(원/kW·월) × 계약전력(IT 설계부하 × 연중 최대 PUE) + 계절·시간대별 전력량요금(+ 기후환경 9원 + 연료비조정 5원) + 전력기금 2.7%. "
+                       "2026-04-16 개편 후 단가·시간대. " + ("⚠️ 이 요금제의 전력량요금은 추정값입니다." if opts_t[p["tariff_id"]].get("estimated") else "")
+                       + " 출처: " + t["source"][:160] + "…")
+        else:
+            p["tariff"] = c[1].number_input("전기요금(원/kWh)", value=float(d["general"]["tariff_won_kwh"]), step=5.0, key="dc.tf",
+                                             help="예시값(출처 미확인). 한전 요금표 모드를 권장합니다.")
+        gi = dc.grid_factor_info()
+        sc = d["grid_scenarios"]["ndc2030"]
         c = st.columns(2)
-        p["tariff"] = c[0].number_input("전기요금(원/kWh)", value=float(d["general"]["tariff_won_kwh"]), step=5.0, key="dc.tf",
-                                         help="산업용 평균 예시. 한전 요금표로 교체하세요.")
-        p["grid_factor"] = c[1].number_input("계통 배출계수(kgCO2e/kWh)", value=float(dc.grid_factor()), step=0.01, format="%.4f", key="dc.gf",
-                                              help="factors.json의 KR 전력계수가 기본값입니다.")
+        gmode = c[0].radio("계통 배출계수 시나리오", ["현행(공표값)", sc["label"]], key="dc.gm")
+        base_gf = gi["value"] if gmode == "현행(공표값)" else sc["base"]
+        p["grid_factor"] = c[1].number_input("계통 배출계수(kgCO2e/kWh)", value=float(base_gf), step=0.01, format="%.4f", key=f"dc.gf.{gmode}",
+                                              help="현행: factors.json의 KR 전력계수. 2030 NDC 전망은 참고용 시나리오(발전단 CO2 기준).")
+        st.caption(f"현행값 {gi['value']:.4f} — 연도/범위: {gi['year']} · {gi['scope']} · 출처: {gi['source'][:200]}")
+        if gmode != "현행(공표값)":
+            st.caption(sc["note"])
     with st.expander("③ 냉각방식 가정 (표에서 직접 수정)", expanded=False):
         opts = _edit_options(d)
     with st.expander("④ 전원 조달·가동 지연"):
@@ -117,7 +146,18 @@ def page_datacenter(inp=None):
     fig.add_bar(x=[r["name"] for r in rows], y=[r["capex_ann_eok"] for r in rows], name="설비 연환산", marker_color=COL[2])
     fig.update_layout(barmode="stack", title="연 총비용 (억원)", height=340, margin=dict(t=40), yaxis_title="억원")
     st.plotly_chart(fig, use_container_width=True)
-    st.caption("TUE = PUE × ITUE, ITUE = 1/(1 - 서버 팬 비중). 액체·액침냉각은 서버 팬 전력이 줄어 PUE 개선폭보다 TUE 개선폭이 큽니다.")
+    st.caption("TUE = PUE × ITUE, ITUE = 1/(1 - 서버 팬 비중). 액체·액침냉각은 서버 팬 전력이 줄어 PUE 개선폭보다 TUE 개선폭이 큽니다. "
+               f"외기냉방 산정: {S['basis']}. 요금: {S['tariff_label']} (평균 {S['avg_won_kwh']:,.0f}원/kWh, 기본요금 {S['basic_eok']:,.1f}억원/년 포함, 계약전력 {S['contract_kw']/1000:,.1f}MW).")
+    mf = go.Figure()
+    mf.add_bar(x=[f"{i}월" for i in range(1, 13)], y=S["monthly_cost_eok"], name="월 전기요금(억원)", marker_color=COL[1])
+    mf.update_layout(title=f"월별 전기요금 — {S['name']} (IT 일정 부하 × 시간별 PUE)", height=300, margin=dict(t=40), yaxis_title="억원")
+    st.plotly_chart(mf, use_container_width=True)
+    with st.expander("냉각·설비 수치의 출처 (표준·논문·백서)"):
+        for it in d["metrics_refs"]["items"]:
+            st.markdown(f"- **{it['name']}** — {it['text']}  \n  _출처: {it['source']}_")
+        st.markdown("- **칠러 성능 참고(압축기 최소효율, kW/ton ↔ COP)**: " + "; ".join(
+            f"{r['type']} {r['kw_per_ton']:.2f} kW/ton (COP {r['cop']:.2f})" for r in d["chiller_ref"]["rows"]) + f"  \n  _{d['chiller_ref']['note']}_")
+        st.caption("방식별 값의 근거와 '예시값(출처 미확인)' 표시는 ③ 냉각방식 표의 source(datacenter_defaults.json)에 있습니다.")
 
     st.subheader("2. 전원 조달안 비교")
     pw = pd.DataFrame([{"전원안": r["name"], "단가(원/kWh)": r["cost_won_kwh"], "전기료(억원/년)": r["energy_cost_eok"], "배출계수(kg/kWh)": r["carbon_kg_kwh"],
@@ -146,6 +186,38 @@ def page_datacenter(inp=None):
     c[2].metric("판정(자체 가정)", "충족" if ck["passed"] else "미달")
     ct = pd.DataFrame(ck["items"])
     st.dataframe(ct.style.format({"점수": "{:.0f}", "배점비중": "{:.0f}"}), hide_index=True, use_container_width=True)
+    st.info(ck["placeholder"])
+    if not ck["in_scope_10mw"]:
+        st.caption("설비 전력 10MW 미만이면 평가 대상(사용전력 10MW 이상) 밖일 수 있습니다.")
+    with st.expander("2026-11-16 시행 운영규정의 공식 평가 구조 (참고, 출처 표기)"):
+        of = ck["official"]
+        st.markdown("**기술평가 55점**")
+        st.table(pd.DataFrame(of["technical"], columns=["항목", "배점"]))
+        st.markdown("**비기술평가 45점**")
+        st.table(pd.DataFrame(of["non_technical"], columns=["항목", "배점"]))
+        st.caption(of["other"])
+        st.caption("자체 점검표↔공식 항목 대응: " + of["mapping"])
+        st.caption("통과점수 출처: " + ck["pass_source"])
+        st.caption("항목 출처: " + of["source"])
+
+    st.subheader("불확실성 (낮음/기준/높음)")
+    U = R["uncertainty"]
+    ut = pd.DataFrame([{"입력": u["항목"], "낮음": u["낮음"], "기준": u["기준"], "높음": u["높음"],
+                        "연 전기료 범위(억원)": f"{u['전기료_낮음']:,.0f} ~ {u['전기료_높음']:,.0f}",
+                        "연 탄소 범위(tCO2e)": f"{u['탄소_낮음']:,.0f} ~ {u['탄소_높음']:,.0f}",
+                        "계통 지연비용 범위(억원)": f"{u['지연비용_낮음']:,.0f} ~ {u['지연비용_높음']:,.0f}"} for u in U["oat"]])
+    st.dataframe(ut.style.format({"낮음": "{:.3g}", "기준": "{:.3g}", "높음": "{:.3g}"}), hide_index=True, use_container_width=True)
+    cb = U["combined"]
+    st.caption(f"모두 낮음~모두 높음 동시 적용 시({S['name']}): 연 전기료 {cb['낮음']['cost_eok']:,.0f} ~ {cb['높음']['cost_eok']:,.0f}억원(기준 {cb['기준']['cost_eok']:,.0f}), "
+               f"탄소 {cb['낮음']['carbon_t']:,.0f} ~ {cb['높음']['carbon_t']:,.0f} tCO2e(기준 {cb['기준']['carbon_t']:,.0f}), "
+               f"계통 지연비용 {cb['낮음']['delay_cost_eok']:,.0f} ~ {cb['높음']['delay_cost_eok']:,.0f}억원. 한 번에 하나씩 바꾼 민감도이며 입력 간 상관은 무시합니다. 범위는 {d['uncertainty']['note']}")
+    tor = sorted(U["oat"], key=lambda u: u["전기료_폭"])
+    tf = go.Figure()
+    base_c = cb["기준"]["cost_eok"]
+    tf.add_bar(y=[u["항목"] for u in tor], x=[u["전기료_낮음"] - base_c for u in tor], base=base_c, orientation="h", name="낮음", marker_color=COL[3])
+    tf.add_bar(y=[u["항목"] for u in tor], x=[u["전기료_높음"] - base_c for u in tor], base=base_c, orientation="h", name="높음", marker_color=COL[2])
+    tf.update_layout(barmode="overlay", title="연 전기료 민감도 (억원)", height=320, margin=dict(t=40), xaxis_title="억원/년")
+    st.plotly_chart(tf, use_container_width=True)
 
     if R["building"]:
         st.subheader("5. 기존 건물 전환 점검")
@@ -160,7 +232,9 @@ def page_datacenter(inp=None):
 
     st.subheader("가정·한계")
     st.markdown(
-        "- 모든 기본값(냉각 전력비, WUE, 설비투자, 전원 단가·납기, 점검표 배점)은 **편집 가능한 예시**입니다. 벤더 견적·한전 요금표·기상 자료·고시 원문으로 바꿔 넣어야 합니다.\n"
-        "- 외기냉방 시간은 지역별 월평균 외기온 + 정규분포(σ) 근사입니다. 습도·습구온도, 부분 외기냉방 구간은 반영하지 않았습니다.\n"
-        "- 점검표는 **참고용 자체 점검표이며 공식 평가가 아닙니다**(세부 매뉴얼 2027년 초 예정, 2026-11-16 시행 운영규정 기준). 통과 점수 75/70 외 배점·구간은 자체 가정입니다.\n"
+        "- 냉각 전력비(공랭·DLC)·서버 팬 비중·통과점수·요금표는 출처를 적은 값이고, 설비투자·WUE 일부·전원 단가·납기·점검표 배점·폐열 회수율은 **예시값(출처 미확인)**입니다. 벤더 견적·한전 고지서·고시 원문으로 바꿔 넣어야 합니다.\n"
+        "- 외기냉방은 EPW(TMYx 평년 기상) 시간별 건구온도(수측 이코노마이저는 Stull 근사 습구온도)가 기준 이하인 시간을 세며, 기준 이하면 전부 외기냉방 전력비, 아니면 설계 전력비를 쓰는 단순 이분법입니다(부분 외기냉방 구간 없음). EPW가 없으면 정규분포 근사로 대체합니다.\n"
+        "- IT 부하는 연중 일정(가동률 × 설계부하)으로 가정합니다. 고압B 선택Ⅱ 전력량요금은 추정값이며 공휴일·명절 요금 구분, 요금적용전력 산정 세부, 수요관리는 반영하지 않았습니다.\n"
+        "- 점검표는 **참고용 자체 점검표이며 공식 평가가 아닙니다**(세부 매뉴얼 2027년 초 예정, 2026-11-16 시행 운영규정 기준). 공식 세부 매뉴얼이 나오면 자체 배점·구간을 교체합니다. 통과 점수 75/70은 보도로 재확인했고 고시 원문은 직접 확인하지 못했습니다.\n"
+        "- 2030 NDC 배출계수 시나리오는 발전단 CO2 기준의 문헌 전망으로 현행 소비단 계수와 정의가 다릅니다(참고용).\n"
         "- 이 화면은 대안을 거르는 스크리닝이며 **투자·설계·인허가 자문이 아닙니다.**")

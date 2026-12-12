@@ -31,7 +31,9 @@ def test_fund_shortfall_math():
 
 
 def test_guideline_better_than_current():
+    # v4.4: 단가가 별표1+논문 기반으로 낮아져 기본 적립(279원)은 부족이 늦다. 적립을 낮춰 비교 구조만 검증
     p = base()
+    p["fund_rate"], p["fund_guideline"] = 100.0, 285.0
     cur, gl = apt.fund_diagnosis(p, p["fund_rate"]), apt.fund_diagnosis(p, p["fund_guideline"])
     assert cur["deficit"] > gl["deficit"]
     assert cur["first_shortfall_year"] is not None
@@ -63,7 +65,7 @@ def test_npv_comparison_sanity():
     p = base()
     p["remaining_life"] = 60             # 강제 재건축 없는 순수 유지
     S = apt.compare(p)
-    assert all(S[k]["npv_hh"] > 0 for k in S)
+    assert all(S[k]["npv_hh"] > 0 for k in apt.CASES)
     # 재건축 공사비를 크게 올리면 재건축 NPV 증가, 유지 NPV 불변
     q = copy.deepcopy(p)
     q["rebuild_cost_py"] = 1300.0
@@ -171,9 +173,165 @@ def test_run_all_and_csv():
     assert len(apt.yearly_table(p, R)) == p["years"] + 1
 
 
+def test_annex1_items_and_sources():
+    d = apt.defaults()
+    it = {x["id"]: x for x in d["repair_items"]}
+    # 공동주택관리법 시행규칙 별표1(2024.12.27) 주기·수선율
+    assert (it["elevator"]["cycle"], it["elevator"]["rate"]) == (15, 1.0)
+    assert (it["elevator_rope"]["cycle"],) == (5,)
+    assert (it["exterior_paint"]["cycle"], it["exterior_paint"]["rate"]) == (8, 1.0)
+    assert (it["roof_waterproof"]["cycle"], it["roof_waterproof"]["rate"]) == (15, 1.0)
+    assert (it["water_pipe"]["cycle"], it["water_pipe"]["rate"]) == (15, 1.0)
+    assert (it["drain_pipe"]["cycle"], it["drain_pipe"]["rate"]) == (10, 0.1)
+    assert (it["parking_floor_part"]["cycle"], it["parking_floor_part"]["rate"]) == (5, 0.1)
+    assert all(x.get("source") and x["unit_cost"] > 0 for x in d["repair_items"])
+    assert abs(d["fund_benchmarks"]["national_avg_2024"] - 279.0) < 1e-9
+    # 공사비 보정 배율은 단가에 선형
+    a = apt.repair_items(dict(repair_cost_mult=1.0))[0]["unit_cost"]
+    b = apt.repair_items(dict(repair_cost_mult=2.0))[0]["unit_cost"]
+    assert abs(b - 2 * a) < 1e-9
+
+
+def test_partial_superseded_by_full():
+    items = [{"id": "p", "cycle": 5, "rate": 0.1, "unit_cost": 100.0, "superseded_by": "f"},
+             {"id": "f", "cycle": 15, "rate": 1.0, "unit_cost": 1000.0}]
+    out = apt.repair_outflows(items, 1.0, 0, 30, 0.0)
+    assert abs(out[5] - 10) < 1e-9 and abs(out[10] - 10) < 1e-9 and abs(out[20] - 10) < 1e-9
+    assert abs(out[15] - 1000) < 1e-9 and abs(out[30] - 1000) < 1e-9     # 15·30년차는 전면교체만
+
+
+def test_rechobi_brackets_and_relief():
+    assert apt.rechobi_charge(8e7) == 0 and apt.rechobi_charge(5e7) == 0
+    assert abs(apt.rechobi_charge(1.5e8) - 9e6) < 1                      # 5천만×10% + 2천만×20%
+    assert abs(apt.rechobi_charge(3.0e8) - 6e7) < 1                      # 5·5·5·5천만 + 2천만×50%
+    assert apt.holding_relief(5) == 0 and abs(apt.holding_relief(6) - 0.1) < 1e-12 and abs(apt.holding_relief(9) - 0.4) < 1e-12
+    assert apt.holding_relief(10) == 0.5 and apt.holding_relief(15) == 0.6 and apt.holding_relief(25) == 0.7
+
+
+def test_rechobi_excess_formula():
+    p = base()
+    p.update(households=100, unit_area=33.058, gfa=3305.8, far_now=200.0, far_allowed=300.0, rebuild_cost_py=1000.0,
+             other_cost_pct=20.0, member_price_py=2000.0, sale_price_py=3000.0, prior_value=1e8, new_unit_area=None,
+             rc_start_value=1e8, rc_period_years=5, rc_normal_rate=0.0, premium_pct=0.0)
+    rb = apt.rebuild_contribution(p)
+    rc = apt.rechobi(p, rb)
+    # 종료 = 100×2억 + 50×3억 = 3.5e10, 개시 = 1e10, 정상상승 0, 개발비용 1.8e10 → 초과 7e9 → 1인 7천만 → 면제
+    assert abs(rc["end_total"] - 3.5e10) < 1e5 and abs(rc["excess_total"] - 7e9) < 1e5
+    assert rc["charge_hh"] == 0
+    q = dict(p, rc_normal_rate=0.0, member_price_py=3000.0)               # 종료 +1e10 → 1인 1.7억
+    rc = apt.rechobi(q, apt.rebuild_contribution(q))
+    assert abs(rc["excess_per_member"] - 1.7e8) < 1e4
+    assert abs(rc["charge_avg"] - apt.rechobi_charge(1.7e8)) < 1e-6 and abs(rc["charge_avg"] - 1.3e7) < 1e4   # 5천만×10% + 4천만×20%
+    r2 = apt.rechobi(dict(q, rc_one_house=True, rc_holding_years=20), apt.rebuild_contribution(q))
+    assert abs(r2["charge_hh"] - 0.3 * rc["charge_avg"]) < 1e-6
+    r3 = apt.rechobi(dict(q, rc_normal_rate=0.05), apt.rebuild_contribution(q))   # 정상상승분 증가 → 초과이익 감소
+    assert r3["excess_total"] < rc["excess_total"]
+
+
+def test_rechobi_in_rebuild_case():
+    p = base()
+    p.update(remaining_life=60, member_price_py=4500.0, sale_price_py=6000.0, prior_value=1.0e8, rc_start_value=1.0e8)
+    on = apt.compare(p)
+    off = apt.compare(dict(p, rc_on=False))
+    assert on["rechobi"]["charge_hh"] > 0
+    assert on["rebuild"]["pv_by_cat"]["rechobi"] > 0 and off["rebuild"]["pv_by_cat"]["rechobi"] == 0
+    assert on["rebuild"]["npv_hh"] > off["rebuild"]["npv_hh"]
+    assert abs(on["keep"]["npv_hh"] - off["keep"]["npv_hh"]) < 1e-6 and abs(on["remodel"]["npv_hh"] - off["remodel"]["npv_hh"]) < 1e-6
+    rel = apt.compare(dict(p, rc_one_house=True, rc_holding_years=20))
+    assert rel["rebuild"]["npv_hh"] < on["rebuild"]["npv_hh"]
+
+
+def test_special_act_far_and_public_contribution():
+    p = base()
+    p.update(households=1000, far_now=200.0, far_allowed=300.0)
+    r0 = apt.rebuild_contribution(p)
+    assert r0["public_units"] == 0 and r0["sale_units"] == r0["add_units"]
+    q = dict(p, special_on=True, far_special=400.0, far_avg=250.0, pc_low=20.0, pc_high=60.0)
+    r = apt.rebuild_contribution(q)
+    # 증가분 200%p 중 평균(250)까지 50%p×20% + 초과 150%p×60% = 100/200×... = (10+90)/200 = 50%
+    assert abs(r["public_rate"] - 50.0) < 1e-9 and r["new_units"] == 2000 and r["public_units"] == 500 and r["sale_units"] == 500
+    assert r["general_value"] < apt.rebuild_contribution(dict(q, pc_low=0.0, pc_high=0.0))["general_value"]
+    d = apt.rebuild_contribution(dict(p, special_on=True))      # 기본: 법정상한 300% × 1.5 = 450%
+    assert abs(d["far_applied"] - 450.0) < 1e-9
+
+
+def test_post_rebuild_premium():
+    p = base()
+    p["remaining_life"] = 60
+    a = apt.compare(p)
+    assert a["rebuild"]["pv_by_cat"]["asset"] == 0
+    b = apt.compare(dict(p, premium_pct=10.0))
+    assert b["rebuild"]["npv_hh"] < a["rebuild"]["npv_hh"] and b["rebuild"]["pv_by_cat"]["asset"] < 0
+    assert abs(b["keep"]["npv_hh"] - a["keep"]["npv_hh"]) < 1e-6
+    c = apt.compare(dict(p, remodel_premium_pct=10.0))
+    assert c["remodel"]["npv_hh"] < a["remodel"]["npv_hh"] and abs(c["rebuild"]["npv_hh"] - a["rebuild"]["npv_hh"]) < 1e-6
+
+
+def test_deterioration_raises_structural_cost():
+    p = base()
+    p["remaining_life"] = 60
+    a = apt.compare(p)
+    assert a["structural"]["total"] == 0
+    q = dict(p, chloride_pct=0.06, carbonation_mm=40.0, cover_mm=30.0)
+    b = apt.compare(q)
+    sr = apt.structural_repair(q)
+    dd = apt.defaults()["deterioration"]
+    assert abs(sr["share"] - (dd["chloride_share"] + dd["carbonation_share"])) < 1e-12
+    assert abs(sr["total"] - sr["share"] * dd["section_repair_cost_m2"] * apt.gross_area(q)) < 1e-3
+    assert b["keep"]["pv_by_cat"]["repair"] > a["keep"]["pv_by_cat"]["repair"]
+    assert b["remodel"]["pv_by_cat"]["repair"] > a["remodel"]["pv_by_cat"]["repair"]
+    assert abs(b["rebuild"]["npv_hh"] - a["rebuild"]["npv_hh"]) < 1e-6        # 재건축은 철거하므로 구조 보수 없음
+    only_c = apt.structural_repair(dict(p, chloride_pct=0.03, carbonation_mm=20.0, cover_mm=30.0))
+    assert only_c["total"] == 0
+    assert apt.structural_repair(dict(q, deterioration_on=False))["total"] == 0
+
+
+def test_safety_grade_remaining_life():
+    p = base()
+    auto = apt.remaining_life(p)
+    f = apt.defaults()["deterioration"]["grade_life_factor"]
+    assert auto == 16
+    for g in "ABCDE":
+        assert apt.remaining_life(dict(p, safety_grade=g)) == int(16 * f[g])
+    assert apt.remaining_life(dict(p, safety_grade="E")) == 0
+    assert apt.remaining_life(dict(p, safety_grade="E", remaining_life=30)) == 30      # 직접 입력 우선
+    assert apt.compare(dict(p, safety_grade="E"))["keep"]["forced_year"] == 2027
+
+
+def test_uncertainty_ranges():
+    p = base()
+    U = apt.uncertainty(p)
+    S = apt.compare(p)
+    assert [r["var"] for r in U["rows"]] == ["할인율", "공사비", "분양가", "시세 프리미엄", "잔여수명", "수선비 수준"]
+    assert all(abs(U["base"][k] - S[k]["npv_hh"]) < 1e-6 for k in apt.CASES)
+    rows = {r["var"]: r for r in U["rows"]}
+    assert rows["공사비"]["high"]["rebuild"] > rows["공사비"]["low"]["rebuild"]
+    assert rows["공사비"]["high"]["keep"] > rows["공사비"]["low"]["keep"]
+    assert rows["분양가"]["high"]["rebuild"] < rows["분양가"]["low"]["rebuild"]
+    assert rows["시세 프리미엄"]["high"]["rebuild"] < rows["시세 프리미엄"]["low"]["rebuild"]
+    assert rows["잔여수명"]["high"]["keep"] != rows["잔여수명"]["low"]["keep"]
+    assert rows["수선비 수준"]["high"]["keep"] > rows["수선비 수준"]["low"]["keep"]
+    assert U["cheapest_base"] in apt.CASES and all(isinstance(r["changes"], bool) for r in U["rows"])
+
+
+def test_required_rate_calibration():
+    vals = apt.required_rates()
+    assert len(vals) >= 4 and min(vals) == 81.7 and max(vals) == 628.8
+    assert abs(apt.required_rate_median() - 349.5) < 1e-9           # (308+391)/2
+    # 보정 후 새 건물 40년 실질 평균 필요 적립이 문헌 중앙값과 일치
+    items = apt.repair_items(dict(repair_cost_mult=1.0))
+    got = sum(apt.repair_outflows(items, 1.35, 0, 40, 0.0)) / (12 * 40)
+    assert abs(got - apt.required_rate_median()) < 1e-6
+    assert abs(apt.required_rate_reference() - 349.5 * apt.defaults()["repair_cost_multiplier"]) < 1e-9
+    assert apt.calibration_factor(dict(repair_calib=2.0)) == 2.0
+    assert apt.calibration_factor(None, 81.7) < apt.calibration_factor() < apt.calibration_factor(None, 628.8)
+
+
 if __name__ == "__main__":
     fns = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for k, v in fns:
         v()
         print("OK ", k)
     print(f"OK: {len(fns)} tests passed")
+
+
