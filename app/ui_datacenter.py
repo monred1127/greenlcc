@@ -1,4 +1,4 @@
-﻿"""화면: 🖥️ AI 데이터센터 사전검토 — 전력·냉각·물·탄소·비용·전원조달·폐열·입지 점검 (스크리닝용)."""
+"""화면: 🖥️ AI 데이터센터 사전검토 — 전력·냉각·물·탄소·비용·전원조달·폐열·입지 점검 (스크리닝용)."""
 import copy
 
 import pandas as pd
@@ -21,7 +21,7 @@ def _edit_options(d):
     """냉각방식 표를 편집 가능한 data_editor로 보여주고 옵션 리스트로 되돌린다."""
     base = d["cooling_options"]
     df = pd.DataFrame([{k: o.get(k) for k in _OPT_COLS} for o in base]).rename(columns=_OPT_COLS)
-    ed = st.data_editor(df, hide_index=True, use_container_width=True, disabled=["방식"], key="dc.opts")
+    ed = st.data_editor(df, hide_index=True, width="stretch", disabled=["방식"], key="dc.opts")
     inv = {v: k for k, v in _OPT_COLS.items()}
     out = []
     for o, (_, row) in zip(base, ed.iterrows()):
@@ -30,7 +30,10 @@ def _edit_options(d):
             v = row[lab]
             if key == "name":
                 continue
-            n[key] = None if pd.isna(v) else float(v)
+            if pd.isna(v):                      # 외기냉방 기준 온도만 비울 수 있음(=외기냉방 없음). 나머지는 원래 값 유지(None 으로 계산이 깨지는 것 방지)
+                n[key] = None if key == "econ_threshold_c" else o.get(key)
+            else:
+                n[key] = float(v)
         out.append(n)
     return out
 
@@ -140,18 +143,18 @@ def page_datacenter(inp=None):
                          "설비투자(억원)": r["capex_eok"], "연 총비용(억원)": r["total_ann_eok"]} for r in rows])
     st.dataframe(tbl.style.format({"외기냉방 비율(%)": "{:.0f}", "PUE": "{:.3f}", "TUE": "{:.3f}", "전력량(MWh/년)": "{:,.0f}", "전기료(억원/년)": "{:,.1f}",
                                    "탄소(tCO2e/년)": "{:,.0f}", "물(m3/년)": "{:,.0f}", "설비투자(억원)": "{:,.1f}", "연 총비용(억원)": "{:,.1f}"}),
-                 hide_index=True, use_container_width=True)
+                 hide_index=True, width="stretch")
     fig = go.Figure()
     fig.add_bar(x=[r["name"] for r in rows], y=[r["cost_eok"] for r in rows], name="전기료", marker_color=COL[1])
     fig.add_bar(x=[r["name"] for r in rows], y=[r["capex_ann_eok"] for r in rows], name="설비 연환산", marker_color=COL[2])
     fig.update_layout(barmode="stack", title="연 총비용 (억원)", height=340, margin=dict(t=40), yaxis_title="억원")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.caption("TUE = PUE × ITUE, ITUE = 1/(1 - 서버 팬 비중). 액체·액침냉각은 서버 팬 전력이 줄어 PUE 개선폭보다 TUE 개선폭이 큽니다. "
                f"외기냉방 산정: {S['basis']}. 요금: {S['tariff_label']} (평균 {S['avg_won_kwh']:,.0f}원/kWh, 기본요금 {S['basic_eok']:,.1f}억원/년 포함, 계약전력 {S['contract_kw']/1000:,.1f}MW).")
     mf = go.Figure()
     mf.add_bar(x=[f"{i}월" for i in range(1, 13)], y=S["monthly_cost_eok"], name="월 전기요금(억원)", marker_color=COL[1])
     mf.update_layout(title=f"월별 전기요금 — {S['name']} (IT 일정 부하 × 시간별 PUE)", height=300, margin=dict(t=40), yaxis_title="억원")
-    st.plotly_chart(mf, use_container_width=True)
+    st.plotly_chart(mf, width="stretch")
     with st.expander("냉각·설비 수치의 출처 (표준·논문·백서)"):
         for it in d["metrics_refs"]["items"]:
             st.markdown(f"- **{it['name']}** — {it['text']}  \n  _출처: {it['source']}_")
@@ -165,7 +168,7 @@ def page_datacenter(inp=None):
                         "전력 확보 지연 비용(억원)": r["delay_cost_eok"], "1년차 전기료+지연(억원)": r["energy_cost_eok"] + r["delay_cost_eok"]} for r in R["power"]])
     st.dataframe(pw.style.format({"단가(원/kWh)": "{:,.0f}", "전기료(억원/년)": "{:,.1f}", "배출계수(kg/kWh)": "{:.3f}", "탄소(tCO2e/년)": "{:,.0f}",
                                   "확보기간(개월)": "{:.0f}", "지연(개월)": "{:.0f}", "전력 확보 지연 비용(억원)": "{:,.1f}", "1년차 전기료+지연(억원)": "{:,.1f}"}),
-                 hide_index=True, use_container_width=True)
+                 hide_index=True, width="stretch")
     st.caption(f"지연 비용 = max(0, 확보기간 - 목표 {p['target_months']:.0f}개월) × 월 손실 마진 {p['monthly_margin_eok']:.1f}억원 (입력 가정).")
 
     st.subheader("3. 폐열 활용 (45℃급)")
@@ -185,7 +188,7 @@ def page_datacenter(inp=None):
     c[1].metric(f"통과 기준({p['region']})", f"{ck['pass_line']:.0f}")
     c[2].metric("판정(자체 가정)", "충족" if ck["passed"] else "미달")
     ct = pd.DataFrame(ck["items"])
-    st.dataframe(ct.style.format({"점수": "{:.0f}", "배점비중": "{:.0f}"}), hide_index=True, use_container_width=True)
+    st.dataframe(ct.style.format({"점수": "{:.0f}", "배점비중": "{:.0f}"}), hide_index=True, width="stretch")
     st.info(ck["placeholder"])
     if not ck["in_scope_10mw"]:
         st.caption("설비 전력 10MW 미만이면 평가 대상(사용전력 10MW 이상) 밖일 수 있습니다.")
@@ -206,7 +209,7 @@ def page_datacenter(inp=None):
                         "연 전기료 범위(억원)": f"{u['전기료_낮음']:,.0f} ~ {u['전기료_높음']:,.0f}",
                         "연 탄소 범위(tCO2e)": f"{u['탄소_낮음']:,.0f} ~ {u['탄소_높음']:,.0f}",
                         "계통 지연비용 범위(억원)": f"{u['지연비용_낮음']:,.0f} ~ {u['지연비용_높음']:,.0f}"} for u in U["oat"]])
-    st.dataframe(ut.style.format({"낮음": "{:.3g}", "기준": "{:.3g}", "높음": "{:.3g}"}), hide_index=True, use_container_width=True)
+    st.dataframe(ut.style.format({"낮음": "{:.3g}", "기준": "{:.3g}", "높음": "{:.3g}"}), hide_index=True, width="stretch")
     cb = U["combined"]
     st.caption(f"모두 낮음~모두 높음 동시 적용 시({S['name']}): 연 전기료 {cb['낮음']['cost_eok']:,.0f} ~ {cb['높음']['cost_eok']:,.0f}억원(기준 {cb['기준']['cost_eok']:,.0f}), "
                f"탄소 {cb['낮음']['carbon_t']:,.0f} ~ {cb['높음']['carbon_t']:,.0f} tCO2e(기준 {cb['기준']['carbon_t']:,.0f}), "
@@ -217,7 +220,7 @@ def page_datacenter(inp=None):
     tf.add_bar(y=[u["항목"] for u in tor], x=[u["전기료_낮음"] - base_c for u in tor], base=base_c, orientation="h", name="낮음", marker_color=COL[3])
     tf.add_bar(y=[u["항목"] for u in tor], x=[u["전기료_높음"] - base_c for u in tor], base=base_c, orientation="h", name="높음", marker_color=COL[2])
     tf.update_layout(barmode="overlay", title="연 전기료 민감도 (억원)", height=320, margin=dict(t=40), xaxis_title="억원/년")
-    st.plotly_chart(tf, use_container_width=True)
+    st.plotly_chart(tf, width="stretch")
 
     if R["building"]:
         st.subheader("5. 기존 건물 전환 점검")

@@ -327,6 +327,113 @@ def test_required_rate_calibration():
     assert apt.calibration_factor(None, 81.7) < apt.calibration_factor() < apt.calibration_factor(None, 628.8)
 
 
+def test_v45_area_basis_remodel_uses_gfa_ratio():
+    # 연면적을 직접 넣으면 증축 세대 연면적도 같은 세대당 연면적(연면적/세대수)을 쓴다(기존: 전용×1.35 고정)
+    p = base()
+    p.update(households=1000, unit_area=59.0, gfa=100000.0, extra_units=100)
+    rm = apt.remodel_cost(p)
+    assert rm["add_units"] == 100 and abs(rm["add_area"] - 100 * 100000.0 / 1000) < 1e-6
+    q = dict(p, gfa=None)
+    assert abs(apt.remodel_cost(q)["add_area"] - 100 * 59.0 * 1.35) < 1e-6      # 기본(연면적 자동)은 종전과 동일
+
+
+def test_v45_rechobi_total_excludes_individual_relief():
+    p = base()
+    p.update(households=100, unit_area=33.058, gfa=3305.8, far_now=200.0, far_allowed=300.0, rebuild_cost_py=1000.0,
+             other_cost_pct=20.0, member_price_py=3000.0, sale_price_py=3000.0, prior_value=1e8, new_unit_area=None,
+             rc_start_value=1e8, rc_period_years=5, rc_normal_rate=0.0, premium_pct=0.0)
+    r = apt.rechobi(dict(p, rc_one_house=True, rc_holding_years=20), apt.rebuild_contribution(p))
+    assert r["charge_avg"] > 0 and abs(r["charge_hh"] - 0.3 * r["charge_avg"]) < 1e-6
+    assert abs(r["charge_total"] - r["charge_avg"] * 100) < 1e-6                    # 감면은 내 세대만
+
+
+def test_v45_zero_prior_value_and_area_edges():
+    p = base()
+    p.update(land_price=0.0, remaining_life=0)
+    assert apt.prior_value_hh(p) == 0.0
+    r = apt.rebuild_contribution(p)
+    assert r["rights_value"] == 0.0 and abs(r["contribution"] - r["member_unit_price"]) < 1e-6
+    apt.run_all(p)                                                               # 0 나눗셈 없이 끝나야 함
+    q = base(); q.update(unit_area=0.0)
+    f = apt.fund_diagnosis(q, 100.0)
+    assert f["required_rate"] == 0.0 and f["levelized_rate"] == 0.0
+    # 준공연도가 기준연도보다 미래여도(경과연수 < 0) 첫 수선은 신축과 같은 주기
+    it = {"id": "x", "cycle": 5, "rate": 1.0, "unit_cost": 1.0}
+    assert apt.repair_outflows([it], 1.0, -3, 10, 0.0) == apt.repair_outflows([it], 1.0, 0, 10, 0.0)
+
+
+def test_v45_defaults_copy_and_cached_items_isolated():
+    d = apt.defaults()
+    d["repair_items"][0]["unit_cost"] = -1.0
+    d["rechobi"]["exempt"] = 0
+    assert apt.defaults()["repair_items"][0]["unit_cost"] > 0 and apt.defaults()["rechobi"]["exempt"] == 8e7
+    a = apt.repair_items()
+    a[0]["unit_cost"] = -1.0
+    assert apt.repair_items()[0]["unit_cost"] > 0
+
+
+def test_v45_uncertainty_discount_row_matches_full_recompute():
+    p = base()
+    p.update(remaining_life=20, discount=0.03)
+    U = apt.uncertainty(p)
+    row = {r["var"]: r for r in U["rows"]}["할인율"]
+    for side, r in (("low", 0.02), ("high", 0.04)):
+        S = apt.compare(dict(p, discount=r))
+        for k in apt.CASES:
+            assert abs(row[side][k] - S[k]["npv_hh"]) <= 1e-9 * abs(S[k]["npv_hh"])
+    S0 = apt.compare(p)
+    U2 = apt.uncertainty(p, S0)                                                  # 기준값을 넘겨도 같은 결과
+    assert U2["base"] == U["base"] and U2["rows"][1]["high"] == U["rows"][1]["high"]
+    assert apt.uncertainty(dict(p, discount=0.0))["rows"][0]["low_label"] == "0.1%"
+
+
+def test_v45_forced_rebuild_timing_and_horizon_edges():
+    p = base()
+    p.update(remaining_life=10, years=40, rebuild_years=4.0, discount=0.0, infl=0.0)
+    S = apt.compare(p)
+    c = S["keep"]["c"]
+    assert S["keep"]["forced_year"] == 2036
+    assert sum(c["contribution"][:11]) == 0 and abs(sum(c["contribution"]) - S["rebuild"]["c"]["contribution"][1] * 4) < 1e-6
+    assert all(c["mgmt"][t] == 0 for t in range(11, 15)) and c["mgmt"][15] > 0         # 공사 4년(11~14년차) 동안 운영비 없음
+    assert c["rechobi"][14] == S["rebuild"]["c"]["rechobi"][4] and all(c["rechobi"][t] == 0 for t in range(0, 14))
+    assert all(c["repair"][t] == 0 for t in range(11, 15))                              # 철거·공사 중 수선 없음
+    # 분석기간 1년 + 즉시 강제: 착수만 하고 준공 전 → 재초환·잔존가치·자산가치 없음
+    q = dict(p, years=1, remaining_life=0)
+    Sq = apt.compare(q)
+    assert Sq["keep"]["forced_year"] == 2027 and sum(Sq["keep"]["c"]["rechobi"]) == 0 and sum(Sq["keep"]["c"]["residual"]) == 0
+    assert all(abs(Sq[k]["cum_pv"][-1] - Sq[k]["npv_hh"]) < 1e-6 for k in apt.CASES)
+    apt.run_all(dict(p, years=1, discount=0.0))
+
+
+def test_v45_partial_skip_only_when_same_year_and_item_ids_exist():
+    d = apt.defaults()
+    ids = {x["id"] for x in d["repair_items"]}
+    assert all(x["superseded_by"] in ids for x in d["repair_items"] if x.get("superseded_by"))
+    items = apt.repair_items(dict(repair_calib=1.0, repair_cost_mult=1.0))
+    out = apt.repair_outflows(items, 1.0, 0, 30, 0.0)
+    it = {x["id"]: x for x in items}
+    # 15년차: 바닥 부분수리(5년 주기)는 전면교체와 겹쳐 생략, 그 외 항목은 유지
+    part15 = it["parking_floor_part"]["rate"] * it["parking_floor_part"]["unit_cost"]
+    no_skip = [dict(x, superseded_by=None) for x in items]
+    out2 = apt.repair_outflows(no_skip, 1.0, 0, 30, 0.0)
+    assert abs((out2[15] - out[15]) - part15) < 1e-9 and abs((out2[30] - out[30]) - part15) < 1e-9
+    assert abs(out2[10] - out[10]) < 1e-12 and abs(out2[20] - out[20]) < 1e-12
+    # 준공 12년 경과: 부분수리 3·8·13년차, 전면교체 3·18년차 → 3년차만 생략
+    o12 = apt.repair_outflows([dict(x) for x in items if x["id"].startswith("parking_floor")], 1.0, 12, 20, 0.0)
+    full, part = it["parking_floor_full"]["unit_cost"], part15
+    assert abs(o12[3] - full) < 1e-9 and abs(o12[8] - part) < 1e-9 and abs(o12[13] - part) < 1e-9 and abs(o12[18] - full) < 1e-9
+
+
+def test_v45_sensitivity_consistent_with_special_act():
+    p = base()
+    p.update(special_on=True, far_special=400.0, far_avg=250.0, pc_low=20.0, pc_high=60.0)
+    head = apt.rebuild_contribution(p)
+    s = {(x["cost_py"], x["far"]): x for x in apt.rebuild_sensitivity(p)}
+    assert abs(s[(900, 400.0)]["contribution"] - head["contribution"]) < 1e-6          # 표의 기준 칸 = 헤드라인 분담금
+    assert abs(s[(900, 400.0)]["proportional_rate"] - head["proportional_rate"]) < 1e-12
+    q = dict(p, special_on=False, far_allowed=400.0)
+    assert apt.rebuild_contribution(q)["contribution"] != head["contribution"]       # 공공기여가 실제로 반영됨
+
 if __name__ == "__main__":
     fns = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for k, v in fns:

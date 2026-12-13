@@ -1,4 +1,4 @@
-﻿"""화면: ♨️ 서울 재건축 에너지 절감 예측 (스크리닝)."""
+"""화면: ♨️ 서울 재건축 에너지 절감 예측 (스크리닝)."""
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -41,13 +41,13 @@ def page_rebuild_energy(inp=None):
         dp = re_.default_post_heat(gu, m)
         post = c[1].selectbox("재건축 후 난방방식", HEAT_OPTS, index=HEAT_OPTS.index(dp),
                               format_func=lambda h: re_.HEAT_LABEL[h] + (" (구 기본)" if h == dp else ""), key=f"re.ph.{gu}")
-        disc = c[2].number_input("할인율(%)", value=re_.defaults()["economics"]["discount"] * 100, step=0.5, key="re.dr") / 100
+        disc = c[2].number_input("할인율(%)", value=re_.defaults()["economics"]["discount"] * 100, step=0.5, min_value=-50.0, max_value=100.0, key="re.dr") / 100
         esc = c[3].number_input("에너지비 상승률(%)", value=re_.defaults()["economics"]["energy_escalation"] * 100, step=0.5, key="re.es") / 100
     with st.expander("② 고급 가정(편집 가능한 예시)"):
         ic = re_.defaults()["individual_correction"]
         c = st.columns(2)
         corr = c[0].checkbox("개별난방 세대 직접납부 가스 보정(열에너지 비교용)", value=ic["on"], key="re.corr", help=ic["note"])
-        ratio = c[1].number_input("보정 비율(같은 연대 지역난방 난방+급탕 대비)", value=float(ic["ratio"]), step=0.1, key="re.ratio")
+        ratio = c[1].number_input("보정 비율(같은 연대 지역난방 난방+급탕 대비)", value=float(ic["ratio"]), step=0.1, min_value=0.0, key="re.ratio")
 
     res = re_.rebuild_savings(gu, year, heat, post, hh, ua, disc, None, esc, corr, ratio, m)
     b, a = res["before"], res["after"]
@@ -70,18 +70,19 @@ def page_rebuild_energy(inp=None):
     f2.plotly_chart(_stack(a, f"재건축 후 월별(세대당, 2010+ {re_.HEAT_LABEL[post]})", ua), width="stretch")
 
     st.subheader("재건축 절감: 데이터 기반 vs 공학 교차검증")
+    yrs = re_.defaults()["economics"]["years"]
     rows = []
     for k in re_.ITEMS + ["열에너지", "합계"]:
         rows.append({"항목": k, "전(원/세대·년)": b["annual"][k] * ua, "후-데이터": a["annual"][k] * ua,
                      "절감-데이터": res["hh_data"][k], "후-공학": res["eng_after"][k] * ua, "절감-공학": res["hh_eng"][k],
                      "단지 절감-데이터(원/년)": res["cx_data"][k], "단지 절감-공학(원/년)": res["cx_eng"][k],
-                     f"30년 PV-데이터(원)": res["pv_data"][k], "30년 PV-공학(원)": res["pv_eng"][k],
+                     f"{yrs}년 PV-데이터(원)": res["pv_data"][k], f"{yrs}년 PV-공학(원)": res["pv_eng"][k],
                      "판정(데이터)": re_.sign_label(res["hh_data"][k])})
     st.dataframe(pd.DataFrame(rows).style.format({c: "{:,.0f}" for c in
                  ["전(원/세대·년)", "후-데이터", "절감-데이터", "후-공학", "절감-공학", "단지 절감-데이터(원/년)",
-                  "단지 절감-공학(원/년)", "30년 PV-데이터(원)", "30년 PV-공학(원)"]}), width="stretch", hide_index=True)
+                  "단지 절감-공학(원/년)", f"{yrs}년 PV-데이터(원)", f"{yrs}년 PV-공학(원)"]}), width="stretch", hide_index=True)
     st.caption("절감 = 전 − 후(양수=절감, 음수=증가). 공학 교차검증은 난방·급탕에만 저감률을 적용(그 외 항목 변화 0). "
-               f"PV = 연 절감 × 연금계수 {res['annuity']:.2f}(할인율 {disc * 100:.1f}%, 상승률 {esc * 100:.1f}%, 30년, economics.annuity_factor).")
+               f"PV = 연 절감 × 연금계수 {res['annuity']:.2f}(할인율 {disc * 100:.1f}%, 상승률 {esc * 100:.1f}%, {yrs}년, economics.annuity_factor).")
     if res["sav_data"]["전기"] < 0:
         st.warning("전기는 신축에서 오히려 늘어납니다(음의 절감). 데이터상 2010년 이후 단지의 공용 전기가 높습니다 — 커뮤니티 시설, 승강기, "
                    "전기차 충전, 환기설비 등이 원인일 수 있으나 이 데이터만으로 원인을 가릴 수는 없습니다.")
@@ -89,7 +90,7 @@ def page_rebuild_energy(inp=None):
         st.warning("데이터 기반 합계 절감이 음수입니다. 그대로 보여 드립니다(난방방식 변경에 따른 청구 방식·요금 차이 포함).")
     k1, k2, k3 = st.columns(3)
     k1.metric("세대당 연 절감(데이터/공학)", f"{_won(res['hh_data']['합계'])} / {_won(res['hh_eng']['합계'])}")
-    k2.metric("단지 30년 PV(데이터/공학)", f"{_won(res['pv_data']['합계'])} / {_won(res['pv_eng']['합계'])}")
+    k2.metric(f"단지 {yrs}년 PV(데이터/공학)", f"{_won(res['pv_data']['합계'])} / {_won(res['pv_eng']['합계'])}")
     k3.metric("CO2 감축(데이터 기반)", f"{res['co2_reduction_t_complex']:,.0f} tCO2/년",
               help=f"{res['co2_reduction_kg_m2']:.1f} kgCO2/㎡·년. 공학 기준 {res['co2_reduction_eng_kg_m2']:.1f} kgCO2/㎡·년(난방·급탕만).")
     st.caption("CO2: 비용을 예시 단가(원/kWh)로 kWh로 환산 후 factors.json(KR)의 전력 0.4173·가스 0.2020·지역난방 0.1500 kgCO2/kWh 적용. "
@@ -99,10 +100,10 @@ def page_rebuild_energy(inp=None):
     c = st.columns(3)
     rh = c[0].selectbox("난방방식 기준", HEAT_OPTS, index=2, format_func=lambda h: re_.HEAT_LABEL[h], key="re.rh")
     rd = c[1].selectbox("준공 연대(표)", re_.DECADES, index=0, format_func=lambda x: re_.DEC_LABEL[x], key="re.rd")
-    rt = re_.region_table(rd, rh, corr, m)
+    rt = re_.region_table(rd, rh, corr, ratio, m)
     st.dataframe(rt.style.format({c: "{:,.0f}" for c in rt.columns if c != "구"}), width="stretch", hide_index=True)
     st.caption("구 × 항목 기대 비용(원/㎡·년).")
-    rc = re_.region_compare(rh, corr, m)
+    rc = re_.region_compare(rh, corr, ratio, m)
     fig = go.Figure()
     for col, color in zip(rc.columns[1:], ["#B71C1C", "#F9A825", "#2E7D32"]):
         fig.add_bar(x=rc["구"], y=rc[col], name=col, marker_color=color)
@@ -138,4 +139,5 @@ def page_rebuild_energy(inp=None):
             "- 재건축 후 값은 '같은 구의 2010년 이후 준공 단지 평균'으로, 신축 설계·설비를 반영한 값이 아닙니다.\n"
             "- 공학 교차검증의 저감률은 편집 가능한 예시이며 수도권 264개 단지 연구(koreascience JAKO201610235351582) 등을 근거로 한 가정입니다.\n"
             "- **스크리닝 추정**이며 투자·설계·법률 자문이 아닙니다.")
+
 

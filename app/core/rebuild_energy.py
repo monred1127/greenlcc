@@ -95,10 +95,6 @@ def _agg_cols(df):
     return out
 
 
-def _item_sum(row_or_df, k):
-    return sum(row_or_df[c] for c, kk in RAW.items() if kk == k)
-
-
 class Model:
     def __init__(self, df=None):
         df = load_df() if df is None else df
@@ -108,6 +104,7 @@ class Model:
         self.base = {}      # (dec, heat) -> {raw_col: 12-array}
         self.gu_f = {}      # (gu, heat) -> {item: factor}
         self.gu_n = {}      # (gu, heat) -> n
+        self._annual_cache = {}
         self._build_base(df)
         self.total_list = df[(df.row_type == "complex_month_total_only")].copy()
         self._build_gu_factors(df)
@@ -123,8 +120,12 @@ class Model:
             self.base[(dec, h)] = {c: fill_months(dict(zip(g.m, g[c]))) for c in RAWCOLS}
 
     def annual_mean(self, dec, h, item):
-        b = self.base[(dec, h)]
-        return float(sum(b[c].mean() for c, k in RAW.items() if k == item))
+        key = (dec, h, item)
+        v = self._annual_cache.get(key)
+        if v is None:
+            b = self.base[(dec, h)]
+            v = self._annual_cache[key] = float(sum(b[c].mean() for c, k in RAW.items() if k == item))
+        return v
 
     # ---- 구 계수
     def _build_gu_factors(self, df):
@@ -175,7 +176,7 @@ class Model:
               & t.approval_decade.isin(DECADES) & t.gu.notna()]
         self.ols_gus = sorted(t.gu.unique())
         self.ols_n = len(t)
-        X = np.array([self._xrow(r.gu, r.approval_decade, r.heating_type, r.mgmt_area_m2) for r in t.itertuples()])
+        X = self._xmat(t.gu.values, t.approval_decade.values, t.heating_type.values, t.mgmt_area_m2.values)
         y = np.log(t.total_mgmt_fee_per_m2.values)
         beta, *_ = np.linalg.lstsq(X, y, rcond=None)
         self.beta = beta
@@ -186,6 +187,16 @@ class Model:
         self.ols_mape = float(np.mean(np.abs(np.exp(pred) - actual) / actual) * 100)
         self.ols_names = (["const"] + [f"gu:{g}" for g in self.ols_gus[1:]] + [f"dec:{d}" for d in DECADES[1:]]
                           + [f"heat:{h}" for h in HEATS[1:]] + ["log_area"])
+
+    def _xmat(self, gu, dec, heat, area):
+        """설계행렬(벡터화). _xrow 와 같은 열 순서: 상수, 구(첫 구 제외), 연대(첫 연대 제외), 난방(첫 방식 제외), log(면적)."""
+        gu, dec, heat = np.asarray(gu), np.asarray(dec), np.asarray(heat)
+        cols = [np.ones(len(gu))]
+        cols += [(gu == g).astype(float) for g in self.ols_gus[1:]]
+        cols += [(dec == d).astype(float) for d in DECADES[1:]]
+        cols += [(heat == h).astype(float) for h in HEATS[1:]]
+        cols.append(np.log(np.maximum(np.asarray(area, dtype=float), 1.0)))
+        return np.column_stack(cols)
 
     def _xrow(self, gu, dec, heat, area):
         x = [1.0]
@@ -293,6 +304,8 @@ def rebuild_savings(gu, year, heat, post_heat, households, unit_area, discount=N
     discount = ec["discount"] if discount is None else discount
     years = ec["years"] if years is None else years
     escalation = ec["energy_escalation"] if escalation is None else escalation
+    if discount <= -1:
+        raise ValueError("할인율은 -100%보다 커야 합니다.")
     b = m.predict(gu, year, heat, indiv_corr, ratio)
     a = m.predict(gu, DEC_YEAR["2010+"], post_heat, indiv_corr, ratio)
     eng = engineering_after(b["annual"], b["decade"], d)
@@ -319,32 +332,54 @@ def rebuild_savings(gu, year, heat, post_heat, households, unit_area, discount=N
 
 
 # ---------------------------------------------------------------- 구 비교
-def region_table(decade, heat, indiv_corr=None, m=None):
-    m = m or model()
+def region_table(decade, heat, indiv_corr=None, ratio=None, m=None):
+    if m is None or m is model():  # 기본 모형이면 캐시(화면 재실행마다 25구 x 예측을 반복하지 않음)
+        return _region_table_cached(decade, heat, indiv_corr, ratio).copy()
+    return _region_table(decade, heat, indiv_corr, ratio, m)
+
+
+@lru_cache(maxsize=64)
+def _region_table_cached(decade, heat, indiv_corr, ratio):
+    return _region_table(decade, heat, indiv_corr, ratio, model())
+
+
+def _region_table(decade, heat, indiv_corr, ratio, m):
     rows = []
     for gu in m.gus:
-        p = m.predict(gu, DEC_YEAR[decade], heat, indiv_corr)
+        p = m.predict(gu, DEC_YEAR[decade], heat, indiv_corr, ratio)
         rows.append({"구": gu, **{k: p["annual"][k] for k in ITEMS + ["열에너지", "합계"]}})
     return pd.DataFrame(rows)
 
 
-def region_compare(heat, indiv_corr=None, m=None):
+def region_compare(heat, indiv_corr=None, ratio=None, m=None):
     """구 x (1990년 이전, 1990년대, 2010+) 합계(원/㎡·년), 구 순서는 1990년 이전 큰 순."""
     m = m or model()
     out = pd.DataFrame({"구": m.gus})
     for dec in ("pre1990", "1990s", "2010+"):
-        out[DEC_LABEL[dec]] = region_table(dec, heat, indiv_corr, m)["합계"].values
+        out[DEC_LABEL[dec]] = region_table(dec, heat, indiv_corr, ratio, m)["합계"].values
     return out.sort_values(DEC_LABEL["pre1990"], ascending=False).reset_index(drop=True)
 
 
 # ---------------------------------------------------------------- 검증 (14개 단지)
 def validate(m=None, exclude_bad_area=True):
+    """_validate 의 캐시 래퍼(기본 모형만). 표를 복사해 돌려준다."""
+    if m is None or m is model():
+        t, met = _validate_cached(exclude_bad_area)
+        return t.copy(), met.copy()
+    return _validate(m, exclude_bad_area)
+
+
+@lru_cache(maxsize=2)
+def _validate_cached(exclude_bad_area):
+    return _validate(model(), exclude_bad_area)
+
+
+def _validate(m, exclude_bad_area):
     """complex_month 14개 단지의 1~9월 항목별 실제(원/㎡·월 평균) vs 모형(관리비 청구분 기준, 개별 보정 끔).
     - 원자료 하위항목(예: 세대 전기)이 전 기간 0이면 '미보고'로 보고, 모형에서도 그 하위항목을 뺌
       (집계 평균이 보고한 단지만의 평균이기 때문).
     - exclude_bad_area: 세대당 전용면적이 40㎡ 미만(면적 오류 의심)인 단지 제외.
     반환: (단지표, 항목별 지표 DataFrame)."""
-    m = m or model()
     cm = m.df[m.df.row_type == "complex_month"].copy()
     cm["mon"] = cm.ym.str[-2:].astype(int)
     cm = cm[(cm.mon <= 9) & (cm.mgmt_area_m2 > 0)]
@@ -377,6 +412,9 @@ def validate(m=None, exclude_bad_area=True):
         recs.append(rec)
     tab = pd.DataFrame(recs)
     rows = []
+    if tab.empty:
+        return tab, pd.DataFrame([{"항목": k, "MAPE(%)": float("nan"), "표본(실제>=20원)": 0, "WAPE(%)": float("nan"),
+                                   "평균 실제": float("nan"), "평균 모형": float("nan")} for k in ITEMS + ["열에너지"]])
     for k in ITEMS + ["열에너지"]:
         a, p = tab[f"{k}_실제"].values, tab[f"{k}_모형"].values
         ok = a >= 20

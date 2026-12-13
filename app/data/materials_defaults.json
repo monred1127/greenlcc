@@ -106,7 +106,6 @@
   },
   "boq": {
     "steel_density_t_per_m3": 7.85,
-    "rebar_hd_to_t": true,
     "keywords": {
       "rebar": ["철근", "이형철근", "rebar", "reinforc", "sd400", "sd500", "hd10", "hd13", "hd16", "hd19", "hd22", "hd25"],
       "section": ["형강", "h형강", "h-beam", "hbeam", "i-beam", "steel section", "structural steel", "steel, structural", "ss275", "ss400", "a992", "철골", "steel"],

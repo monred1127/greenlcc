@@ -261,7 +261,11 @@ def test_v44_facility_charge_and_peak():
     kw = fs.capacity_kw(p)
     ehp = fs.get_system(p, "ehp")
     c = fs.v44()["cop_curves"]["ashp"]
-    assert abs(fs.elec_peak_kw(p, ehp) - kw / (c["cop_lo"] * c["defrost_factor"])) < 1e-9   # 난방 -7℃ 설계점이 피크
+    # 난방 -7℃ 설계점이 피크: 곡선 모양을 계절 COP(heat_eff)로 정규화한 설계 COP (v4.5)
+    import numpy as np
+    shape = np.array([fs.ashp_cop(x) for x in p["climate"]["tm"]]); w = np.array(p["weights"]["heat"])
+    scop = w.sum() / (w / shape).sum()
+    assert abs(fs.elec_peak_kw(p, ehp) - kw / (c["cop_lo"] * c["defrost_factor"] * ehp["heat_eff"] / scop)) < 1e-9
     cur_pk = fs.elec_peak_kw(p, fs.get_system(p, "gas_boiler"))
     assert abs(cur_pk - kw / 3.5) < 1e-9                                                     # 가스보일러는 냉방 전력만
     r = fs.evaluate(p, "ehp", NORMAL)
@@ -321,6 +325,113 @@ def test_v44_sources_recorded():
         assert V[k].get("source") or V[k].get("residential", {}).get("source") or V[k].get("checked")
     info = fs.emission_info()
     assert "0.4173" in info["source"] and info["factors"]["elec"] == 0.4173
+
+
+# ----------------------------------------------------------------- v4.5 검토 추가 테스트
+def test_v45_ashp_heat_eff_is_live_in_monthly_mode():
+    """월별 모드에서 EHP 난방 COP 입력(heat_eff)이 무시되던 문제: 부하가중 계절 COP가 입력값이 되어야 한다."""
+    p = tar()
+    ehp = fs.get_system(p, "ehp")
+    assert abs(fs.seasonal_cop(p, ehp, "heat") - ehp["heat_eff"]) < 1e-9
+    e0 = sum(fs.energy_monthly(p, ehp, fs.loads_kwh(p))["elec"])
+    ehp["heat_eff"] = 4.0
+    assert abs(fs.seasonal_cop(p, ehp, "heat") - 4.0) < 1e-9
+    assert sum(fs.energy_monthly(p, ehp, fs.loads_kwh(p))["elec"]) < e0
+    # COP 배수(cop_scale)도 계절 COP에 그대로 반영
+    q = fs.set_lever(p, "cop", 0.9)
+    assert abs(fs.seasonal_cop(q, ehp, "heat") - 4.0 * 0.9) < 1e-9
+    # 겨울 COP < 봄 COP 모양은 유지
+    C = fs.monthly_cops(p, ehp)["heat"]
+    assert C[0] < C[4]
+
+
+def test_v45_hybrid_share_none_and_peak_sum():
+    p = tar()
+    hy = fs.get_system(p, "hybrid")
+    hy["hybrid_share"] = None
+    assert fs.monthly_cops(p, hy)["heat"][0] == hy["heat_eff"]       # 예외 없이 공유 0 처리
+    assert sum(fs.energy_monthly(p, hy, fs.loads_kwh(p))["gas"]) > 0
+    # 전기 난방 + 전기 보조열원이 함께 있으면 두 전기 피크는 합산(동시 운전)
+    s = dict(fs.get_system(p, "ehp"), hybrid_fuel="elec", hybrid_share=0.4, cool_fuel="gas", cool_eff=0.9)
+    kw = fs.capacity_kw(p)
+    p["cop_mode"] = "seasonal"
+    want = kw * 0.6 / (s["heat_eff"] * 1.0) + kw * 0.4 / s["hybrid_eff"]
+    assert abs(fs.elec_peak_kw(p, s) - want) < 1e-9
+
+
+def test_v45_resi_tiers_per_household_not_whole_building():
+    """누진제는 세대 단위: 같은 세대당 사용량이면 세대수가 10배일 때 요금도 정확히 10배, 건물 합산 kWh로 구간을 잡지 않는다."""
+    p1, p10 = tar(), tar()
+    p1["area"], p10["area"] = 100.0, 1000.0
+    assert fs.households(p1) == 1 and fs.households(p10) == 10
+    b1 = fs.elec_bill(p1, [300.0] * 12, 0.0)
+    b10 = fs.elec_bill(p10, [3000.0] * 12, 0.0)
+    s1, s10 = fs.elec_bill(p1, [100.0] * 12, 0.0), fs.elec_bill(p10, [1000.0] * 12, 0.0)
+    assert abs(s10 - 10 * s1) < 1e-6
+    assert abs(b10 - 10 * b1) < 1e-6
+    # 건물 합산(3250+250*10 kWh)으로 구간을 잡았다면 훨씬 비쌌을 것
+    t = fs.tariff.tariff_data("KR")["electricity"]["residential_low"]
+    whole = sum(fs.tariff.kr_resi_month(t, 250 * 10 + 1000, m) - fs.tariff.kr_resi_month(t, 250 * 10, m) for m in range(12)) * 1.127
+    assert whole > 1.3 * s10
+
+
+def test_v45_breakeven_price_ratio_uses_effective_prices():
+    p = tar()
+    b = fs.breakeven_gas(p, "ehp")
+    cur, cand = fs.base_evals(p, "ehp")
+    pg = cur["energy_cost_by_fuel"]["gas"] / cur["energy_kwh"]["gas"]
+    pe = cand["energy_cost_by_fuel"]["elec"] / cand["energy_kwh"]["elec"]
+    assert abs(b["base_price_ratio"] - pg / pe) < 1e-12 and abs(b["price_ratio"] - b["gas_mult"] * pg / pe) < 1e-12
+    assert pe > p["prices"]["elec"]            # 누진·세금 포함 실효 전기단가는 평균 단가 입력(150)보다 높음
+    b2 = fs.breakeven_gas(p, "ehp", 1.2, evals=(cur, cand))
+    assert abs(b2["price_ratio"] - b2["gas_mult"] * pg / (1.2 * pe)) < 1e-12
+    # 평균 단가 모드에서는 입력 단가 비율과 같다
+    q = base()
+    bq = fs.breakeven_gas(q, "ehp")
+    assert abs(bq["base_price_ratio"] - q["prices"]["gas"] / q["prices"]["elec"]) < 1e-12
+
+
+def test_v45_edge_inputs():
+    for years in (1, 2, 30):
+        for disc in (0.0, 0.04):
+            p = tar()
+            p["years"], p["discount"] = years, disc
+            rows = fs.run_all(p)
+            for e in rows:
+                for k in ("lcc", "lcc_c", "capex_net", "pv_repl", "pv_resid", "annual_cost"):
+                    assert e[k] == e[k] and abs(e[k]) < 1e13, (years, disc, e["id"], k)
+                assert e["pv_resid"] >= 0 and e["pv_repl"] >= 0
+    p = tar()
+    p["area"] = 1.0   # 아주 작은 면적
+    rows = fs.run_all(p)
+    assert all(e["lcc_c"] == e["lcc_c"] for e in rows)
+    p["area"] = 0.0
+    rows = fs.run_all(p)
+    assert all(e["lcc_c"] == e["lcc_c"] and e["energy_cost"] == 0.0 for e in rows)
+    p["loads"] = {"heat": 0.0, "cool": 0.0, "dhw": 0.0}
+    p["area"] = 1000.0
+    fs.breakeven_gas(p, "ehp")          # 부하 0이어도 예외 없음
+    assert all(e["energy_cost"] == 0.0 for e in fs.run_all(p))
+
+
+def test_v45_set_lever_does_not_mutate_and_mc_seed():
+    import copy
+    p = tar()
+    snap = copy.deepcopy(p)
+    for name in fs.LEVERS + ("leak",):
+        fs.set_lever(p, name, 1.37)
+    assert p == snap                                       # 얕은 복사 최적화가 원본을 바꾸지 않음
+    m1, m2 = fs.monte_carlo(p, n=30, seed=11), fs.monte_carlo(p, n=30, seed=11)
+    assert m1 == m2 and p == snap
+    assert fs.monte_carlo(p, n=30, seed=12) != m1
+
+
+def test_v45_district_mcal_and_gas_mj():
+    """지역난방 Mcal 환산(1 Mcal=1.163 kWh), 가스 MJ 환산(1 kWh=3.6 MJ)이 JSON 값과 같은 단위인지."""
+    V = fs.v44()
+    assert abs(V["district"]["residential"]["kwh_per_mcal"] * V["district"]["residential"]["mcal_per_kwh"] - 1.0) < 1e-3
+    assert abs(V["district"]["residential"]["kwh_per_mcal"] - 4.186 / 3.6) < 2e-3
+    assert V["gas"]["mj_per_kwh"] == 3.6
 
 
 if __name__ == "__main__":

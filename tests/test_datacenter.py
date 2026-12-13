@@ -269,6 +269,42 @@ def test_uncertainty_ranges():
     assert dc.run_all(p, with_uncertainty=False)["uncertainty"] is None
 
 
+def test_uncertainty_brackets_user_inputs():
+    # v4.5: 낮음/높음 절대 범위(0.5~0.9 등)가 사용자 입력 밖이면 낮음<=기준<=높음이 깨지던 문제
+    p = base(util=1.0, other_loss=0.20, grid_factor=0.50)
+    R = dc.run_all(p)
+    for u in R["uncertainty"]["oat"]:
+        assert u["낮음"] <= u["기준"] + 1e-12 <= u["높음"] + 2e-12, u["key"]
+        assert u["전기료_낮음"] <= R["selected"]["cost_eok"] + 1e-9 <= u["전기료_높음"] + 2e-9, u["key"]
+        assert u["탄소_낮음"] <= R["selected"]["carbon_t"] + 1e-6 <= u["탄소_높음"] + 2e-6, u["key"]
+    cb = R["uncertainty"]["combined"]
+    assert cb["낮음"]["cost_eok"] <= cb["기준"]["cost_eok"] <= cb["높음"]["cost_eok"]
+    assert cb["낮음"]["pue"] <= cb["기준"]["pue"] <= cb["높음"]["pue"]
+
+
+def test_flat_tariff_honors_tariff_scale():
+    # v4.5: 단일단가(수동) 모드에서 불확실성의 '전기요금 단가 배율'이 죽은 입력이던 문제
+    o = _opt("a", 0.4, 0.4, 0.1)
+    a = dc.eval_cooling(o, base(tariff_mode="flat", tariff=100.0))
+    b = dc.eval_cooling(o, base(tariff_mode="flat", tariff=100.0, tariff_scale=1.1))
+    assert abs(b["cost_eok"] / a["cost_eok"] - 1.1) < 1e-12 and abs(b["avg_won_kwh"] - 110.0) < 1e-9
+    U = dc.run_all(base(tariff_mode="flat"))["uncertainty"]["oat"]
+    t = next(u for u in U if u["key"] == "tariff_scale")
+    assert t["전기료_낮음"] < t["전기료_높음"]
+
+
+def test_wet_bulb_domain_and_rate_cache():
+    # 습구온도: 입력 영역(-20~50℃, RH 5~99%) 밖에서도 유한하고 건구 이하
+    t, rh = np.meshgrid(np.arange(-40, 61, 5.0), np.array([0.0, 5, 50, 99, 100, 120]))
+    tw = dc.wet_bulb(t, rh)
+    assert np.isfinite(tw).all() and (tw <= t + 1e-12).all()
+    # 시간별 요금 배열은 캐시되어 같은 객체를 돌려주되 수정 불가(캐시 오염 방지)
+    a, b = dc.rate_hourly("hvA_opt2"), dc.rate_hourly("hvA_opt2")
+    assert a is b and not a.flags.writeable
+    scaled = dc.rate_hourly("hvA_opt2") * 1.1
+    assert abs(dc.rate_hourly("hvA_opt2")[0] * 1.1 - scaled[0]) < 1e-12
+
+
 def test_run_all_defaults_and_csv():
     R = dc.run_all(dc.default_inputs())
     assert R["recommended"]["id"] in ("dlc", "dlc_evap", "immersion")

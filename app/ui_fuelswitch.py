@@ -1,4 +1,7 @@
 """화면: 🔥 에너지비용 충격·연료전환 LCC (스크리닝)."""
+import json
+import math
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -9,6 +12,30 @@ SYS_COLS = ["id", "name", "heat_fuel", "heat_eff", "hybrid_fuel", "hybrid_eff", 
             "cool_fuel", "cool_eff", "capex_per_kw", "life", "maint_pct", "refrigerant", "charge_kg_per_kw", "gwp",
             "leak_pct", "subsidy_eligible"]
 FUEL_LABEL = {"gas": "도시가스", "elec": "전기", "district": "지역난방"}
+
+
+def _jd(o):
+    return o.item() if hasattr(o, "item") else str(o)
+
+
+def _pkey(p):
+    """입력 사전 -> 캐시 키(JSON 문자열). st.cache_data 가 해시 가능한 인자만 받으므로 문자열로 직렬화."""
+    return json.dumps(p, sort_keys=True, default=_jd)
+
+
+@st.cache_data(show_spinner=False, max_entries=16)
+def _run_all_c(pk):
+    return fs.run_all(json.loads(pk))
+
+
+@st.cache_data(show_spinner=False, max_entries=16)
+def _sens_c(pk, sk):
+    return fs.sensitivity(json.loads(pk), scen=json.loads(sk))
+
+
+@st.cache_data(show_spinner=False, max_entries=16)
+def _mc_c(pk, sk, n):
+    return fs.monte_carlo(json.loads(pk), n=n, scen=json.loads(sk))
 
 
 def _won(v):
@@ -45,7 +72,12 @@ def _systems_editor(D, systems0):
     notes = {s["id"]: s.get("note", "") for s in D["systems"]}
     models = {s["id"]: s.get("cop_model") for s in D["systems"]}
     systems = []
+    base_sys = {s["id"]: s for s in systems0}
     for rec in ed.to_dict("records"):
+        for k, v in list(rec.items()):      # 셀을 지워 NaN/None 이 된 숫자 칸은 직전 값으로 되돌림(0 나눗셈·NaN 전파 방지)
+            if k in base_sys[rec["id"]] and isinstance(base_sys[rec["id"]][k], (int, float)) and not isinstance(base_sys[rec["id"]][k], bool):
+                if v is None or (isinstance(v, float) and math.isnan(v)):
+                    rec[k] = base_sys[rec["id"]][k]
         rec["cop_model"] = models.get(rec["id"])
         rec["subsidy_eligible"] = bool(rec["subsidy_eligible"])
         rec["life"] = max(1, int(rec["life"]))
@@ -139,7 +171,7 @@ def _inputs(inp=None):
         e = D["economics"]
         c = st.columns(4)
         p["years"] = int(c[0].number_input("분석기간(년)", value=int(e["years"]), min_value=5, max_value=50, step=1, key="fsw.yr"))
-        p["discount"] = c[1].number_input("할인율(%)", value=e["discount"] * 100, step=0.5, key="fsw.dr") / 100
+        p["discount"] = c[1].number_input("할인율(%)", value=e["discount"] * 100, min_value=-50.0, max_value=100.0, step=0.5, key="fsw.dr") / 100
         p["infl"] = c[2].number_input("물가상승률(%)", value=e["infl"] * 100, step=0.5, key="fsw.if") / 100
         p["energy_esc"] = c[3].number_input("에너지가격 상승률(%/년)", value=e["energy_esc"] * 100, step=0.5, key="fsw.ee") / 100
         c = st.columns(4)
@@ -172,7 +204,8 @@ def page_fuelswitch(inp=None):
     if not p["candidates"]:
         st.info("후보 설비를 하나 이상 선택하세요.")
         return
-    rows = fs.run_all(p)
+    pk = _pkey(p)
+    rows = _run_all_c(pk)
     scen_labels = [s["label"] for s in p["scenarios"]]
     sc_by_label = {s["label"]: s for s in p["scenarios"]}
 
@@ -218,11 +251,14 @@ def page_fuelswitch(inp=None):
                       yaxis_title="전기 가격 변화(평시 대비)", height=420, margin=dict(t=50))
     st.plotly_chart(fig, use_container_width=True)
     st.caption("지도는 평시 가격 기준에서 가스·전기 가격을 각각 바꾼 격자이며 지역난방 가격은 평시로 고정, 냉방부하 배수는 위에서 고른 시나리오를 따릅니다.")
-    be = []
+    be, base_ratio = [], {}
     for c_id in p["candidates"]:
         row = {"후보": names[c_id]}
+        ev = fs.base_evals(p, c_id, sc_by_label[tab])
         for em in (1.0, 1.2):
-            b = fs.breakeven_gas(p, c_id, em, sc_by_label[tab])
+            b = fs.breakeven_gas(p, c_id, em, sc_by_label[tab], evals=ev)
+            if b is not None:
+                base_ratio[c_id] = b["base_price_ratio"]
             key = f"전기 {int(round((em - 1) * 100)):+d}%"
             if b is None:
                 row[f"{key}: 손익분기 가스 변화"], row[f"{key}: 가스/전기 단가비"] = "-", "-"
@@ -232,11 +268,13 @@ def page_fuelswitch(inp=None):
         be.append(row)
     st.markdown("**손익분기 가스 가격** (이 값 이상/이하에서 후보로 전환하는 편이 유리, 탄소비용 포함)")
     st.dataframe(pd.DataFrame(be), hide_index=True, use_container_width=True)
-    st.caption(f"현재 단가비(가스/전기) = {p['prices']['gas'] / p['prices']['elec']:.2f}. 음수 변화율은 현재 가격에서도 이미 전환이 유리하다는 뜻입니다.")
+    ratio0 = base_ratio.get(cid, p["prices"]["gas"] / p["prices"]["elec"])
+    st.caption(f"현재 단가비(가스/전기, 실효단가 기준: 가스=현재설비, 전기={names[cid]}) = {ratio0:.2f}. 음수 변화율은 현재 가격에서도 이미 전환이 유리하다는 뜻입니다.")
 
     st.subheader("3. 불확실성: 입력이 흔들리면 순위가 바뀌는가")
     sc_norm = {"gas": 1.0, "elec": 1.0, "district": 1.0, "cooling_load": 1.0}
-    sens = fs.sensitivity(p, scen=sc_norm)
+    sk = _pkey(sc_norm)
+    sens = _sens_c(pk, sk)
     best_c = sens["best_cand"]
     st.caption(f"평시 기준 1위: {names[sens['base'][0][0]]}. 아래는 가스·전기 가격, 히트펌프 COP, 설치비, 할인율을 한 번에 하나씩 저/고 값으로 바꾼 결과입니다 "
                f"(범위는 모두 예시값: {fs.v44()['uncertainty']['note']}).")
@@ -260,7 +298,7 @@ def page_fuelswitch(inp=None):
     fig.update_layout(barmode="overlay", title=f"토네이도: ΔLCC = {names[best_c]} - {names[p['current']]} (억원, 0 이하면 전환 유리)", height=320, margin=dict(t=45))
     st.plotly_chart(fig, use_container_width=True)
     n_mc = st.slider("동시 변동 몬테카를로 횟수", 50, 500, 150, 50, key="fsw.mc")
-    mc = fs.monte_carlo(p, n=n_mc, scen=sc_norm)
+    mc = _mc_c(pk, sk, n_mc)
     mdf = pd.DataFrame([{"설비": names[i], "1위 확률": f"{mc['win_share'].get(i, 0) * 100:.0f}%",
                          "LCC P10(억원)": round(v[0] / 1e8, 2), "P50": round(v[1] / 1e8, 2), "P90": round(v[2] / 1e8, 2)}
                         for i, v in sorted(mc["lcc_pct"].items(), key=lambda kv: kv[1][1])])

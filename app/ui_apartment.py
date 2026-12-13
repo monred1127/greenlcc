@@ -5,6 +5,12 @@ import streamlit as st
 
 from core import apartment as apt
 
+@st.cache_data(show_spinner=False, max_entries=32)
+def _run_all(p):
+    """run_all 결과 캐시: 입력 dict 가 같으면(다운로드 등 입력과 무관한 재실행) 다시 계산하지 않는다."""
+    return apt.run_all(p)
+
+
 COL = {"keep": "#546E7A", "remodel": "#EF6C00", "rebuild": "#2E7D32"}
 
 
@@ -26,15 +32,16 @@ def _inputs():
         c = st.columns(4)
         p["completion_year"] = int(_n("준공연도", "cy", 1992, step=1, min_value=1950, max_value=p["base_year"]))
         p["households"] = int(_n("세대수", "hh", 1000, step=10, min_value=10))
-        p["unit_area"] = _n("세대당 전용면적(㎡)", "ua", 59.0, step=1.0, min_value=20.0)
-        p["floors"] = int(_n("층수", "fl", 15, step=1, min_value=1))
+        p["unit_area"] = _n("세대당 전용면적(㎡, 분양가·충당금 기준)", "ua", 59.0, step=1.0, min_value=20.0)
+        p["floors"] = int(_n("층수(참고용, 계산에 미반영)", "fl", 15, step=1, min_value=1))
         c = st.columns(4)
         p["far_now"] = _n("현재 용적률(%)", "fn", 200.0, step=5.0, min_value=50.0)
         p["far_allowed"] = _n("허용 용적률(%)", "fa", 300.0, step=5.0, min_value=50.0)
         p["site_share"] = _n("대지지분(㎡/세대)", "ss", 30.0, step=1.0, min_value=1.0)
         p["structure"] = c[3].selectbox("구조", ["벽식", "라멘", "무량판"], key="apt.st")
         c = st.columns(4)
-        auto_rl = apt.remaining_life(dict(p, remaining_life=None))
+        g0 = st.session_state.get("apt.sg", "미입력")          # ②의 안전진단 등급(아래에서 선택)을 반영한 자동 잔여수명
+        auto_rl = apt.remaining_life(dict(p, remaining_life=None, safety_grade=None if g0 == "미입력" else g0))
         rl = c[0].number_input(f"잔여 내용연수(년, 0=자동 {auto_rl})", value=0, step=1, min_value=0, key="apt.rl",
                                help="자동 = 설계수명(벽식 50, 라멘·무량판 60) - 경과연수. 분석기간 안에 끝나면 유지안에 강제 재건축을 넣습니다.")
         p["remaining_life"] = int(rl) if rl else None
@@ -64,7 +71,7 @@ def _inputs():
     with st.expander("④ 경제 가정"):
         c = st.columns(3)
         p["years"] = int(c[0].number_input("분석기간(년)", value=40, step=5, min_value=10, max_value=60, key="apt.yr"))
-        p["discount"] = c[1].number_input("할인율(%)", value=3.0, step=0.5, key="apt.dr") / 100
+        p["discount"] = c[1].number_input("할인율(%)", value=3.0, step=0.5, min_value=-5.0, max_value=30.0, key="apt.dr") / 100
         p["infl"] = c[2].number_input("공사비 물가상승률(%)", value=2.5, step=0.5, key="apt.if") / 100
         c = st.columns(3)
         p["opex_growth"] = c[0].number_input("관리·에너지비 상승률(%)", value=2.0, step=0.5, key="apt.og") / 100
@@ -72,9 +79,9 @@ def _inputs():
         p["energy_cost"] = c[2].number_input("에너지비(원/㎡·년, 연면적)", value=14000.0, step=500.0, key="apt.ec")
     with st.expander("⑤ 재건축"):
         c = st.columns(4)
-        p["rebuild_cost_py"] = c[0].number_input("평당 공사비(만원/3.3㎡)", value=900.0, min_value=800.0, max_value=1300.0, step=50.0, key="apt.rc")
-        p["sale_price_py"] = c[1].number_input("일반분양가(만원/3.3㎡)", value=3200.0, step=50.0, key="apt.sp")
-        p["member_price_py"] = c[2].number_input("조합원 분양가(만원/3.3㎡)", value=2900.0, step=50.0, key="apt.mp")
+        p["rebuild_cost_py"] = c[0].number_input("평당 공사비(만원/3.3㎡, 연면적 기준)", value=900.0, min_value=800.0, max_value=1300.0, step=50.0, key="apt.rc")
+        p["sale_price_py"] = c[1].number_input("일반분양가(만원/3.3㎡, 전용면적 기준)", value=3200.0, step=50.0, key="apt.sp")
+        p["member_price_py"] = c[2].number_input("조합원 분양가(만원/3.3㎡, 전용면적 기준)", value=2900.0, step=50.0, key="apt.mp")
         v = c[3].number_input("종전자산 평가액(원/세대, 0=대지지분×토지단가+감가 건물가치로 추정)", value=0.0, step=1e7, format="%.0f", key="apt.pv")
         p["prior_value"] = v or None
         c = st.columns(4)
@@ -109,7 +116,7 @@ def _inputs():
         p["pc_high"] = c2[1].number_input("기여율 초과구간(%)", value=55.0, step=5.0, key="apt.pch")
     with st.expander("⑥ 리모델링"):
         c = st.columns(4)
-        p["remodel_cost_m2"] = c[0].number_input("㎡당 공사비(원)", value=1.8e6, step=1e5, format="%.0f", key="apt.mm")
+        p["remodel_cost_m2"] = c[0].number_input("㎡당 공사비(원, 연면적 기준)", value=1.8e6, step=1e5, format="%.0f", key="apt.mm")
         p["extra_units"] = int(c[1].number_input("증축 세대수(수평/별동, 최대 15%)", value=150, step=10, min_value=0, key="apt.eu"))
         p["remodel_years"] = c[2].number_input("공사기간(년)", value=2.5, step=0.5, key="apt.mry")
         p["remodel_other_pct"] = c[3].number_input("기타사업비(%)", value=15.0, step=1.0, key="apt.mo")
@@ -124,7 +131,7 @@ def page_apartment(inp=None):
     if p["far_allowed"] <= 0 or p["far_now"] <= 0:
         st.error("용적률은 0보다 커야 합니다.")
         return
-    R = apt.run_all(p)
+    R = _run_all(p)
     S, fc, fg, rb = R["scenarios"], R["fund_current"], R["fund_guideline"], R["rebuild"]
 
     for w in R["warnings"]:
@@ -162,11 +169,11 @@ def page_apartment(inp=None):
     c[0].metric("조합원 1인 평균 초과이익", _won(rc["excess_per_member"]), "면제 8천만원 이하면 부담금 0", delta_color="off")
     c[1].metric("1인 평균 부담금(감면 전)", _won(rc["charge_avg"]))
     c[2].metric("내 세대 부담금(감면 후)", _won(rc["charge_hh"]), f"장기보유 감면 {rc['relief']:.0%}", delta_color="off")
-    c[3].metric("단지 부담금 합계", _won(rc["charge_total"]))
+    c[3].metric("단지 부담금 합계(감면 제외)", _won(rc["charge_total"]))
     st.caption(f"초과이익 = 종료시점 {_won(rc['end_total'])} - (개시시점 {_won(rc['start_total'])} + 정상상승분 {_won(rc['normal'])} + 개발비용 {_won(rc['dev_cost'])}) (단지 전체)")
     if p.get("special_on"):
         st.info(f"특례 적용 용적률 {rb['far_applied']:,.0f}%, 공공기여 {rb['public_rate']:.1f}% -> 공공 {rb['public_units']:,}세대 제외, 일반분양 {rb['sale_units']:,}세대")
-    sens = apt.rebuild_sensitivity(p)
+    sens = R["sensitivity"]
     df = pd.DataFrame(sens).pivot(index="cost_py", columns="far", values="contribution") / 1e8
     df.index = [f"{int(i):,}만원/평" for i in df.index]
     df.columns = [f"용적률 {c:g}%" for c in df.columns]
@@ -183,7 +190,7 @@ def page_apartment(inp=None):
                      "잔존가치·자산가치(차감)": (s["pv_by_cat"]["residual"] + s["pv_by_cat"]["asset"]) / 1e4,
                      "내재탄소(tCO2e)": s["embodied_t"], "운영탄소(tCO2e)": s["operational_t"], "총탄소(tCO2e)": s["carbon_t"],
                      "탄소 포함 세대당 총비용(만원)": s["total_with_carbon_hh"] / 1e4,
-                     "갈림길 연도(유지 누적비용 추월)": s["crossover_year"] if s["crossover_year"] else "-"})
+                     "갈림길 연도(유지 누적비용 추월)": str(s["crossover_year"]) if s["crossover_year"] else "-"})
     st.dataframe(pd.DataFrame(rows).style.format({c: "{:,.0f}" for c in ("세대당 NPV(만원)", "수선비", "분담금·공사비", "재초환 부담금", "이주비", "관리·에너지", "잔존가치·자산가치(차감)", "내재탄소(tCO2e)", "운영탄소(tCO2e)", "총탄소(tCO2e)", "탄소 포함 세대당 총비용(만원)")}),
                  hide_index=True, use_container_width=True)
     fig = go.Figure()

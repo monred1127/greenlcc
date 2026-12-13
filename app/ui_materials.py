@@ -1,9 +1,27 @@
-﻿"""화면: 🧱 저탄소 자재·CBAM 비교 — 자재 대안별 내재탄소·원가·탄소가격·CBAM 노출과 탄소 1t 감축비용 (스크리닝용)."""
+"""화면: 🧱 저탄소 자재·CBAM 비교 — 자재 대안별 내재탄소·원가·탄소가격·CBAM 노출과 탄소 1t 감축비용 (스크리닝용)."""
+import hashlib
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 from core import materials as mt
+
+
+@st.cache_data(show_spinner=False, max_entries=8)
+def _parse_upload(raw: bytes, name: str):
+    """업로드 파일 바이트 → 파싱 결과(rerun마다 다시 읽지 않도록 내용·파일명 기준 캐시). 실패는 (None, 메시지)."""
+    try:
+        return mt.parse_boq(mt.read_boq_file(raw, name), mt.defaults()), None
+    except Exception as e:  # noqa: BLE001
+        return None, str(e)
+
+
+@st.cache_data(show_spinner=False, max_entries=16)
+def _uncertainty(p):
+    """OAT 민감도 + 300회 몬테카를로(시드 고정). 입력 dict(p)가 같으면 재계산하지 않는다."""
+    d = mt.defaults()
+    return mt.sensitivity(p, p["selection"], d), mt.monte_carlo_ranking(p, p["selection"], d)
 
 
 def _won(v):
@@ -19,7 +37,7 @@ def _boq_table(d, items):
     st.caption("물량표(편집 가능). 연면적 × 대표 원단위 예시로 채울 수도 있고, 구조 물량산출서 값을 직접 넣어도 됩니다.")
     if "mat.boq" not in st.session_state:
         st.session_state["mat.boq"] = mt.quickfill(10000, "apartment_rc", d)
-        st.session_state["mat.ver"] = 0
+    st.session_state.setdefault("mat.ver", 0)
     c = st.columns([1, 1, 1, 1])
     gfa = c[0].number_input("연면적(㎡)", value=10000.0, step=500.0, min_value=1.0, key="mat.gfa")
     qf = d["quickfill"]
@@ -31,10 +49,10 @@ def _boq_table(d, items):
     _boq_upload(d, items)
     cur = st.session_state["mat.boq"]
     df = pd.DataFrame([{"품목": it["name"], "단위": it["unit"], "수량": float(cur.get(it["id"], 0.0))} for it in items])
-    ed = st.data_editor(df, hide_index=True, use_container_width=True, disabled=["품목", "단위"],
+    ed = st.data_editor(df, hide_index=True, width="stretch", disabled=["품목", "단위"],
                         column_config={"수량": st.column_config.NumberColumn("수량", min_value=0.0, format="%.1f")},
                         key=f"mat.boq_ed.{st.session_state['mat.ver']}")
-    return {it["id"]: float(q or 0) for it, q in zip(items, ed["수량"])}
+    return {it["id"]: max(0.0, mt._num(q) or 0.0) for it, q in zip(items, ed["수량"])}   # 빈칸(NaN)은 0
 
 
 def _boq_upload(d, items):
@@ -43,27 +61,28 @@ def _boq_upload(d, items):
                           help="(a) 일반 내역서: 품명, 규격, 단위, 수량 열. (b) Revit Material Takeoff: 'Material: Name', 'Material: Volume', 'Material: Area' 열.")
     if up is None:
         return
-    try:
-        df = mt.read_boq_file(up, up.name)
-        res = mt.parse_boq(df, d)
-    except Exception as e:  # noqa: BLE001
-        st.error(f"파일을 읽지 못했습니다: {e}")
+    raw = up.getvalue()
+    res, err = _parse_upload(raw, up.name)
+    if res is None:
+        st.error(f"파일을 읽지 못했습니다: {err}")
         return
+    sig = hashlib.md5(raw).hexdigest()[:8]
     if res["format"] == "unknown":
         st.error("인식 가능한 열이 없습니다. '품명/규격/단위/수량' 또는 'Material: Name/Volume/Area' 열이 필요합니다.")
         return
-    st.caption(f"인식 형식: {'Revit 자재 물량표' if res['format'] == 'revit' else '일반 내역서'} · 매핑 {len(res['mapped'])}행 · 미매핑 {len(res['unmapped'])}행")
+    st.caption(f"인식 형식: {'Revit 자재 물량표' if res['format'] == 'revit' else '일반 내역서'} · 매핑 {len(res['mapped'])}행 · 미매핑 {len(res['unmapped'])}행"
+               + (f" · 소계/합계 {len(res['skipped'])}행 제외(이중 계상 방지)" if res.get("skipped") else ""))
     if res["mapped"]:
         st.dataframe(pd.DataFrame(res["mapped"]).assign(품목=lambda x: x["item_id"].map({i["id"]: i["name"] for i in items}))
-                     .drop(columns=["item_id"]), hide_index=True, use_container_width=True)
+                     .drop(columns=["item_id"]), hide_index=True, width="stretch")
     assign = {}
     if res["unmapped"]:
         st.markdown("**미매핑 행** - 품목을 지정하면 반영됩니다(단위가 맞지 않으면 제외, ㎥→t는 강재 밀도 7.85 적용).")
         names = {"": "(제외)"} | {i["id"]: i["name"] for i in items}
         un = pd.DataFrame(res["unmapped"])[["row", "원본명", "규격", "단위", "수량", "비고"]].assign(지정="")
-        ed = st.data_editor(un, hide_index=True, use_container_width=True, disabled=["row", "원본명", "규격", "단위", "수량", "비고"],
+        ed = st.data_editor(un, hide_index=True, width="stretch", disabled=["row", "원본명", "규격", "단위", "수량", "비고"],
                             column_config={"지정": st.column_config.SelectboxColumn("품목 지정", options=list(names), required=True)},
-                            key="mat.unmapped_ed")
+                            key=f"mat.unmapped_ed.{sig}")
         # selectbox 표시는 ID지만 아래 안내로 보충
         st.caption("지정 값: " + ", ".join(f"{k}={v}" for k, v in names.items() if k))
         assign = {int(r["row"]): r["지정"] for _, r in ed.iterrows() if r["지정"]}
@@ -87,7 +106,7 @@ def page_materials(inp=None):
 
     with st.expander("② 자재 대안표 (원단위·단가 편집 가능; 첫 줄 = 기준안)"):
         st.caption("kgCO2e/단위, 단가(원/단위). 비고 열에 출처·조회일(2026-12-12)이 있고 '예시값(출처 미확인)'은 공개 출처를 찾지 못한 값입니다. 직접 편집해 EPD·조달청 값으로 교체하세요.")
-        ed = st.data_editor(pd.DataFrame(mt.alt_rows(p["items"])), hide_index=True, use_container_width=True,
+        ed = st.data_editor(pd.DataFrame(mt.alt_rows(p["items"])), hide_index=True, width="stretch",
                             disabled=["item_id", "품목", "alt_id"], key="mat.alt_ed",
                             column_config={"item_id": None, "alt_id": None,
                                            "kg_per_unit": st.column_config.NumberColumn("kgCO2e/단위", min_value=0.0, format="%.1f"),
@@ -161,7 +180,7 @@ def page_materials(inp=None):
     st.subheader("1. 기준안 대비 선택 패키지")
     c = st.columns(4)
     c[0].metric("기준안 내재탄소(tCO2e)", f"{b['total_t']:,.0f}", f"A1-A3 {b['a13_t']:,.0f} + A4 {b['a4_t']:,.1f}", delta_color="off")
-    c[1].metric("패키지 내재탄소(tCO2e)", f"{pk['총 내재탄소(tCO2e)']:,.0f}", f"-{pk['탄소감축(tCO2e)']:,.0f} ({pk['감축률(%)']:.1f}%)", delta_color="inverse")
+    c[1].metric("패키지 내재탄소(tCO2e)", f"{pk['총 내재탄소(tCO2e)']:,.0f}", f"{-pk['탄소감축(tCO2e)'] + 0.0:+,.0f} ({-pk['감축률(%)'] + 0.0:+.1f}%)", delta_color="inverse")
     c[2].metric("패키지 추가비용", _won(pk["추가비용(원)"]), f"기준 자재비 {_won(b['cost'])}", delta_color="off")
     mac = pk["탄소 1t 감축비용(원/tCO2e)"]
     c[3].metric("탄소 1t 감축비용", f"{mac:,.0f}원/tCO2e" if mac is not None else "-", help="추가비용 ÷ 탄소 감축량. 음수면 비용도 줄어드는 대안.")
@@ -177,7 +196,7 @@ def page_materials(inp=None):
     st.dataframe(df.style.format({c: "{:,.0f}" for c in df.columns if c.endswith("(원)") or c.endswith("(원/tCO2e)")} |
                                  {"총 내재탄소(tCO2e)": "{:,.1f}", "A1-A3(tCO2e)": "{:,.1f}", "A4 운송(tCO2e)": "{:,.2f}",
                                   "탄소감축(tCO2e)": "{:,.1f}", "감축률(%)": "{:,.1f}"}, na_rep="-"),
-                 hide_index=True, use_container_width=True)
+                 hide_index=True, width="stretch")
 
     st.subheader("3. 탄소 1t 감축비용 순위 (한계감축비용)")
     rk = R["ranking"]
@@ -186,7 +205,7 @@ def page_materials(inp=None):
                                marker_color="#2E7D32"))
         fig.add_vline(x=p["kets"], line_dash="dash", line_color="#C62828", annotation_text=f"K-ETS {p['kets']:,.0f}원")
         fig.update_layout(title="탄소 1t 감축비용 (원/tCO2e, 낮을수록 유리)", height=max(300, 60 + 40 * len(rk)), margin=dict(t=40, l=10))
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
         st.caption("붉은 점선보다 짧은 막대는 K-ETS 가격보다 싸게 감축하는 대안입니다. 음수는 비용도 줄어드는 대안입니다.")
     else:
         st.info("기준안보다 탄소가 줄어드는 대안이 없습니다.")
@@ -194,17 +213,18 @@ def page_materials(inp=None):
     st.subheader("4. 패키지 품목별 내역")
     ln = pd.DataFrame(R["package_lines"])
     st.dataframe(ln.drop(columns=["item_id"]).style.format({"수량": "{:,.1f}", "A1-A3(tCO2e)": "{:,.1f}", "A4(tCO2e)": "{:,.2f}",
-                                                           "자재비(원)": "{:,.0f}", "CBAM노출(원)": "{:,.0f}"}), hide_index=True, use_container_width=True)
+                                                           "자재비(원)": "{:,.0f}", "CBAM노출(원)": "{:,.0f}"}), hide_index=True, width="stretch")
 
     st.subheader("5. 불확실성 (원단위 ±, 단가 ±, 운송계수, K-ETS 가격)")
-    S = mt.sensitivity(p, p["selection"], d)
+    S, M = _uncertainty(p)
     st.caption(d["uncertainty"]["note"])
     srows = pd.DataFrame([{"변수": r["변수"], "내재탄소 낮음(t)": r["내재탄소 낮음"], "내재탄소 높음(t)": r["내재탄소 높음"],
                            "감축률 낮음(%)": r["감축률 낮음(%)"], "감축률 높음(%)": r["감축률 높음(%)"],
                            "추가비용 낮음(원)": r["추가비용 낮음(원)"], "추가비용 높음(원)": r["추가비용 높음(원)"],
-                           "1t 감축비용 낮음(원)": r["1t 감축비용 낮음"], "1t 감축비용 높음(원)": r["1t 감축비용 높음"]} for r in S["rows"]])
+                           "1t 감축비용 낮음(원)": r["1t 감축비용 낮음"], "1t 감축비용 높음(원)": r["1t 감축비용 높음"],
+                           "K-ETS 전가 낮음(원)": r["K-ETS 전가 낮음(원)"], "K-ETS 전가 높음(원)": r["K-ETS 전가 높음(원)"]} for r in S["rows"]])
     st.dataframe(srows.style.format({c: "{:,.0f}" for c in srows.columns if c.endswith("(t)") or c.endswith("(원)")} |
-                                    {"감축률 낮음(%)": "{:,.1f}", "감축률 높음(%)": "{:,.1f}"}, na_rep="-"), hide_index=True, use_container_width=True)
+                                    {"감축률 낮음(%)": "{:,.1f}", "감축률 높음(%)": "{:,.1f}"}, na_rep="-"), hide_index=True, width="stretch")
     lo = [(r["1t 감축비용 낮음"], r["1t 감축비용 높음"], r["변수"]) for r in S["rows"] if r["1t 감축비용 낮음"] is not None and r["1t 감축비용 높음"] is not None]
     mac0 = S["base"]["탄소 1t 감축비용(원/tCO2e)"]
     if lo and mac0 is not None:
@@ -213,13 +233,12 @@ def page_materials(inp=None):
         fig.add_bar(y=[x[2] for x in lo], x=[min(x[0], x[1]) - mac0 for x in lo], orientation="h", name="낮은 쪽", marker_color="#1565C0")
         fig.add_bar(y=[x[2] for x in lo], x=[max(x[0], x[1]) - mac0 for x in lo], orientation="h", name="높은 쪽", marker_color="#EF6C00")
         fig.update_layout(barmode="relative", title=f"패키지 탄소 1t 감축비용 토네이도 (기준 {mac0:,.0f}원/tCO2e 대비 변화)", height=300, margin=dict(t=40, l=10))
-        st.plotly_chart(fig, use_container_width=True)
-    M = mt.monte_carlo_ranking(p, p["selection"], d)
+        st.plotly_chart(fig, width="stretch")
     st.markdown(f"**감축비용 순위 범위** (원단위·단가·K-ETS 동시 변동 {M['n']}회 시뮬레이션, 원/tCO2e)")
     mr = pd.DataFrame(M["rows"])
     if len(mr):
         st.dataframe(mr.style.format({"P10": "{:,.0f}", "P50": "{:,.0f}", "P90": "{:,.0f}", "K-ETS보다 저렴한 비율(%)": "{:,.0f}"}, na_rep="-"),
-                     hide_index=True, use_container_width=True)
+                     hide_index=True, width="stretch")
     if M["pkg_mac"]:
         st.caption(f"패키지: 감축률 P10~P90 {M['pkg_reduction_pct'][0]:.1f}~{M['pkg_reduction_pct'][2]:.1f}% , 1t 감축비용 P10/P50/P90 = "
                    f"{M['pkg_mac'][0]:,.0f} / {M['pkg_mac'][1]:,.0f} / {M['pkg_mac'][2]:,.0f}원/tCO2e. "

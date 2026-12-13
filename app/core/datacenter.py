@@ -88,10 +88,11 @@ def stations(d=None):
 
 
 def wet_bulb(tdb, rh):
-    """Stull(2011) 습구온도 근사 (℃). rh: %, 5~99로 제한."""
+    """Stull(2011) 습구온도 근사 (℃). 적용 영역 RH 5~99%, 건구 -20~50℃ 밖은 경계로 제한해 계산하고 결과는 건구 이하로 한정."""
     rh = np.clip(np.asarray(rh, float), 5.0, 99.0)
     t = np.asarray(tdb, float)
-    tw = (t * np.arctan(0.151977 * np.sqrt(rh + 8.313659)) + np.arctan(t + rh) - np.arctan(rh - 1.676331)
+    tc = np.clip(t, -20.0, 50.0)
+    tw = (tc * np.arctan(0.151977 * np.sqrt(rh + 8.313659)) + np.arctan(tc + rh) - np.arctan(rh - 1.676331)
           + 0.00391838 * rh ** 1.5 * np.arctan(0.023101 * rh) - 4.686035)
     return np.minimum(tw, t)
 
@@ -173,8 +174,25 @@ def tariff_options(d=None):
 
 
 def rate_hourly(tid, d=None):
-    """8760시간 전력량요금(원/kWh, 기후환경·연료비조정 가산 포함, 부가세·기금 제외)."""
-    d = d or defaults()
+    """8760시간 전력량요금(원/kWh, 기후환경·연료비조정 가산 포함, 부가세·기금 제외). 기본 JSON 사용 시 캐시(읽기 전용 배열)."""
+    if d is None or d["tariff"] == _tariff0():          # defaults() 는 매번 복사본이라 내용 비교로 캐시 적중 판단
+        return _rate_default(tid)
+    return _rate_calc(tid, d)
+
+
+@lru_cache(maxsize=1)
+def _tariff0():
+    return defaults()["tariff"]
+
+
+@lru_cache(maxsize=16)
+def _rate_default(tid):
+    r = _rate_calc(tid, {"tariff": _tariff0()})
+    r.flags.writeable = False
+    return r
+
+
+def _rate_calc(tid, d):
     tc = d["tariff"]
     topt = tc["options"][tid]
     month1 = wxm.MONTH_OF_HOUR + 1
@@ -250,9 +268,10 @@ def eval_cooling(opt, p, d=None):
         extra = {"avg_won_kwh": tc["avg_won_kwh"], "basic_eok": tc["basic_won"] / 1e8, "contract_kw": tc["contract_kw"],
                  "monthly_cost_eok": tc["monthly_eok"], "monthly_mwh": tc["monthly_mwh"], "tariff_label": tc["tariff_label"]}
     else:
-        cost = mwh * 1000.0 * p["tariff"] / 1e8
-        extra = {"avg_won_kwh": p["tariff"], "basic_eok": 0.0, "contract_kw": p["it_mw"] * 1000.0 * float(pue_h.max()),
-                 "monthly_cost_eok": np.bincount(wxm.MONTH_OF_HOUR, weights=fac_kw_h, minlength=12) * p["tariff"] / 1e11,
+        unit = p["tariff"] * p.get("tariff_scale", 1.0)               # 원/kWh (불확실성 배율 반영)
+        cost = mwh * 1000.0 * unit / 1e8
+        extra = {"avg_won_kwh": unit, "basic_eok": 0.0, "contract_kw": p["it_mw"] * 1000.0 * float(pue_h.max()),
+                 "monthly_cost_eok": np.bincount(wxm.MONTH_OF_HOUR, weights=fac_kw_h, minlength=12) * unit / 1e11,
                  "monthly_mwh": np.bincount(wxm.MONTH_OF_HOUR, weights=fac_kw_h, minlength=12) / 1000.0, "tariff_label": "단일단가(수동)"}
     carbon = mwh * p["grid_factor"]                                 # tCO2e/년 (kg/kWh = t/MWh)
     water = it_mwh * opt["wue_l_kwh"]                               # m3/년 (L/kWh = m3/MWh)
@@ -411,8 +430,14 @@ def uncertainty(p, opt, d=None):
     cfg = d["uncertainty"]
     base = _outcomes(p, opt, d)
     rows = []
-    for key, label in UNC_PARAMS:
+    bounds = {}
+    for key, _label in UNC_PARAMS:
         lo, _, hi = cfg[key]
+        if key in ("util", "other_loss", "grid_factor"):      # 절대값 범위: 사용자 입력이 범위 밖이어도 낮음 <= 기준 <= 높음 유지
+            lo, hi = min(lo, p[key]), max(hi, p[key])
+        bounds[key] = (lo, hi)
+    for key, label in UNC_PARAMS:
+        lo, hi = bounds[key]
         a = _outcomes(_set(p, key, lo), opt, d)
         b = _outcomes(_set(p, key, hi), opt, d)
         shown = (lo, p.get(key), hi) if key in ("util", "other_loss", "grid_factor") else (p.get(key, 1.0) * lo, p.get(key, 1.0), p.get(key, 1.0) * hi)
@@ -422,7 +447,7 @@ def uncertainty(p, opt, d=None):
                      "전기료_폭": abs(b["cost_eok"] - a["cost_eok"]), "탄소_폭": abs(b["carbon_t"] - a["carbon_t"])})
     pl, ph = dict(p), dict(p)
     for key, _ in UNC_PARAMS:
-        lo, _, hi = cfg[key]
+        lo, hi = bounds[key]
         pl = _set(pl, key, lo)
         ph = _set(ph, key, hi)
     return {"oat": rows, "combined": {"낮음": _outcomes(pl, opt, d), "기준": base, "높음": _outcomes(ph, opt, d)}}

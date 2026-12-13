@@ -1,4 +1,4 @@
-﻿"""저탄소 자재·CBAM 비교기 (스크리닝용, Streamlit 의존 없음). v4.4
+"""저탄소 자재·CBAM 비교기 (스크리닝용, Streamlit 의존 없음). v4.4
 
 산식
   내재탄소 A1-A3 = Σ 수량 × 원단위(kgCO2e/단위) / 1000  [tCO2e]
@@ -12,7 +12,9 @@
 기준안 = 품목별 첫 번째 대안. 값은 data/materials_defaults.json 의 출처 표기 값(또는 예시)이며 자문이 아니다.
 """
 import copy
+import math
 import re
+import unicodedata
 
 from . import db
 
@@ -39,18 +41,24 @@ def default_inputs():
 
 
 def free_share_for_year(year, d=None):
-    """CBAM 무상할당 잔존 비중(연도 선택). 범위 밖 연도는 가장 가까운 연도 값."""
+    """CBAM 무상할당 잔존 비중(연도 선택). 범위 밖 연도는 가장 가까운 연도 값, 표에 없는(소수·결측) 연도는 인접 연도 선형 보간."""
     d = d or defaults()
-    tab = {int(k): float(v) for k, v in d["cbam"]["free_share_by_year"].items()}
-    y = min(max(int(year), min(tab)), max(tab))
-    return tab[y]
+    tab = sorted((int(k), float(v)) for k, v in d["cbam"]["free_share_by_year"].items())
+    ys = [k for k, _ in tab]
+    if year is None or year != year:
+        year = d["cbam"]["year"]
+    y = min(max(float(year), ys[0]), ys[-1])
+    for (y0, v0), (y1, v1) in zip(tab, tab[1:]):
+        if y0 <= y <= y1:
+            return v0 if y1 == y0 else v0 + (v1 - v0) * (y - y0) / (y1 - y0)
+    return tab[-1][1]
 
 
 def default_package(items):
     """품목별 감축량이 가장 큰 현재 공급 가능 대안(future 제외)."""
     sel = {}
     for it in items:
-        ok = [a for a in it["alternatives"] if not a.get("future")]
+        ok = [a for a in it["alternatives"] if not a.get("future")] or it["alternatives"]
         sel[it["id"]] = min(ok, key=lambda a: a["kg_per_unit"])["id"]
     return sel
 
@@ -59,7 +67,8 @@ def quickfill(gfa, kind, d=None):
     """연면적 × 대표 원단위 → 물량표 dict(품목ID → 수량)."""
     d = d or defaults()
     q = d["quickfill"][kind]["qty_per_m2"]
-    return {k: float(gfa) * v for k, v in q.items()}
+    g = max(0.0, float(gfa or 0.0))
+    return {k: g * v for k, v in q.items()}
 
 
 def apply_alt_rows(items, rows):
@@ -70,10 +79,15 @@ def apply_alt_rows(items, rows):
         a = idx.get((r["item_id"], r["alt_id"]))
         if a is None:
             continue
-        a["name"] = r.get("name", a["name"])
-        a["kg_per_unit"] = float(r["kg_per_unit"])
-        a["unit_cost"] = float(r["unit_cost"])
-        a["note"] = r.get("note", a.get("note", ""))
+        nm = r.get("name")
+        if isinstance(nm, str) and nm.strip():
+            a["name"] = nm
+        for key in ("kg_per_unit", "unit_cost"):        # 빈칸(NaN)·음수·비수치는 기존 값 유지
+            v = _num(r.get(key))
+            if v is not None and v >= 0:
+                a[key] = v
+        nt = r.get("note")
+        a["note"] = nt if isinstance(nt, str) else a.get("note", "")
     return out
 
 
@@ -117,6 +131,12 @@ def abatement_cost(d_cost, d_carbon_t):
     return d_cost / d_carbon_t
 
 
+def _qty(inp, it):
+    """품목 수량(BOQ). 빈칸·NaN·inf·음수·문자열은 0 으로 본다(표에서 셀을 지웠을 때 합계 전체가 NaN이 되는 것 방지)."""
+    q = _num(inp["boq"].get(it["id"], 0))
+    return q if q is not None and q > 0 else 0.0
+
+
 def _alt(item, alt_id):
     for a in item["alternatives"]:
         if a["id"] == alt_id:
@@ -132,7 +152,7 @@ def scenario(inp, selection):
     a13 = a4 = cost = cbam = 0.0
     lines = []
     for it in inp["items"]:
-        q = float(inp["boq"].get(it["id"], 0) or 0)
+        q = _qty(inp, it)
         if q <= 0:
             continue
         a = _alt(it, selection.get(it["id"]))
@@ -177,7 +197,7 @@ def evaluate(inp, package=None):
 
     rows = [row("기준안", "-", "품목별 첫 대안", base)]
     for it in items:
-        if float(inp["boq"].get(it["id"], 0) or 0) <= 0:
+        if _qty(inp, it) <= 0:
             continue
         for a in it["alternatives"][1:]:
             sel = dict(base_sel, **{it["id"]: a["id"]})
@@ -185,23 +205,36 @@ def evaluate(inp, package=None):
     pkg_sel = package or inp.get("selection") or default_package(items)
     pkg = scenario(inp, pkg_sel)
     prow = row("선택 패키지", "전체", ", ".join(f"{it['name']}:{_alt(it, pkg_sel.get(it['id']))['name']}" for it in items
-                                           if float(inp["boq"].get(it["id"], 0) or 0) > 0), pkg)
+                                           if _qty(inp, it) > 0), pkg)
     rows.append(prow)
     ranking = sorted([r for r in rows[1:-1] if r["탄소 1t 감축비용(원/tCO2e)"] is not None], key=lambda r: r["탄소 1t 감축비용(원/tCO2e)"])
     warn = transport_warning(inp["concrete_km"], inp["speed_kmh"], inp["limit_min"], inp.get("onsite_min", 0.0)) if any(
-        float(inp["boq"].get(i["id"], 0) or 0) > 0 and i["unit"] == "㎥" for i in items) else None
+        _qty(inp, i) > 0 and i["unit"] == "㎥" for i in items) else None
     return {"base": base, "rows": rows, "package": prow, "ranking": ranking, "warning": warn,
             "package_lines": pkg["lines"], "base_lines": base["lines"]}
 
 
 # ---------------------------------------------------------------- 불확실성 (v4.4)
+def _copy_inp(inp):
+    """원단위·단가만 바꾸는 계산용 얕은 사본(deepcopy보다 ~10배 빠름; 문자열 note 등은 공유)."""
+    q = dict(inp)
+    q["items"] = [dict(it, alternatives=[dict(a) for a in it["alternatives"]]) for it in inp["items"]]
+    return q
+
+
+def _kets_range(inp, cp):
+    """K-ETS 가격 low~high. 현재 입력 가격이 범위 밖이면 범위를 넓혀 입력값을 포함시킨다."""
+    k = inp["kets"]
+    return min(cp.get("kets_low", k * 0.5), k), max(cp.get("kets_high", k * 1.5), k)
+
+
 def _scaled(inp, ef_dir=0, cost_dir=0, transport=1.0, kets=None):
     """원단위·단가를 대안별 ef_pct/cost_pct 만큼 (+1: 높게, -1: 낮게) 바꾼 사본. 운송계수 배율, K-ETS 가격 교체."""
-    q = copy.deepcopy(inp)
+    q = _copy_inp(inp)
     for it in q["items"]:
         for a in it["alternatives"]:
-            a["kg_per_unit"] *= 1 + ef_dir * a.get("ef_pct", 0.2)
-            a["unit_cost"] *= 1 + cost_dir * a.get("cost_pct", 0.1)
+            a["kg_per_unit"] *= max(0.0, 1 + ef_dir * a.get("ef_pct", 0.2))
+            a["unit_cost"] *= max(0.0, 1 + cost_dir * a.get("cost_pct", 0.1))
     q["concrete_factor"] *= transport
     q["steel_factor"] *= transport
     if kets is not None:
@@ -219,7 +252,7 @@ def sensitivity(inp, package=None, d=None):
         ("원단위(EF) ±", dict(ef_dir=-1), dict(ef_dir=+1)),
         ("단가 ±", dict(cost_dir=-1), dict(cost_dir=+1)),
         ("운송계수(×0.5~1.5)", dict(transport=tr[0]), dict(transport=tr[1])),
-        ("K-ETS 가격(low~high)", dict(kets=cp.get("kets_low", inp["kets"] * 0.5)), dict(kets=cp.get("kets_high", inp["kets"] * 1.5))),
+        ("K-ETS 가격(low~high)", dict(kets=_kets_range(inp, cp)[0]), dict(kets=_kets_range(inp, cp)[1])),
     ]
     out = []
     for name, lo, hi in cases:
@@ -244,15 +277,16 @@ def monte_carlo_ranking(inp, package=None, d=None):
     u = d["uncertainty"]
     cp = d["carbon_price"]
     rng = np.random.default_rng(u["seed"])
-    lo_k, hi_k = cp.get("kets_low", inp["kets"] * 0.5), cp.get("kets_high", inp["kets"] * 1.5)
+    lo_k, hi_k = _kets_range(inp, cp)
     labels, samples, ranks, cheaper, pkg_mac, pkg_red = None, {}, {}, {}, [], []
     n_ok = 0
     for _ in range(int(u["n_mc"])):
-        q = copy.deepcopy(inp)
+        q = _copy_inp(inp)
         for it in q["items"]:
             for a in it["alternatives"]:
-                a["kg_per_unit"] *= rng.uniform(1 - a.get("ef_pct", 0.2), 1 + a.get("ef_pct", 0.2))
-                a["unit_cost"] *= rng.uniform(1 - a.get("cost_pct", 0.1), 1 + a.get("cost_pct", 0.1))
+                ep, cpct = a.get("ef_pct", 0.2), a.get("cost_pct", 0.1)
+                a["kg_per_unit"] *= rng.uniform(max(0.0, 1 - ep), 1 + ep)
+                a["unit_cost"] *= rng.uniform(max(0.0, 1 - cpct), 1 + cpct)
         kets = rng.uniform(lo_k, hi_k)
         q["kets"] = kets
         R = evaluate(q, package)
@@ -289,69 +323,198 @@ def monte_carlo_ranking(inp, package=None, d=None):
             "pkg_reduction_pct": [float(np.percentile(pkg_red, p)) for p in (10, 50, 90)]}
 
 
-# ---------------------------------------------------------------- BOQ 가져오기 (v4.4)
-_UNIT_NORM = {"m3": "㎥", "m³": "㎥", "㎥": "㎥", "루베": "㎥", "cum": "㎥", "m2": "㎡", "m²": "㎡", "㎡": "㎡", "t": "t", "ton": "t",
-              "tons": "t", "톤": "t", "kg": "kg", "㎏": "kg"}
+# ---------------------------------------------------------------- BOQ 가져오기 (v4.4, v4.5 견고화)
+_UNIT_NORM = {"m3": "㎥", "m^3": "㎥", "루베": "㎥", "cum": "㎥", "cbm": "㎥", "입방미터": "㎥",
+              "m2": "㎡", "m^2": "㎡", "제곱미터": "㎡", "t": "t", "ton": "t", "tons": "t", "tonne": "t", "톤": "t",
+              "kg": "kg", "kgs": "kg", "킬로그램": "kg"}
+# Revit 등에서 올 수 있는 다른 길이 단위 → ㎥·㎡ 환산 계수
+_VOL_SCALE = {"m3": 1.0, "ft3": 0.028316846592, "cf": 0.028316846592, "cuft": 0.028316846592, "yd3": 0.764554857984,
+              "cy": 0.764554857984, "cm3": 1e-6, "mm3": 1e-9, "l": 1e-3}
+_AREA_SCALE = {"m2": 1.0, "ft2": 0.09290304, "sf": 0.09290304, "sqft": 0.09290304, "yd2": 0.83612736, "cm2": 1e-4, "mm2": 1e-6}
+_NUM_RE = re.compile(r"[-+]?(?:\d[\d,]*\.?\d*|\.\d+)(?:[eE][+-]?\d+)?")
+_SUBTOTAL_RE = re.compile(r"소\s*계|합\s*계|총\s*계|누\s*계|sub\s*-?\s*total|grand\s*total|^\s*total\s*$|^\s*계\s*$", re.I)
+_RC_RE = re.compile(r"(철근|무근)\s*콘크리트|reinforced\s*concrete|plain\s*concrete", re.I)
+
+
+def _nfkc(s):
+    return unicodedata.normalize("NFKC", str(s))
+
+
+def _txt(v):
+    """셀 값 → 문자열. None·NaN·'nan'·빈칸은 ''."""
+    if v is None:
+        return ""
+    s = str(v).strip()
+    return "" if s.lower() in ("nan", "nat", "none", "<na>") else s
 
 
 def _num(v):
-    """'1,234.5', '12.5 m³', 숫자 → float. 실패 시 None."""
-    if v is None:
+    """'1,234.5', '12.5 m³', '(1,200)', '１,２００', '.5', '1.2E+3', 숫자 → float. 실패·NaN·inf 는 None."""
+    if v is None or isinstance(v, bool):
         return None
     if isinstance(v, (int, float)):
-        return None if v != v else float(v)
-    m = re.search(r"-?\d[\d,]*\.?\d*", str(v))
+        f = float(v)
+        return f if math.isfinite(f) else None
+    s = _nfkc(v).strip()
+    m = _NUM_RE.search(s)
     if not m:
         return None
+    tok = m.group(0)
+    if "," in tok and "." not in tok and re.fullmatch(r"[-+]?\d+,\d{1,2}", tok):
+        tok = tok.replace(",", ".")                 # 소수점 쉼표('85,5'→85.5, 유럽식 CSV). '1,234'는 천 단위로 유지
     try:
-        return float(m.group(0).replace(",", ""))
+        f = float(tok.replace(",", ""))
     except ValueError:
         return None
+    if not math.isfinite(f):
+        return None
+    if re.fullmatch(r"\(\s*[\d,.]+\s*\)", s):      # 회계식 음수 (1,200)
+        f = -f
+    return f
+
+
+def _ukey(u):
+    """단위 문자열 → 비교용 키(NFKC·소문자·공백/기호 제거; '㎥'→'m3', 'ft³'→'ft3')."""
+    s = _nfkc(u).lower().split("(")[0]
+    return re.sub(r"[^a-z0-9가-힣^]", "", s)
 
 
 def _norm_unit(u):
-    return _UNIT_NORM.get(str(u or "").strip().lower().replace(" ", ""), str(u or "").strip())
+    k = _ukey(u or "")
+    return _UNIT_NORM.get(k, str(u or "").strip() if _txt(u) else "")
+
+
+def _unit_in_text(v):
+    """수량 셀 '85.5 t' 처럼 숫자 뒤에 붙은 단위. 없거나 모르는 단위면 ''."""
+    if not isinstance(v, str):
+        return ""
+    s = _nfkc(v)
+    m = _NUM_RE.search(s)
+    rest = s[m.end():].strip() if m else ""
+    return _UNIT_NORM.get(_ukey(rest), "") if rest else ""
+
+
+def _scaled_qty(v, header, table):
+    """Revit 체적·면적 셀 → (㎥ 또는 ㎡ 값, 환산에 쓴 단위 또는 ''). 셀 안 단위 또는 열 이름의 '(ft³)'를 인식."""
+    n = _num(v)
+    if n is None:
+        return None, ""
+    u = ""
+    if isinstance(v, str):
+        s = _nfkc(v)
+        m = _NUM_RE.search(s)
+        u = _ukey(s[m.end():]) if m else ""
+    if not u:
+        h = re.search(r"[\(\[]([^)\]]+)[\)\]]", _nfkc(header))
+        u = _ukey(h.group(1)) if h else ""
+    f = table.get(u, 1.0)
+    return n * f, (u if f != 1.0 else "")
+
+
+def _promote_header(df):
+    """첫 행이 제목·빈 줄이라 열 이름이 'Unnamed'인 경우, 앞 30행 중 인식 가능한 머리글 행을 찾아 열 이름으로 승격."""
+    if detect_boq_format(df) != "unknown":
+        return df
+    for i in range(min(30, len(df))):
+        cols = [_txt(x) for x in df.iloc[i].tolist()]
+        trial = df.iloc[i + 1:].copy()
+        seen, names = {}, []
+        for j, c in enumerate(cols):                       # 빈 칸·중복 머리글은 고유한 이름으로 (r.get(열)이 Series가 되지 않게)
+            c = c or f"Unnamed: {j}"
+            n = seen.get(c, 0)
+            seen[c] = n + 1
+            names.append(c if n == 0 else f"{c}.{n}")
+        trial.columns = names
+        if detect_boq_format(trial) != "unknown":
+            return trial.reset_index(drop=True)
+    return df
+
+
+def _trim_to_header(text):
+    """CSV 앞에 제목·빈 줄이 있으면(열 수가 달라 파싱이 깨짐) 인식 가능한 머리글 줄부터 남긴다. 못 찾으면 원문 그대로."""
+    import pandas as pd
+    lines = text.lstrip("﻿").splitlines()
+    for i, ln in enumerate(lines[:30]):
+        cells = [c.strip().strip('"') for c in re.split(r"[,\t;]", ln)]
+        if len(cells) > 1 and detect_boq_format(pd.DataFrame(columns=cells)) != "unknown":
+            return "\n".join(lines[i:])
+    return text
 
 
 def read_boq_file(src, name=None):
-    """CSV/XLSX(경로 또는 file-like) → DataFrame. CSV는 utf-8-sig → cp949 순서로 시도."""
+    """CSV/XLSX(경로·bytes·file-like) → DataFrame. CSV는 utf-8-sig → cp949 → utf-16 순서로 시도.
+    XLSX는 인식 가능한 머리글이 있는 첫 시트를 쓰고, 머리글이 몇 행 아래에 있어도 찾는다. 빈 파일은 ValueError."""
     import io
     import pandas as pd
+    if isinstance(src, (bytes, bytearray)):
+        src = io.BytesIO(bytes(src))
     nm = (name or getattr(src, "name", None) or (src if isinstance(src, str) else "")).lower()
     if nm.endswith((".xlsx", ".xlsm", ".xls")):
-        return pd.read_excel(src)
+        try:
+            sheets = pd.read_excel(src, sheet_name=None)
+        except ImportError as e:                      # .xls 는 xlrd 가 필요(미설치 환경)
+            raise ValueError("이 형식(.xls)을 읽으려면 추가 라이브러리가 필요합니다. 엑셀에서 .xlsx 또는 CSV로 저장해 올려주세요.") from e
+        if not sheets:
+            raise ValueError("빈 파일입니다.")
+        first = None
+        for df in sheets.values():
+            df = _promote_header(df)
+            if first is None:
+                first = df
+            if detect_boq_format(df) != "unknown":
+                return df
+        return first
     raw = src.read() if hasattr(src, "read") else open(src, "rb").read()
+    if not raw or not raw.strip():
+        raise ValueError("빈 파일입니다.")
+    last = None
     for enc in ("utf-8-sig", "cp949", "utf-16"):
         try:
-            return pd.read_csv(io.StringIO(raw.decode(enc)), sep=None, engine="python")
-        except Exception:
-            continue
-    raise ValueError("CSV 인코딩/구분자를 읽지 못했습니다.")
+            return _promote_header(pd.read_csv(io.StringIO(_trim_to_header(raw.decode(enc))), sep=None, engine="python"))
+        except Exception as e:  # noqa: BLE001
+            last = e
+    raise ValueError(f"CSV 인코딩/구분자를 읽지 못했습니다. ({last})")
+
+
+def _hkey(c):
+    """머리글 비교 키: NFKC·소문자·모든 공백 제거 ('품 명'→'품명', 'Material: Name'→'material:name')."""
+    return re.sub(r"\s+", "", _nfkc(c)).lower()
+
+
+_REVIT_NAME = ("material:name", "materialname", "재료:이름", "재료이름")
+_G_NAME = ("품명", "품목", "자재명", "품명및규격", "규격및품명", "공종", "공종명", "항목", "명칭", "내역", "itemdescription", "description", "item")
+_G_SPEC = ("규격", "사양", "spec", "specification", "규격및사양")
+_G_UNIT = ("단위", "unit", "uom")
+_G_QTY = ("수량", "물량", "qty", "quantity", "합계수량")
+_NOT_QTY = ("단가", "금액", "가격", "cost", "price", "amount")
 
 
 def detect_boq_format(df):
-    cols = [str(c).strip().lower() for c in df.columns]
-    if any("material: name" in c or "material:name" in c or c in ("material name", "재료: 이름", "재료: 이름") for c in cols):
+    cols = [_hkey(c) for c in df.columns]
+    if any(c in _REVIT_NAME or "material:name" in c for c in cols):
         return "revit"
-    if any(c in ("품명", "품목", "공종", "명칭") for c in cols):
+    if any(c in _G_NAME for c in cols):
         return "generic"
     return "unknown"
 
 
-def _find_col(df, *cands, contains=False):
-    for c in df.columns:
-        lc = str(c).strip().lower()
-        for k in cands:
-            if (k in lc) if contains else (lc == k):
+def _find_col(df, *cands, contains=False, exclude=()):
+    """후보 우선순위대로 열 찾기(공백·대소문자 무시). 반환: 열 이름 또는 None (열 이름이 0 이어도 구분 가능)."""
+    keys = [(c, _hkey(c)) for c in df.columns]
+    for k in cands:
+        k = _hkey(k)
+        for c, lc in keys:
+            if ((k in lc) if contains else (lc == k)) and not any(x in lc for x in exclude):
                 return c
     return None
 
 
 def map_keyword(text, d=None):
-    """품명·규격·재료명 → 품목 ID(rmc/rebar/section/formwork/cement) 또는 None. 철근을 형강('steel')보다 먼저 검사."""
+    """품명·규격·재료명 → 품목 ID(rmc/rebar/section/formwork/cement) 또는 None. 철근을 형강('steel')보다 먼저 검사.
+    '철근콘크리트'·'무근콘크리트'는 철근이 아니라 콘크리트(㎥)로 본다."""
     d = d or defaults()
     kw = d["boq"]["keywords"]
-    t = str(text or "").lower()
+    t = _RC_RE.sub("콘크리트", _nfkc(text or "")).lower()
     for key in ("rebar", "formwork", "rmc", "cement", "section"):
         if any(k in t for k in kw[key]):
             return key
@@ -359,14 +522,15 @@ def map_keyword(text, d=None):
 
 
 def concrete_item_from_text(text, items=None):
-    """레미콘 규격 텍스트('25-24-150', 'C30', 'fck=27')에서 강도를 읽어 rmc24/rmc30/rmc40으로 구분. 강도 미상은 (rmc24, False)."""
-    t = str(text or "")
+    """레미콘 규격 텍스트('25-24-150', 'C30', 'fck=27', '30MPa')에서 강도를 읽어 rmc24/rmc30/rmc40으로 구분. 강도 미상은 (rmc24, False)."""
+    t = _nfkc(text or "")
     mpa = None
-    m = re.search(r"\b\d{2}\s*[-–]\s*(\d{2})\s*[-–]\s*\d{2,3}\b", t)
+    m = re.search(r"(?<!\d)\d{2}\s*[-–]\s*(\d{2})\s*[-–]\s*\d{2,3}(?!\d)", t)
     if m:
         mpa = float(m.group(1))
     else:
-        m = re.search(r"(?:\bC|fck\s*=?\s*|\b)(\d{2})\s*(?:MPa|mpa)", t) or re.search(r"\bC(\d{2})\b", t, re.I) or re.search(r"fck\s*=?\s*(\d{2})", t, re.I)
+        m = (re.search(r"(?<!\d)(\d{2})\s*mpa", t, re.I) or re.search(r"(?<![A-Za-z])C(\d{2})(?!\d)", t, re.I)
+             or re.search(r"fck\s*[=:]?\s*(\d{2})(?!\d)", t, re.I))
         if m:
             mpa = float(m.group(1))
     if mpa is None:
@@ -375,24 +539,30 @@ def concrete_item_from_text(text, items=None):
 
 
 def parse_boq(df, d=None):
-    """BOQ DataFrame → dict(format, mapped[행], unmapped[행], qty{품목ID: 수량}).
-    mapped/unmapped 행: {row, 원본명, 규격, 단위, 수량, item_id, 비고}. 변환 후 단위는 품목 단위(㎥/t/㎡)."""
+    """BOQ DataFrame → dict(format, mapped[행], unmapped[행], skipped[행], qty{품목ID: 수량}).
+    mapped/unmapped 행: {row, 원본명, 규격, 단위, 수량, item_id, 비고}. 변환 후 단위는 품목 단위(㎥/t/㎡).
+    skipped: 소계·합계 행(이중 계상 방지로 제외). 빈 행은 조용히 건너뛰고, 이름 없이 수량만 있는 행은 unmapped로 남긴다."""
     d = d or defaults()
+    df = _promote_header(df)
     fmt = detect_boq_format(df)
     dens = d["boq"]["steel_density_t_per_m3"]
     items = {it["id"]: it for it in d["items"]}
-    mapped, unmapped = [], []
+    mapped, unmapped, skipped = [], [], []
     if fmt == "revit":
-        c_name = _find_col(df, "material: name", "material:name", "material name", "재료: 이름")
-        c_vol = _find_col(df, "material: volume", "재료: 체적", "재료: 부피", contains=True) or _find_col(df, "volume", contains=True)
-        c_area = _find_col(df, "material: area", "재료: 면적", contains=True) or _find_col(df, "area", contains=True)
+        c_name = _find_col(df, *_REVIT_NAME, contains=True)
+        c_vol = _find_col(df, "material: volume", "재료: 체적", "재료: 부피", contains=True) or _find_col(df, "volume", "체적", contains=True)
+        c_area = _find_col(df, "material: area", "재료: 면적", contains=True) or _find_col(df, "area", "면적", contains=True)
         for i, r in df.iterrows():
-            name = r.get(c_name)
-            if name is None or str(name).strip() == "" or str(name) == "nan":
+            name = _txt(r.get(c_name))
+            if not name:
                 continue
-            vol, area = _num(r.get(c_vol)) if c_vol else None, _num(r.get(c_area)) if c_area else None
+            if _SUBTOTAL_RE.search(name):
+                skipped.append({"row": int(i), "원본명": name, "사유": "소계·합계 행"})
+                continue
+            vol, vu = _scaled_qty(r.get(c_vol), c_vol, _VOL_SCALE) if c_vol is not None else (None, "")
+            area, au = _scaled_qty(r.get(c_area), c_area, _AREA_SCALE) if c_area is not None else (None, "")
             key = map_keyword(name, d)
-            row = {"row": int(i), "원본명": str(name), "규격": "", "단위": "", "수량": None, "item_id": None, "비고": ""}
+            row = {"row": int(i), "원본명": name, "규격": "", "단위": "", "수량": None, "item_id": None, "비고": ""}
             if key is None:
                 row["수량"] = vol if vol is not None else area
                 row["단위"] = "㎥" if vol is not None else "㎡"
@@ -410,6 +580,8 @@ def parse_boq(df, d=None):
                     q = None
             else:
                 q, u = area, "㎡"
+            if (vu if u in ("㎥", "t") else au):
+                row["비고"] = (row["비고"] + f" {vu if u in ('㎥', 't') else au}→m 환산").strip()
             if q is None:
                 row["비고"] += " 수량 없음"
                 unmapped.append(row)
@@ -417,20 +589,31 @@ def parse_boq(df, d=None):
             row.update(수량=q, 단위=u, item_id=key)
             mapped.append(row)
     elif fmt == "generic":
-        c_name = _find_col(df, "품명", "품목", "공종", "명칭")
-        c_spec = _find_col(df, "규격", "사양", "spec")
-        c_unit = _find_col(df, "단위", "unit")
-        c_qty = _find_col(df, "수량", "물량", "qty")
+        c_name = _find_col(df, *_G_NAME)
+        c_spec = _find_col(df, *_G_SPEC)
+        if c_spec is not None and c_spec == c_name:
+            c_spec = None
+        c_unit = _find_col(df, *_G_UNIT) or _find_col(df, "단위", "unit", contains=True, exclude=_NOT_QTY)
+        c_qty = _find_col(df, *_G_QTY) or _find_col(df, "수량", "물량", "qty", "quantity", contains=True, exclude=_NOT_QTY)
         for i, r in df.iterrows():
-            name = r.get(c_name)
-            if name is None or str(name).strip() in ("", "nan"):
+            name = _txt(r.get(c_name))
+            spec = _txt(r.get(c_spec)) if c_spec is not None else ""
+            raw_q = r.get(c_qty) if c_qty is not None else None
+            qty = _num(raw_q)
+            if not name and not spec:
+                if qty is None:
+                    continue                                     # 완전한 빈 행
+                name = "(품명 없음)"
+            elif not name:
+                name = spec                                      # 병합 셀 등으로 품명이 비고 규격만 있는 행
+            if _SUBTOTAL_RE.search(name):
+                skipped.append({"row": int(i), "원본명": name, "사유": "소계·합계 행"})
                 continue
-            spec = "" if c_spec is None or str(r.get(c_spec)) == "nan" else str(r.get(c_spec))
-            unit = _norm_unit(r.get(c_unit)) if c_unit else ""
-            qty = _num(r.get(c_qty)) if c_qty else None
+            unit = _norm_unit(r.get(c_unit)) if c_unit is not None else ""
+            unit = unit or _unit_in_text(raw_q)
             text = f"{name} {spec}"
             key = map_keyword(text, d)
-            row = {"row": int(i), "원본명": str(name), "규격": spec, "단위": unit, "수량": qty, "item_id": None, "비고": ""}
+            row = {"row": int(i), "원본명": name, "규격": spec, "단위": unit, "수량": qty, "item_id": None, "비고": ""}
             if key is None or qty is None:
                 row["비고"] = "수량 없음" if key else ""
                 unmapped.append(row)
@@ -441,14 +624,15 @@ def parse_boq(df, d=None):
             tgt = items[key]["unit"]
             q = _convert(qty, unit, tgt)
             if q is None:
-                row["비고"] += f" 단위({unit}→{tgt}) 변환 불가"
+                row["비고"] += f" 단위({unit or '없음'}→{tgt}) 변환 불가"
                 unmapped.append(row)
                 continue
             if unit != tgt:
                 row["비고"] += f" {unit}→{tgt} 환산"
             row.update(수량=q, 단위=tgt, item_id=key)
             mapped.append(row)
-    return {"format": fmt, "mapped": mapped, "unmapped": unmapped, "qty": sum_qty(mapped)}
+    return {"format": fmt, "mapped": mapped, "unmapped": unmapped, "skipped": skipped, "qty": sum_qty(mapped)}
+
 
 
 def _convert(qty, unit, target):
