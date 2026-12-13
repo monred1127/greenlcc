@@ -1,6 +1,7 @@
 """에너지비용 충격·연료전환 LCC (core/fuelswitch.py) 검증: COP 에너지 손계산, 교체 포함 NPV, 손익분기, 냉매 누설 탄소, 시나리오 배수.
 실행: .venv\\Scripts\\python.exe tests\\test_fuelswitch.py
 """
+import math
 import os
 import sys
 
@@ -434,9 +435,552 @@ def test_v45_district_mcal_and_gas_mj():
     assert V["gas"]["mj_per_kwh"] == 3.6
 
 
+# ----------------------------------------------------------------- v4.6 심층 검토 추가 테스트
+def test_v46_r1_gshp_heat_cop_is_seasonal_input():
+    """지열 난방 COP(heat_eff)도 공기열·급탕·냉방처럼 부하가중 계절 COP가 입력값이어야 한다(곡선은 모양만)."""
+    p = tar()
+    geo = fs.get_system(p, "geo_hp")
+    assert abs(fs.seasonal_cop(p, geo, "heat") - geo["heat_eff"]) < 1e-9
+    q = fs.set_lever(p, "cop", 0.9)
+    assert abs(fs.seasonal_cop(q, geo, "heat") - geo["heat_eff"] * 0.9) < 1e-9
+    # 전기저항(COP<=1.5)은 COP 배수 대상이 아니다
+    geo2 = dict(geo, heat_eff=1.0)
+    assert abs(fs.seasonal_cop(q, geo2, "heat") - 1.0) < 1e-9
+
+
+def _real_base_res(dhw_type="gas", dhw_eff=0.9):
+    """design.simulate() 가 실제로 돌려주는 구조(annual/geo/thermal/monthly[한글 용도명]/key)를 흉내낸 결과."""
+    n = 12
+    res = {"annual": {"site_kwh": 120000.0, "eui": 120.0}, "geo": {"gfa": 1000.0},
+           "thermal": {"heat_kwh": 45000.0, "cool_kwh": 12000.0},
+           "key": {"dhw_type": dhw_type, "dhw_eff": dhw_eff},
+           "monthly": {"냉방": [1.0] * n, "급탕(가스)": [10.0] * n, "급탕(전기)": [0.0] * n, "급탕(지역난방)": [0.0] * n}}
+    if dhw_type != "gas":
+        res["monthly"]["급탕(가스)"], res["monthly"]["급탕(전기)"] = [0.0] * n, [10.0] * n
+    return res
+
+
+def test_v46_r1_baseline_hook_real_design_result():
+    """GreenLCC 기준안 해석 결과(design.simulate 반환 구조)에서 부하를 읽어야 한다. (v4.5까지는 항상 None 이라 기능이 죽어 있었음)"""
+    b = fs.loads_from_baseline(_real_base_res("gas", 0.9))
+    assert b is not None and abs(b["area"] - 1000.0) < 1e-9
+    assert abs(b["loads"]["heat"] - 45.0) < 1e-9 and abs(b["loads"]["cool"] - 12.0) < 1e-9
+    assert abs(b["loads"]["dhw"] - 120 * 0.9 / 1000.0) < 1e-9          # 가스 급탕: 해석에 쓴 효율(0.9)로 열부하 환산
+    be = fs.loads_from_baseline(_real_base_res("hp", 2.5))
+    assert abs(be["loads"]["dhw"] - 120 * 2.5 / 1000.0) < 1e-9         # 전기(히트펌프) 급탕: 입력 COP 로 환산
+    p = fs.apply_baseline(tar(), b)
+    assert p["area"] == 1000.0 and p["loads"]["heat"] == 45.0
+    assert abs(sum(p["weights"]["heat"]) - 1.0) < 1e-12 and abs(sum(p["weights"]["dhw"]) - 1.0) < 1e-12   # 월별 난방·냉방 분포는 없으니 기후 기반 유지
+    assert p["weights"]["heat"][0] > p["weights"]["heat"][6]
+
+
+def test_v46_r2_headline_hand_numbers():
+    """헤드라인 수치 손계산: (1) 공동주택 1000㎡ 가스보일러 연 도시가스 요금(원), (2) EHP 단순 LCC(할인·상승률 0, 요금 평균단가)."""
+    p = tar()                                                   # 공동주택 1000㎡, 부하 50/15/20 kWh_th/㎡·yr, 세대수 10
+    r = fs.evaluate(p, "gas_boiler", NORMAL, "current")
+    gas_kwh = (50.0 + 20.0) * 1000.0 / 0.92                    # 난방+급탕 열부하 70,000 kWh_th ÷ 0.92
+    assert abs(r["energy_kwh"]["gas"] - gas_kwh) < 1e-6
+    want = (gas_kwh * 3.6 * 22.5268 + 1250.0 * 12 * 10) * 1.1  # kWh→MJ 3.6, 기본요금 세대당 1,250원/월, 부가세 10%
+    assert abs(r["energy_cost_by_fuel"]["gas"] - want) < 1e-6
+    # (2) EHP: 면적 100㎡, 피크 50 W/㎡ -> 5 kW, 설치비 90만원/kW = 450만원, 유지보수 2.5%/년, 수명 15, 20년, 할인 0
+    q = base()
+    q["years"], q["discount"], q["infl"], q["energy_esc"], q["carbon_price"] = 20, 0.0, 0.0, 0.0, 0.0
+    e = fs.evaluate(q, "ehp", NORMAL)
+    capex = 5.0 * 900000.0
+    elec = (5000 / 3.0 + 2000 / 2.5 + 1000 / 3.8) * 150.0     # 연 전력비
+    maint = capex * 0.025
+    lcc = capex + 20 * (elec + maint) + capex - capex * (15 + 15 - 20) / 15      # 15년차 교체 + 잔존(10/15)
+    assert abs(e["lcc"] - lcc) < 1e-6, (e["lcc"], lcc)
+    assert abs(e["annual_cost"] - (elec + maint)) < 1e-6 and abs(e["kw"] - 5.0) < 1e-12
+
+
+def test_v46_r2_area_and_unit_scaling():
+    """면적을 k배 하면 부하·용량·비용이 정확히 k배(세대수가 정수로 유지되는 범위), 탄소(t)·냉매(t) 단위가 kg→t 로 환산."""
+    a, b = tar(), tar()
+    a["area"], b["area"] = 1000.0, 3000.0
+    ra, rb = fs.evaluate(a, "ehp", NORMAL), fs.evaluate(b, "ehp", NORMAL)
+    assert abs(rb["capex_gross"] - 3 * ra["capex_gross"]) < 1e-6 and abs(rb["energy_kwh"]["elec"] - 3 * ra["energy_kwh"]["elec"]) < 1e-6
+    assert abs(rb["energy_cost"] - 3 * ra["energy_cost"]) < 1e-6 * ra["energy_cost"]
+    assert abs(ra["op_carbon_t"] - ra["energy_kwh"]["elec"] * fs.emission_factors()["elec"] / 1000.0) < 1e-9
+    ehp = fs.get_system(a, "ehp")
+    assert abs(ra["ref_carbon_t"] - 60.0 * ehp["charge_kg_per_kw"] * ehp["leak_pct"] / 100 * ehp["gwp"] / 1000.0) < 1e-9
+    # 탄소비용: 원/tCO2e × t × 연금계수
+    af = fs.economics.annuity_factor(a["discount"], a["carbon_esc"], a["years"])
+    assert abs(ra["pv_carbon_cost"] - ra["carbon_t"] * a["carbon_price"] * af) < 1e-6
+
+
+def _raises(exc, fn):
+    try:
+        fn()
+    except exc:
+        return True
+    return False
+
+
+def test_v46_r3_invalid_inputs_raise_value_error_not_zerodivision():
+    """도메인 밖 입력(효율/COP<=0, 할인율<=-100%, 분석기간<1, 음수 면적·부하)은 명확한 ValueError."""
+    def mod(**kw):
+        p = tar()
+        for k, v in kw.items():
+            p[k] = v
+        return p
+    assert _raises(ValueError, lambda: fs.evaluate(mod(discount=-1.0), "ehp", NORMAL))
+    assert _raises(ValueError, lambda: fs.evaluate(mod(years=0), "ehp", NORMAL))
+    assert _raises(ValueError, lambda: fs.evaluate(mod(cop_scale=0.0), "ehp", NORMAL))
+    assert _raises(ValueError, lambda: fs.evaluate(mod(area=-5.0), "ehp", NORMAL))
+    assert _raises(ValueError, lambda: fs.evaluate(mod(loads={"heat": -1.0, "cool": 1.0, "dhw": 1.0}), "ehp", NORMAL))
+    p = tar()
+    fs.get_system(p, "ehp")["heat_eff"] = 0.0
+    assert _raises(ValueError, lambda: fs.evaluate(p, "ehp", NORMAL))
+    p = tar()
+    fs.get_system(p, "gas_boiler")["cool_eff"] = 0.0
+    assert _raises(ValueError, lambda: fs.run_all(p))
+    # 경계값(0 면적, 1년, 큰 값)은 그대로 계산된다
+    for kw in ({"area": 0.0}, {"years": 1}, {"discount": 0.0}, {"discount": 9.0}, {"energy_esc": -1.0}):
+        assert fs.evaluate(mod(**kw), "ehp", NORMAL)["lcc"] == fs.evaluate(mod(**kw), "ehp", NORMAL)["lcc"]
+
+
+def test_v46_r3_breakeven_zero_electric_price():
+    """평균단가 모드에서 전기단가 0원이어도 손익분기 계산이 ZeroDivisionError 없이 단가비 None."""
+    q = base()
+    q["prices"]["elec"] = 0.0
+    b = fs.breakeven_gas(q, "ehp")
+    assert b is None or b["price_ratio"] is None or math.isfinite(b["price_ratio"])
+    b2 = fs.breakeven_gas(tar(), "ehp", 0.0)          # 전기가격 배수 0
+    assert b2 is None or b2["price_ratio"] is None or math.isfinite(b2["price_ratio"])
+
+
+def test_v46_r3_households_rounding_half_up():
+    p = tar()
+    got = []
+    for a in (150.0, 250.0, 350.0, 450.0):
+        p["area"] = a
+        got.append(fs.households(p))
+    assert got == [2, 3, 4, 5]          # 반올림(0.5는 올림): 은행가 반올림(250㎡->2세대)이면 세대수가 들쭉날쭉
+
+
+def test_v46_r4_systems_table_blank_cells_are_restored():
+    """설비 표에서 셀을 지워 None/NaN/빈 문자열이 되어도 직전 값으로 되돌려 KeyError·NaN 이 나지 않는다."""
+    import ui_fuelswitch as ui
+    p = fs.default_inputs()
+    base_sys = {s["id"]: s for s in p["systems"]}
+    models = {s["id"]: s.get("cop_model") for s in p["systems"]}
+    recs = []
+    for s in p["systems"]:
+        r = {k: s[k] for k in ui.SYS_COLS}
+        recs.append(r)
+    recs[0].update(heat_fuel=None, heat_eff=float("nan"), name="  ", refrigerant=None, life=float("nan"), cool_fuel="steam")
+    recs[2].update(hybrid_share=None, capex_per_kw=None, subsidy_eligible=None)
+    out = ui.clean_systems(recs, base_sys, models, {})
+    assert out[0]["heat_fuel"] == "gas" and out[0]["heat_eff"] == 0.92 and out[0]["name"] == base_sys["gas_boiler"]["name"]
+    assert out[0]["refrigerant"] == "R32" and out[0]["life"] == 15 and out[0]["cool_fuel"] == "elec"
+    assert out[2]["hybrid_share"] == 0.0 and out[2]["capex_per_kw"] == 900000.0 and out[2]["subsidy_eligible"] is True
+    p["systems"] = out
+    assert all(e["lcc_c"] == e["lcc_c"] for e in fs.run_all(p))
+
+
+def _json_keys(o, parent="", skip_children=()):
+    out = []
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if parent not in skip_children:
+                out.append((parent, k))
+            out += _json_keys(v, k, skip_children)
+    elif isinstance(o, list):
+        for v in o:
+            out += _json_keys(v, parent, skip_children)
+    return out
+
+
+def test_v46_r5_json_keys_are_used_or_reference_only():
+    """JSON 의 모든 키는 코드(core+ui)에서 쓰이거나 _meta.reference_only 에 '참고용'으로 명시돼야 한다."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    src = ""
+    for f in ("app/core/fuelswitch.py", "app/ui_fuelswitch.py"):
+        with open(os.path.join(root, f), encoding="utf-8") as fh:
+            src += fh.read()
+    D, V = fs.defaults(), fs.v44()
+    ref = set(D["_meta"].get("reference_only", [])) | set(V["_meta"].get("reference_only", []))
+    dyn = ("building_types", "prices", "gwp", "usage_won_per_mcal", "season_months", "seasons")   # 행 이름(건물유형·연료·냉매·계절)은 동적 조회
+    missing = []
+    for name, J in (("defaults", D), ("prices_v44", V)):
+        for parent, k in _json_keys(J, "", dyn):
+            if k in ("_meta", "reference_only") or k in ref or f'"{k}"' in src or f"'{k}'" in src:
+                continue
+            missing.append(f"{name}:{parent}.{k}")
+    assert not missing, missing
+    # 참고용으로 선언된 키가 실제 JSON 에 있는지(오타 방지)
+    allk = {k for J in (D, V) for _, k in _json_keys(J)}
+    assert ref <= allk, ref - allk
+
+
+def test_v46_r5_defaults_come_from_json_not_code():
+    D, V = fs.defaults(), fs.v44()
+    d = D["defaults"]
+    p = fs.default_inputs()
+    assert p["area"] == d["area_m2"] and p["current"] == d["current"] and p["candidates"] == d["candidates"]
+    # 단일 평균 단가 기본값(가스)은 실요금 모드와 같은 단가(MJ 단가 × 3.6 × 부가세)여야 한다
+    g = V["gas"]["residential"]
+    assert abs(D["prices"]["gas"]["won_per_kwh"] - g["per_mj"] * V["gas"]["mj_per_kwh"] * (1 + g["vat"])) < 0.05
+    # 급탕 월 배분 파라미터·지열 설계 COP 하한은 JSON 값을 읽는다(하드코딩 아님)
+    clim = fs.climate_monthly()
+    w0 = fs.month_weights(clim)["dhw"]
+    C = fs._V()["climate"]       # 캐시된 원본(읽기 전용 접근자): 시험에서만 잠시 바꾸고 복원
+    old = C["dhw_supply_c"]
+    try:
+        C["dhw_supply_c"] = 30.0
+        w1 = fs.month_weights(clim)["dhw"]
+    finally:
+        C["dhw_supply_c"] = old
+    assert max(abs(a - b) for a, b in zip(w0, w1)) > 1e-4
+    q = fs.default_inputs()
+    geo = fs.get_system(q, "geo_hp")
+    g_cfg = fs._V()["cop_curves"]["gshp"]
+    a = fs.elec_peak_kw(q, geo)
+    old = list(g_cfg["clip"])
+    try:
+        g_cfg["clip"] = [0.5, old[1]]
+        b = fs.elec_peak_kw(q, geo)
+    finally:
+        g_cfg["clip"] = old
+    assert b > a * 1.5          # 난방 설계 COP = heat_eff × clip 하한 -> 하한을 낮추면 전기 피크 증가 (냉방이 더 크면 변화 없음에 주의: 기본은 난방 피크)
+
+
+def test_v46_r6_discount_lever_is_relative_to_user_discount():
+    """불확실성(민감도·몬테카를로)의 할인율 범위는 사용자가 넣은 할인율을 중심으로 ±2%p 여야 한다.
+    (v4.5까지는 절대값 2/4/6%로 덮어써서 할인율 입력을 바꿔도 몬테카를로 결과가 같았다)"""
+    p = tar()
+    p8 = dict(p, discount=0.08)
+    s4, s8 = fs.sensitivity(p), fs.sensitivity(p8)
+    r4 = next(r for r in s4["rows"] if r["lever"] == "discount")
+    r8 = next(r for r in s8["rows"] if r["lever"] == "discount")
+    assert abs(r4["low"] - 0.02) < 1e-12 and abs(r4["high"] - 0.06) < 1e-12        # 기본 4%: 종전과 같은 2/6%
+    assert abs(r8["low"] - 0.06) < 1e-12 and abs(r8["high"] - 0.10) < 1e-12
+    m4, m8 = fs.monte_carlo(p, n=40, seed=5), fs.monte_carlo(p8, n=40, seed=5)
+    assert m4["lcc_pct"] != m8["lcc_pct"]
+    # 레버 값 자체: 할인율 레버는 절대값을 설정(set_lever) 하되 범위는 기준 할인율 중심
+    lo, mid, hi = fs.lever_range(p8, "discount")
+    assert (round(lo, 12), round(mid, 12), round(hi, 12)) == (0.06, 0.08, 0.10)
+    assert fs.lever_range(p8, "gas") == tuple(fs.v44()["uncertainty"]["gas_price_mult"])
+    # 몬테카를로는 할인율이 -100% 이하가 되지 않도록(음수 할인율 사용자 입력 대비) 하한을 둔다
+    pn = dict(p, discount=-0.5)
+    lo, mid, hi = fs.lever_range(pn, "discount")
+    assert lo > -1.0
+
+
+def test_v46_r7_residual_never_exceeds_one_asset_and_remaining_life_capped():
+    """잔존가치 비율은 0~1. 잔여수명이 수명보다 길게 입력돼도(비현실) 잔존가치가 설치비의 2배가 되지 않는다."""
+    repl, resid = fs.asset_pv(100.0, 15, 20, 50, 0.0, 0.0)
+    assert repl == 0.0 and 0.0 <= resid <= 100.0 + 1e-9
+    p = tar()
+    a = fs.evaluate(dict(p, current_remaining_life=15), "gas_boiler", NORMAL, "current")        # 수명 15 = 막 설치한 새 설비
+    for rem in (16, 50, 1000):
+        b = fs.evaluate(dict(p, current_remaining_life=rem), "gas_boiler", NORMAL, "current")
+        assert abs(b["lcc"] - a["lcc"]) < 1e-6 * abs(a["lcc"]) and abs(b["pv_resid"] - a["pv_resid"]) < 1e-6
+    # 모든 입력 조합에서 잔존가치 PV <= 설치비 PV 상한(명목 인플레이션 포함 마지막 설치비)
+    for yrs in (1, 7, 15, 16, 30):
+        for rem in (1, 8, 15, 40):
+            q = dict(tar(), years=yrs, current_remaining_life=rem)
+            for sid in ("gas_boiler", "ehp", "geo_hp"):
+                e = fs.evaluate(q, sid, NORMAL, "current")
+                assert 0.0 <= e["pv_resid"] <= e["capex_gross"] * (1 + q["infl"]) ** yrs + 1e-6
+
+
+def test_v46_r7_nan_inf_inputs_are_rejected():
+    for k in ("area", "discount", "years", "carbon_price", "energy_esc", "infl", "peak_w_m2"):
+        for bad in (float("nan"), float("inf")):
+            p = tar()
+            p[k] = bad
+            assert _raises((ValueError, OverflowError), lambda: fs.evaluate(p, "ehp", NORMAL)), (k, bad)
+    p = tar()
+    p["loads"]["heat"] = float("nan")
+    assert _raises(ValueError, lambda: fs.evaluate(p, "ehp", NORMAL))
+
+
+def test_v46_r7_rank_and_zero_slope_breakeven():
+    """순위는 id 기준(동일 값 사전 비교에 의존하지 않음), 부하 0 이면 손익분기 없음(None)."""
+    p = tar()
+    rows = fs.run_all(p)
+    for sid in ("normal", "lng_shock", "heatwave"):
+        sub = sorted((e for e in rows if e["scenario_id"] == sid), key=lambda e: e["rank"])
+        assert [e["lcc_c"] for e in sub] == sorted(e["lcc_c"] for e in sub)
+    q = tar()
+    q["loads"] = {"heat": 0.0, "cool": 0.0, "dhw": 0.0}
+    assert fs.breakeven_gas(q, "ehp") is None
+
+
+def _scribble(o):
+    """결과 객체를 최대한 망가뜨린다(캐시된 원본이 같은 객체라면 이후 호출 결과가 오염됨)."""
+    if isinstance(o, dict):
+        for k in list(o):
+            if isinstance(o[k], (dict, list)):
+                _scribble(o[k])
+            elif isinstance(o[k], (int, float)) and not isinstance(o[k], bool):
+                o[k] = -999.0
+            elif isinstance(o[k], str):
+                o[k] = "X"
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            if isinstance(v, (dict, list)):
+                _scribble(v)
+            elif isinstance(v, (int, float)) and not isinstance(v, bool):
+                o[i] = -999.0
+        if o and not isinstance(o[0], (dict, list)):
+            o.append(-1.0)
+
+
+def test_v46_r8_cached_results_are_never_shared_mutable_state():
+    """lru_cache·db._load 캐시가 가변 객체를 그대로 내주면, 호출자가 수정할 때 이후 모든 계산이 조용히 오염된다."""
+    import copy
+    ref = {"clim": fs.climate_monthly(), "ef": fs.emission_factors(), "info": fs.emission_info(), "def": fs.defaults(),
+           "v44": fs.v44(), "inp": fs.default_inputs("office"), "lev": [fs.lever_range(tar(), n) for n in ("gas", "discount")]}
+    ref = copy.deepcopy(ref)
+    # 첫 번째 결과를 망가뜨린 뒤 같은 인자로 다시 호출 -> 처음과 같아야 한다
+    first = {"clim": fs.climate_monthly(), "ef": fs.emission_factors(), "info": fs.emission_info(), "def": fs.defaults(),
+             "v44": fs.v44(), "inp": fs.default_inputs("office")}
+    for v in first.values():
+        _scribble(v)
+    again = {"clim": fs.climate_monthly(), "ef": fs.emission_factors(), "info": fs.emission_info(), "def": fs.defaults(),
+             "v44": fs.v44(), "inp": fs.default_inputs("office"), "lev": [fs.lever_range(tar(), n) for n in ("gas", "discount")]}
+    assert again == ref
+    # 결과 객체 안의 가격표·격자 등 내부 사전도 수정해도 다음 계산에 영향 없음
+    p = tar()
+    m1 = fs.breakeven_map(p, "ehp")
+    snap = copy.deepcopy(m1["dlcc"]), list(m1["gas_pct"]), list(m1["elec_pct"])
+    _scribble(m1)
+    m2 = fs.breakeven_map(p, "ehp")
+    assert (m2["dlcc"], m2["gas_pct"], m2["elec_pct"]) == snap
+    s1 = fs.sensitivity(p)
+    r1 = fs.rank_normal(p)
+    _scribble(s1)
+    assert fs.rank_normal(p) == r1 and fs.sensitivity(p)["rows"][0]["low"] == fs.lever_range(p, "gas")[0]
+    # 다른 입력으로 두 번 호출: 첫 결과를 수정해도 두 번째 결과가 같다
+    a, b = tar(), tar()
+    b["area"] = 2500.0
+    ra = fs.run_all(a)
+    rb_ref = copy.deepcopy(fs.run_all(b))
+    _scribble(ra)
+    assert fs.run_all(b) == rb_ref and fs.run_all(a)[0]["lcc"] == fs.run_all(tar())[0]["lcc"]
+
+
+def test_v46_r9_doc_numbers_match_defaults_and_test_count():
+    """문서에 적힌 숫자는 현재 JSON 기본값과 같고, 문서의 테스트 수는 이 파일의 실제 테스트 수와 같다."""
+    import re
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "docs", "fuelswitch_lcc.md"), encoding="utf-8") as fh:
+        doc = fh.read()
+    D, V = fs.defaults(), fs.v44()
+    dr = V["district"]["residential"]
+    gk = fs.tariff.tariff_data("KR")["electricity"]
+    want = [f"{V['gas']['residential']['per_mj']}", f"{V['gas']['commercial']['per_mj']}", f"{V['gas']['residential']['fixed_month']:,.0f}",
+            f"{dr['usage_won_per_mcal']['flat']}", f"{dr['usage_won_per_mcal']['winter']}", f"{dr['usage_won_per_mcal']['spring_fall']}",
+            f"{dr['usage_won_per_mcal']['summer']}", f"{dr['basic_won_per_m2_month']:.2f}", f"{dr['kwh_per_mcal']}",
+            f"{V['facility_charge']['won_per_kw']:,.0f}", f"{gk['general_gap1_low']['basic_per_kw_month']:,.0f}",
+            f"{fs.emission_factors()['elec']}", f"{V['elec_tariff']['non_hvac_kwh_per_household_month']:g}",
+            f"{V['elec_tariff']['gross_area_per_household_m2']:g}", f"{V['climate']['dhw_supply_c']:g}℃", f"HDD{V['climate']['hdd_base']:g}",
+            f"CDD{V['climate']['cdd_base']:g}", f"{V['cop_curves']['ashp']['cop_hi']}/{V['cop_curves']['ashp']['cop_lo']}",
+            f"{V['cop_curves']['ashp']['defrost_factor']}", f"{V['gas']['mj_per_kwh']:g} MJ"]
+    miss = [w for w in want if w not in doc]
+    assert not miss, miss
+    n_tests = sum(1 for k, v in globals().items() if k.startswith("test_") and callable(v))
+    m = re.search(r"최종 테스트 수: (\d+)개", doc)
+    assert m and int(m.group(1)) == n_tests, (m and m.group(1), n_tests)
+    # 라운드 표의 라운드 수가 문서 본문에 명시된 수와 같다
+    rounds = re.findall(r"^\| (\d+) \|", doc, flags=re.M)
+    m2 = re.search(r"총 (\d+)라운드", doc)
+    assert m2 and int(m2.group(1)) == len(rounds) == max(int(r) for r in rounds)
+
+
+def _rand_inputs(rng):
+    """유효 범위의 무작위 입력 한 벌(화면에서 만들 수 있는 범위)."""
+    bt = rng.choice(["apartment", "office", "school", "retail"])
+    p = fs.default_inputs(bt)
+    p["price_mode"] = rng.choice(["tariff", "flat"])
+    p["cop_mode"] = rng.choice(["monthly", "seasonal"])
+    p["area"] = round(10 ** rng.uniform(1.0, 4.7), 1)
+    p["peak_w_m2"] = rng.uniform(10, 120)
+    p["loads"] = {k: rng.uniform(0.0, 80.0) for k in ("heat", "cool", "dhw")}
+    p["years"] = rng.randint(1, 50)
+    p["discount"] = rng.uniform(-0.05, 0.15)
+    p["infl"], p["energy_esc"], p["carbon_esc"] = rng.uniform(-0.01, 0.06), rng.uniform(-0.02, 0.08), rng.uniform(-0.02, 0.08)
+    p["carbon_price"] = rng.choice([0.0, rng.uniform(0, 60000)])
+    p["current_remaining_life"] = rng.randint(1, 30)
+    p["subsidy_pct"], p["subsidy_won"] = rng.choice([0.0, rng.uniform(0, 80)]), rng.choice([0.0, rng.uniform(0, 5e6)])
+    p["facility_won_per_kw"] = rng.choice([0.0, rng.uniform(0, 2e5)])
+    p["non_hvac_kwh_hh_month"], p["gross_area_per_hh"] = rng.uniform(0, 500), rng.uniform(30, 200)
+    p["include_vat"], p["district_season"] = rng.random() < 0.5, rng.choice(["seasonal", "flat"])
+    p["prices"] = {"gas": rng.uniform(40, 200), "elec": rng.uniform(60, 300), "district": rng.uniform(50, 200)}
+    p["cop_scale"], p["capex_scale"], p["leak_scale"] = rng.uniform(0.7, 1.3), rng.uniform(0.5, 2.0), rng.uniform(0.0, 3.0)
+    p["price_mult"] = {f: rng.uniform(0.5, 2.0) for f in fs.FUELS}
+    fs.apply_gwp_basis(p, rng.choice(["ar4", "ar5", "ar6"]))
+    for s in p["systems"]:
+        for k in ("heat_eff", "dhw_eff", "cool_eff", "hybrid_eff"):
+            s[k] *= rng.uniform(0.7, 1.3)
+        s["capex_per_kw"] *= rng.uniform(0.5, 2.0)
+        s["life"] = rng.randint(3, 40)
+        s["maint_pct"] = rng.uniform(0, 6)
+        s["leak_pct"] = rng.uniform(0, 10)
+        s["hybrid_share"] = rng.choice([s["hybrid_share"], rng.random()])
+    ids = [s["id"] for s in p["systems"]]
+    p["current"] = rng.choice(ids)
+    others = [i for i in ids if i != p["current"]]
+    p["candidates"] = rng.sample(others, rng.randint(1, len(others)))
+    return p
+
+
+def _fuzz_run(seed, n_sets):
+    """무작위 유효 입력 n_sets 벌에서 run_all·손익분기·민감도·몬테카를로의 불변식(합계=부분합, 순위=값 순서, 비용>=0, 비율 0~100%, 저<=기준<=고)."""
+    import random
+    rng = random.Random(seed)
+    for it in range(n_sets):
+        p = _rand_inputs(rng)
+        rows = fs.run_all(p)
+        n_c = len(p["candidates"])
+        assert len(rows) == len(p["scenarios"]) * (1 + n_c)
+        ef = fs.emission_factors()
+        for sc in p["scenarios"]:
+            sub = [e for e in rows if e["scenario_id"] == sc["id"]]
+            assert sorted(e["rank"] for e in sub) == list(range(1, len(sub) + 1))
+            by_rank = sorted(sub, key=lambda e: e["rank"])
+            assert all(by_rank[i]["lcc_c"] <= by_rank[i + 1]["lcc_c"] + 1e-6 * abs(by_rank[i + 1]["lcc_c"]) for i in range(len(by_rank) - 1))
+            cur = next(e for e in sub if e["role"] == "current")
+            assert cur["dlcc_vs_current"] == 0.0 and cur["payback"] is None and cur["capex_net"] == 0.0 and cur["facility"] == 0.0
+            for e in sub:
+                vals = [e[k] for k in ("lcc", "lcc_c", "capex_net", "annual_cost", "energy_cost", "pv_energy", "carbon_t", "pv_carbon_cost")]
+                assert all(math.isfinite(v) for v in vals), (it, e["id"])
+                tol = 1e-9 * max(1.0, abs(e["lcc"]))
+                assert abs(e["lcc"] - (e["capex_net"] + e["pv_energy"] + e["pv_maint"] + e["pv_repl"] - e["pv_resid"])) < tol + 1e-6
+                assert abs(e["lcc_c"] - e["lcc"] - e["pv_carbon_cost"]) < tol + 1e-6
+                assert abs(e["energy_cost"] - sum(e["energy_cost_by_fuel"].values())) < 1e-6 * max(1.0, e["energy_cost"])
+                assert abs(e["annual_cost"] - e["energy_cost"] - e["maint"]) < 1e-6 * max(1.0, e["annual_cost"])
+                assert abs(e["carbon_t"] - e["op_carbon_t"] - e["ref_carbon_t"]) < 1e-9 * max(1.0, e["carbon_t"])
+                assert abs(e["op_carbon_t"] - sum(e["energy_kwh"][f] * ef[f] for f in fs.FUELS) / 1000.0) < 1e-9 * max(1.0, e["op_carbon_t"])
+                assert min(e["energy_cost"], e["maint"], e["capex_gross"], e["capex_net"], e["facility"], e["subsidy"], e["pv_repl"], e["pv_resid"],
+                           e["pv_carbon_cost"], e["op_carbon_t"], e["ref_carbon_t"], e["pv_maint"]) >= 0.0 or (p["energy_esc"] < 0), (it, e["id"])
+                assert -1e-9 <= e["subsidy"] <= e["capex_gross"] + 1e-9 and e["pv_resid"] <= e["capex_gross"] * ((1 + p["infl"]) / (1 + p["discount"])) ** p["years"] * 1.000001 + 1e-6
+                assert abs(sum(e["energy_monthly"][f][m] for f in fs.FUELS for m in range(12)) - sum(e["energy_kwh"].values())) < 1e-6 * max(1.0, sum(e["energy_kwh"].values()))
+                assert abs(e["dlcc_vs_current"] - (e["lcc_c"] - cur["lcc_c"])) < 1e-6 * max(1.0, abs(e["lcc_c"]))
+                if e["role"] != "current" and e["payback"] is not None:
+                    assert e["payback"] >= 0.0 and e["annual_cost"] < cur["annual_cost"]
+                # lcc_at 은 evaluate 와 일치(시나리오 배수를 그대로 주면)
+                mult = {f: sc.get(f, 1.0) for f in fs.FUELS}
+                assert abs(fs.lcc_at(e, mult, carbon=True) - e["lcc_c"]) < 1e-6 * max(1.0, abs(e["lcc_c"]))
+        assert len(fs.table_rows(rows)) == len(rows)
+        assert 0.0 <= p["subsidy_pct"] <= 100.0 and all(0.0 <= fs._share(s) <= 1.0 for s in p["systems"])
+        # 손익분기: 해당 가스 배수에서 ΔLCC=0, 방향 문구가 기울기 부호와 일치
+        cid = p["candidates"][0]
+        b = fs.breakeven_gas(p, cid)
+        if b is not None:
+            cur_e, cand_e = fs.base_evals(p, cid)
+            d = fs.lcc_at(cand_e, {"gas": b["gas_mult"]}) - fs.lcc_at(cur_e, {"gas": b["gas_mult"]})
+            assert abs(d) < 1e-6 * max(1.0, abs(fs.lcc_at(cur_e, {})))
+            slope = cand_e["pv_energy_unit_by_fuel"]["gas"] - cur_e["pv_energy_unit_by_fuel"]["gas"]
+            assert ("이상" in b["direction"]) == (slope < 0)
+            assert b["price_ratio"] is None or math.isfinite(b["price_ratio"])
+        if it % 6 == 0:
+            s = fs.sensitivity(p)
+            for r in s["rows"]:
+                assert r["low"] <= r["high"] and all(r[k] in [i for i, _ in s["base"]] for k in ("winner_low", "winner_base", "winner_high"))
+                lo, mid, hi = fs.lever_range(p, r["lever"])
+                assert lo <= mid <= hi
+            assert [v for _, v in s["base"]] == sorted(v for _, v in s["base"])
+            m = fs.monte_carlo(p, n=12, seed=it)
+            assert abs(sum(m["win_share"].values()) - 1.0) < 1e-9 and all(0.0 <= v <= 1.0 for v in m["win_share"].values())
+            assert 0.0 <= m["p_switch_better"] <= 1.0
+            for lo, md, hi in m["lcc_pct"].values():
+                assert lo <= md <= hi and math.isfinite(lo) and math.isfinite(hi)
+        if it % 12 == 0:   # 월별 에너지·COP 일관성
+            for sd in p["systems"]:
+                L = fs.loads_kwh(p)
+                em = fs.energy_monthly(p, sd, L)
+                assert all(v >= 0 for f in fs.FUELS for v in em[f]) and all(math.isfinite(v) for f in fs.FUELS for v in em[f])
+                if p["cop_mode"] == "seasonal":
+                    assert abs(sum(sum(em[f]) for f in fs.FUELS) - sum(fs.energy_by_fuel(sd, L, p).values())) < 1e-6 * max(1.0, sum(fs.energy_by_fuel(sd, L, p).values()))
+                C = fs.monthly_cops(p, sd)
+                assert all(c > 0 and math.isfinite(c) for k in C for c in C[k])
+
+
+def test_v46_r12_ui_pct_label_accepts_float_grid():
+    import ui_fuelswitch as ui
+    assert ui._pct_label(25) == "+25%" and ui._pct_label(-20) == "-20%" and ui._pct_label(0) == "+0%"
+    assert ui._pct_label(-12.5) == "-12.5%" and ui._pct_label(7.0) == "+7%"       # JSON 격자를 소수로 바꿔도 예외 없음
+    m = fs.breakeven_map(tar(), "ehp", gas_pct=[-12.5, 0, 33.3], elec_pct=[0.5, 10])
+    assert len(m["dlcc"]) == 2 and len(m["dlcc"][0]) == 3 and all(math.isfinite(v) for r in m["dlcc"] for v in r)
+
+
+def test_v46_r13_ui_has_no_removed_streamlit_args_and_climate_fallback_ok():
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "app", "ui_fuelswitch.py"), encoding="utf-8") as fh:
+        assert "use_container_width" not in fh.read()      # 2025-12-31 제거 예고된 인자(width="stretch" 사용)
+    c = fs.climate_monthly(os.path.join(root, "no_such_file.epw"))     # EPW 읽기 실패 -> 예시 월평균기온 근사
+    assert c["source"].startswith("예시") and len(c["tm"]) == len(c["hdd"]) == len(c["cdd"]) == 12
+    assert all(math.isfinite(v) and v >= 0 for v in c["hdd"] + c["cdd"])
+    ref = fs.climate_monthly()
+    assert abs(sum(c["hdd"]) / sum(ref["hdd"]) - 1) < 0.15 and c["hdd"][0] > c["hdd"][6]      # 근사가 EPW 와 같은 규모
+    w = fs.month_weights(c)
+    assert all(abs(sum(w[k]) - 1) < 1e-12 for k in w)
+
+
+def test_v46_r14_independent_year_by_year_cashflow_oracle():
+    """evaluate 의 LCC 를 연도별 현금흐름(설치·교체 연도 목록, 연말 할인)으로 독립 재계산한 값과 대조(평균단가·계절 COP 모드, 무작위 입력)."""
+    import random
+    rng = random.Random(514)
+    ef = fs.emission_factors()
+    for it in range(150):
+        p = _rand_inputs(rng)
+        p["price_mode"], p["cop_mode"], p["facility_won_per_kw"] = "flat", "seasonal", 0.0
+        sc = rng.choice(p["scenarios"])
+        for sid in [p["current"]] + p["candidates"]:
+            role = "current" if sid == p["current"] else "candidate"
+            e, sd = fs.evaluate(p, sid, sc, role), fs.get_system(p, sid)
+            N, r, g, life = int(p["years"]), p["discount"], p["infl"], sd["life"]
+            kw = p["area"] * p["peak_w_m2"] / 1000.0
+            L = {"heat": p["loads"]["heat"] * p["area"], "cool": p["loads"]["cool"] * p["area"] * sc["cooling_load"], "dhw": p["loads"]["dhw"] * p["area"]}
+            eff = lambda fuel, x: x * p["cop_scale"] if (fuel == "elec" and x > 1.5) else x
+            s2 = min(1.0, max(0.0, sd["hybrid_share"]))
+            use = {f: 0.0 for f in fs.FUELS}
+            use[sd["heat_fuel"]] += L["heat"] * (1 - s2) / eff(sd["heat_fuel"], sd["heat_eff"])
+            if s2 > 0:
+                use[sd["hybrid_fuel"]] += L["heat"] * s2 / eff(sd["hybrid_fuel"], sd["hybrid_eff"])
+            use[sd["dhw_fuel"]] += L["dhw"] / eff(sd["dhw_fuel"], sd["dhw_eff"])
+            use[sd["cool_fuel"]] += L["cool"] / eff(sd["cool_fuel"], sd["cool_eff"])
+            annual_e = sum(use[f] * p["prices"][f] * sc.get(f, 1.0) * p["price_mult"][f] for f in fs.FUELS)
+            capex = kw * sd["capex_per_kw"] * p["capex_scale"]
+            carbon = (sum(use[f] * ef[f] for f in fs.FUELS) / 1000.0
+                      + kw * sd["charge_kg_per_kw"] * sd["leak_pct"] / 100 * sd["gwp"] / 1000 * p["leak_scale"])
+            if role == "candidate":
+                init, first = capex - (min(capex, capex * p["subsidy_pct"] / 100 + p["subsidy_won"]) if sd["subsidy_eligible"] else 0.0), 0
+            else:
+                init, first = 0.0, min(max(1, p["current_remaining_life"]), life)
+            pv = init
+            for t in range(1, N + 1):
+                d = (1 + r) ** t
+                pv += (annual_e * (1 + p["energy_esc"]) ** (t - 1) + capex * sd["maint_pct"] / 100 * (1 + g) ** (t - 1)
+                       + carbon * p["carbon_price"] * (1 + p["carbon_esc"]) ** (t - 1)) / d
+            installs = list(range(first, N, life))
+            pv += sum(capex * (1 + g) ** y / (1 + r) ** y for y in installs if y > 0)
+            if installs:
+                price, remaining = capex * (1 + g) ** installs[-1], (installs[-1] + life - N) / life
+            else:
+                price, remaining = capex, (first - N) / life
+            pv -= price * max(0.0, min(1.0, remaining)) / (1 + r) ** N
+            assert abs(pv - e["lcc_c"]) <= 1e-9 * max(1.0, abs(pv)), (it, sid, role, pv, e["lcc_c"])
+
+
+def test_v46_r10_property_fuzz_main_entry_invariants():
+    """seed 20261214 로 240벌(라운드 10)."""
+    _fuzz_run(20261214, 240)
+
+
+def test_v46_r11_property_fuzz_second_seed():
+    """seed 7 로 240벌(라운드 11, 라운드 10 과 다른 시드)."""
+    _fuzz_run(7, 240)
+
+
 if __name__ == "__main__":
     fns = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for k, v in fns:
         v()
         print("OK ", k)
     print(f"OK: {len(fns)} tests passed")
+

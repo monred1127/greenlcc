@@ -36,11 +36,11 @@ def default_inputs():
         "completion_year": 1992, "households": 1000, "unit_area": 59.0, "gfa": None,
         "far_now": 200.0, "far_allowed": 300.0, "site_share": 30.0, "structure": "벽식", "floors": 15,
         "chloride_pct": None, "carbonation_mm": None, "cover_mm": None, "waterproof_last_year": None,
-        "fund_rate": 279.0, "fund_balance": 1.5e9, "fund_guideline": None,
+        "fund_rate": _D()["fund_benchmarks"]["national_avg_2024"], "fund_balance": 1.5e9, "fund_guideline": None,
         "years": 40, "discount": 0.03, "infl": 0.025, "opex_growth": 0.02,
         "mgmt_cost": 12000.0, "energy_cost": 14000.0,
         "rebuild_cost_py": 900.0, "sale_price_py": 3200.0, "member_price_py": 2900.0, "prior_value": None, "land_price": 800.0,
-        "remaining_life": None, "remodel_life_ext": 25, "asset_gain_py": 0.0,
+        "remaining_life": None, "remodel_life_ext": _D()["remodel_life_ext_years"],"asset_gain_py": 0.0,
         "rebuild_years": 4.0, "rent_month": 1.0e6, "other_cost_pct": 25.0, "new_unit_area": None,
         "remodel_cost_m2": 1.8e6, "extra_units": 150, "remodel_years": 2.5, "remodel_other_pct": 15.0,
         # ---- v4.4 (None = apartment_defaults.json 의 값 사용)
@@ -58,12 +58,58 @@ def _dv(p, key, section, field):
     return _D()[section][field] if v is None else v
 
 
+_NONNEG = ("unit_area", "gfa", "site_share", "land_price", "prior_value", "new_unit_area", "rebuild_cost_py", "remodel_cost_m2",
+           "mgmt_cost", "energy_cost", "rent_month", "sale_price_py", "member_price_py", "rebuild_years", "remodel_years",
+           "rc_period_years", "repair_calib", "repair_cost_mult", "rc_start_value", "chloride_pct")
+_RATES = ("discount", "infl", "opex_growth", "rc_normal_rate")      # 연 비율: (-100%, 1000%] — 밖이면 0 나눗셈·오버플로
+
+
+def validate_inputs(p):
+    """계산 전 입력 검사. 물리적으로 불가능한 값은 ValueError(0 나눗셈·NaN·인덱스 오류 대신)."""
+    def bad(msg):
+        raise ValueError(msg)
+    for k, v in p.items():
+        if isinstance(v, float) and not math.isfinite(v):
+            bad(f"{k}: 숫자가 아니거나 무한대입니다.")
+    hh = p.get("households")
+    if hh is None or not hh > 0:
+        bad("세대수는 0보다 커야 합니다.")
+    y = p.get("years")
+    if y is None or int(y) < 1 or int(y) > 200:
+        bad("분석기간은 1~200년이어야 합니다.")
+    for k in _RATES:
+        v = p.get(k)
+        if v is not None and not (-1.0 < v <= 10.0):
+            bad(f"{k}: 연 비율은 -100% 초과 1000% 이하여야 합니다(입력 {v}).")
+    for k in ("far_now", "far_allowed"):
+        v = p.get(k)
+        if v is None or not v > 0:
+            bad("용적률은 0보다 커야 합니다.")
+    for k in _NONNEG:
+        v = p.get(k)
+        if v is not None and v < 0:
+            bad(f"{k}는 0 이상이어야 합니다(입력 {v}).")
+    for k in ("other_cost_pct", "remodel_other_pct", "premium_pct", "remodel_premium_pct"):
+        v = p.get(k)
+        if v is not None and v <= -100:
+            bad(f"{k}는 -100%보다 커야 합니다.")
+    g = p.get("safety_grade")
+    if g and g not in _D()["deterioration"]["grade_life_factor"]:
+        bad(f"안전진단 등급은 {'/'.join(_D()['deterioration']['grade_life_factor'])} 중 하나여야 합니다.")
+    if p.get("structure", "벽식") not in ("벽식", "라멘", "무량판"):
+        bad("구조는 벽식·라멘·무량판 중 하나여야 합니다.")
+    for k in ("pc_low", "pc_high"):
+        v = p.get(k)
+        if v is not None and not 0 <= v <= 100:
+            bad("공공기여율은 0~100%여야 합니다.")
+
+
 def gross_area(p):
-    return p["gfa"] if p.get("gfa") else p["households"] * p["unit_area"] * 1.35
+    return p["gfa"] if p.get("gfa") else p["households"] * p["unit_area"] * _D()["area"]["gfa_per_exclusive"]
 
 
 def design_life(p):
-    return 50 if p.get("structure", "벽식") == "벽식" else 60
+    return _D()["design_life"][p.get("structure", "벽식")]
 
 
 def remaining_life(p):
@@ -107,7 +153,7 @@ def required_rate_median():
 def model_base_rate():
     """보정 전 항목 단가(2016년 가격)로 새 건물을 40년간 수선할 때의 평균 필요 적립(원/㎡·월, 전용면적 기준, 실질)."""
     items = _D()["repair_items"]
-    gfa_per_excl = 1.35
+    gfa_per_excl = _D()["area"]["gfa_per_exclusive"]
     return sum(repair_outflows(items, gfa_per_excl, 0, 40, 0.0)) / (12 * 40)
 
 
@@ -173,6 +219,7 @@ def repair_outflows(items, area, age0, years, infl, t_offset=0, waterproof_age=N
 
 def fund_diagnosis(p, rate, items=None):
     """충당금 적립 단가 rate(원/㎡·월)로 적립할 때의 연도별 잔액과 부족 진단."""
+    validate_inputs(p)
     items = items or _items_for(p)
     N, hh = int(p["years"]), p["households"]
     excl = hh * p["unit_area"]
@@ -183,7 +230,7 @@ def fund_diagnosis(p, rate, items=None):
     inflow = rate * 12 * excl
     bal, rows, cum_out, req = p["fund_balance"], [], 0.0, 0.0
     rows.append({"t": 0, "inflow": 0.0, "outflow": 0.0, "balance": bal})
-    first_short = None
+    first_short = 0 if bal < 0 else None      # 기초 잔액이 음수면 t=0 부터 부족
     for t in range(1, N + 1):
         cum_out += out[t]
         bal += inflow - out[t]
@@ -239,16 +286,12 @@ def public_contribution_rate(p, far):
 
 
 def holding_relief(years):
-    """1세대1주택 장기보유 감면율: 6~9년 10~40%, 10년 50%, 15년 60%, 20년 70%."""
-    if years >= 20:
-        return 0.70
-    if years >= 15:
-        return 0.60
-    if years >= 10:
-        return 0.50
-    if years >= 6:
-        return 0.10 * (int(years) - 5)
-    return 0.0
+    """1세대1주택 장기보유 감면율: JSON rechobi.holding_relief 표(보유연수 하한 → 감면율)에서 보유연수 이하의 가장 큰 구간 값."""
+    best = 0.0
+    for k, v in sorted(((int(k), v) for k, v in _D()["rechobi"]["holding_relief"].items())):
+        if years >= k:
+            best = v
+    return best
 
 
 def rechobi_charge(excess_per_member):
@@ -292,6 +335,7 @@ def rechobi(p, rb):
 
 
 def rebuild_contribution(p, cost_py=None, far_allowed=None):
+    validate_inputs(p)
     cost_py = p["rebuild_cost_py"] if cost_py is None else cost_py
     if far_allowed is not None:
         far = far_allowed
@@ -327,6 +371,7 @@ def rebuild_contribution(p, cost_py=None, far_allowed=None):
 def rebuild_sensitivity(p, costs=(800, 900, 1100, 1300), fars=None):
     fa = special_far(p) if p.get("special_on") else p["far_allowed"]               # 특례 적용 시 기준 용적률도 특례 값
     fars = fars or sorted({p["far_now"], fa - 50, fa, fa + 50})
+    costs = sorted(set(costs) | {p["rebuild_cost_py"]})        # 입력 공사비 행을 항상 포함(기준 칸 = 헤드라인 분담금)
     out = []
     for c in costs:
         for f in fars:
@@ -354,6 +399,7 @@ def _carbon_factor():
 
 
 def compare(p):
+    validate_inputs(p)
     d = _D()
     cb = d["carbon"]
     N, hh, r = int(p["years"]), p["households"], p["discount"]
@@ -401,7 +447,8 @@ def compare(p):
             arr[t] += total_hh / n * ((1 + p["infl"]) ** t if infl_for_cost else growth(t))
 
     def rebuild_from(c, start):
-        """start년 말 이후 재건축 착수: 분담금·이주비·재초환·신축 수선·운영비·잔존가치·자산가치. 신축 운영 연수 반환."""
+        """start년 말 이후 재건축 착수: 분담금·이주비·재초환·신축 수선·운영비·잔존가치·자산가치.
+        (신축 운영 연수, 기간 내 공정률)을 반환. 준공이 분석기간 뒤면 공정률(기간 내 공사 연수/공사기간)만큼만 잔존가치를 인정한다."""
         spread(c["contribution"], rb["contribution"], p["rebuild_years"], None, True, start)
         spread(c["relocation"], p["rent_month"] * 12 * p["rebuild_years"], p["rebuild_years"], og, False, start)
         done = start + tb
@@ -412,10 +459,12 @@ def compare(p):
             for t in range(1, N - done + 1):
                 c["repair"][t + done] = rp[t]
         operate(c, done, N, new_area_hh, cb["energy_factor_new"])
+        prog = 1.0 if done <= N else max(0.0, (N - start) / tb)
         if done <= N:
             c["asset"][N] -= gain_rb
-            c["residual"][N] -= rc_unit * new_area_hh * infl_n * residual_share(dl - (N - done), p)   # 신축 새 수명 시작
-        return max(0, N - done)
+        if prog > 0:        # 준공 후 경과연수 N-done (미준공이면 음수 → 비율 1로 제한) × 공정률
+            c["residual"][N] -= rc_unit * new_area_hh * infl_n * residual_share(dl - (N - done), p) * prog
+        return max(0, N - done), prog
 
     S = {}
     # ① 유지 (내용연수 도달 시 강제 재건축)
@@ -429,9 +478,9 @@ def compare(p):
     keep = {"label": "① 유지(장기수선)", "c": c, "units": hh, "embodied_t": 0.0, "extra": {}, "forced_year": None}
     op_kwh = kwh_m2 * area * end
     if forced:
-        built = rebuild_from(c, tf)
+        built, prog = rebuild_from(c, tf)
         keep.update(label="① 유지(내용연수 도달 시 재건축)", units=rb["new_units"], extra=rb, forced_year=p["base_year"] + tf,
-                    embodied_t=(cb["demolition_kg_m2"] * area + cb["embodied_new_kg_m2"] * rb["new_gfa"]) / 1000)
+                    embodied_t=(cb["demolition_kg_m2"] * area + cb["embodied_new_kg_m2"] * rb["new_gfa"] * prog) / 1000)
         op_kwh += kwh_m2 * cb["energy_factor_new"] * rb["new_gfa"] * built
     else:
         c["residual"][N] -= rc_unit * area_hh * infl_n * residual_share(rem - N, p)
@@ -439,9 +488,9 @@ def compare(p):
     S["keep"] = keep
     # ③ 재건축 (지금 착수)
     c = blank()
-    built = rebuild_from(c, 0)
+    built, prog = rebuild_from(c, 0)
     S["rebuild"] = {"label": "③ 재건축", "c": c, "units": rb["new_units"],
-                    "embodied_t": (cb["demolition_kg_m2"] * area + cb["embodied_new_kg_m2"] * rb["new_gfa"]) / 1000,
+                    "embodied_t": (cb["demolition_kg_m2"] * area + cb["embodied_new_kg_m2"] * rb["new_gfa"] * prog) / 1000,
                     "operational_t": kwh_m2 * cb["energy_factor_new"] * rb["new_gfa"] * built * ef / 1000, "extra": rb}
     # ② 리모델링
     rm = remodel_cost(p)
@@ -455,12 +504,15 @@ def compare(p):
         for t in range(1, N - tr + 1):
             c["repair"][t + tr] += rp[t] / hh
     operate(c, tr, N, area_hh, cb["energy_factor_remodel"])
+    sh_old = residual_share(rem - N, p)
+    sh_new = residual_share(rem + p.get("remodel_life_ext", d["remodel_life_ext_years"]) - N, p)
+    prog_rm = 1.0 if tr <= N else N / tr                  # 공사가 분석기간 뒤에 끝나면 진행분만큼 연장 수명을 인정
     if tr <= N:
         c["asset"][N] -= gain_rm
-        c["residual"][N] -= rc_unit * area_hh * infl_n * residual_share(rem + p.get("remodel_life_ext", 25) - N, p)
+    c["residual"][N] -= rc_unit * area_hh * infl_n * (sh_new if prog_rm == 1.0 else sh_old + prog_rm * (sh_new - sh_old))
     tot_area = area + rm["add_area"]
     S["remodel"] = {"label": "② 리모델링", "c": c, "units": hh + rm["add_units"],
-                    "embodied_t": cb["embodied_new_kg_m2"] * cb["remodel_ratio"] * tot_area / 1000,
+                    "embodied_t": cb["embodied_new_kg_m2"] * cb["remodel_ratio"] * tot_area * prog_rm / 1000,
                     "operational_t": kwh_m2 * cb["energy_factor_remodel"] * tot_area * max(0, N - tr) * ef / 1000, "extra": rm}
     disc = [(1 + r) ** t for t in range(N + 1)]
     for s in S.values():
@@ -500,7 +552,11 @@ def uncertainty(p, S0=None):
     rm0 = _D()["repair_cost_multiplier"] if p.get("repair_cost_mult") is None else p["repair_cost_mult"]
 
     def v_discount(s):
-        r = max(0.001, p["discount"] + (u["discount"]["low"] if s == "low" else u["discount"]["high"]))
+        dlt = u["discount"]["low"] if s == "low" else u["discount"]["high"]
+        r = p["discount"] + dlt
+        if dlt < 0:                       # 낮은 쪽도 기준값을 넘어서지 않게(양수 0.1% 바닥은 기준이 그보다 높을 때만)
+            r = max(r, min(p["discount"], 0.001))
+        r = max(r, -0.99)
         return ("disc", r), f"{r * 100:.1f}%"
 
     def v_cost(s):
@@ -515,8 +571,10 @@ def uncertainty(p, S0=None):
 
     def v_prem(s):
         v = u["premium_pct"][s]
-        q = dict(p, premium_pct=v, remodel_premium_pct=v)
-        return q, f"{v:g}%"
+        pick = min if s == "low" else max          # 입력 프리미엄이 범위 밖이면 범위를 넓혀 기준값을 포함
+        rb_in, rm_in = _dv(p, "premium_pct", "premium", "rebuild_pct"), _dv(p, "remodel_premium_pct", "premium", "remodel_pct")
+        q = dict(p, premium_pct=pick(v, rb_in), remodel_premium_pct=pick(v, rm_in))
+        return q, f"{pick(v, rb_in, rm_in):g}%"
 
     def v_life(s):
         dlt = u["life_years"][s]
@@ -540,7 +598,7 @@ def uncertainty(p, S0=None):
             else:
                 row[s] = npvs(q)
             row["cheapest_" + s] = min(row[s], key=row[s].get)
-        row["base"] = base
+        row["base"] = dict(base)          # 행마다 별도 사본(한 곳을 고쳐도 다른 행·기준값이 변하지 않게)
         row["cheapest_base"] = min(base, key=base.get)
         row["changes"] = row["cheapest_low"] != row["cheapest_base"] or row["cheapest_high"] != row["cheapest_base"]
         row["swing"] = {k: abs(row["high"][k] - row["low"][k]) for k in CASES}

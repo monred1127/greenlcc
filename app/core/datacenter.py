@@ -54,18 +54,19 @@ def default_inputs():
     d = defaults()
     g = d["general"]
     t = d["tariff"]
+    i = d["inputs"]
     return {
-        "it_mw": 20.0, "rack_kw": d["rack"]["default_kw"], "util": 0.7, "region": "수도권",
+        "it_mw": i["it_mw"], "rack_kw": d["rack"]["default_kw"], "util": i["util"], "region": "수도권",
         "tariff": g["tariff_won_kwh"], "grid_factor": grid_factor(),
         "tariff_mode": t["mode_default"], "tariff_id": t["default_id"], "include_vat": t["include_vat_default"],
         "tariff_scale": 1.0, "lead_scale": 1.0,
         "station": d["climate"]["default_station"], "use_epw": True,
         "convert": False, "height_m": d["building"]["default_height_m"], "load_kn_m2": d["building"]["default_load_kn_m2"],
-        "cooling_id": None, "power_id": "grid", "ppa_share": 0.5,
+        "cooling_id": None, "power_id": "grid", "ppa_share": i["ppa_share"],
         "target_months": d["delay"]["target_months"], "monthly_margin_eok": d["delay"]["monthly_margin_eok"],
         "heat_util": d["waste_heat"]["utilization"], "mwh_th_per_hh": d["waste_heat"]["mwh_th_per_household_year"],
         "replace_district_heat": True, "has_heat_customer": True,
-        "gfa_m2": 20000.0, "grid_spare_mw": 30.0,
+        "gfa_m2": i["gfa_m2"], "grid_spare_mw": i["grid_spare_mw"],
         "other_loss": g["other_loss_per_it"], "sigma_c": d["climate"]["sigma_c"],
     }
 
@@ -100,9 +101,11 @@ def wet_bulb(tdb, rh):
 @lru_cache(maxsize=16)
 def _wx_from_path(path):
     w = wxm.load(path)
-    tdb = np.asarray(w.tdb, float)
-    return {"tdb": tdb, "twb": wet_bulb(tdb, w.rh), "label": f"{w.city} (WMO {w.wmo})", "file": os.path.basename(path),
-            "source": w.source}
+    tdb = np.array(w.tdb, float)                     # 복사: weather.load 캐시의 배열과 메모리를 공유하지 않는다
+    twb = wet_bulb(tdb, w.rh)
+    tdb.flags.writeable = False                      # 캐시 객체는 읽기 전용(호출자가 고쳐도 다음 계산이 오염되지 않음)
+    twb.flags.writeable = False
+    return {"tdb": tdb, "twb": twb, "label": f"{w.city} (WMO {w.wmo})", "file": os.path.basename(path), "source": w.source}
 
 
 def get_wx(p, d=None):
@@ -117,7 +120,7 @@ def get_wx(p, d=None):
         path = os.path.join(db.WEATHER_DIR, os.path.basename(fn))
         if os.path.exists(path):
             try:
-                return _wx_from_path(path)
+                return dict(_wx_from_path(path))         # 얕은 복사: 캐시 dict 자체는 바꿀 수 없다(배열은 읽기 전용)
             except Exception:
                 continue
     return None
@@ -132,6 +135,8 @@ def hours_below(region, threshold_c, d=None, sigma=None):
     d = d or defaults()
     cl = d["climate"]
     sigma = cl["sigma_c"] if sigma is None else sigma
+    if not sigma > 0:
+        raise ValueError(f"sigma_c 는 0보다 커야 합니다: {sigma}")
     means = cl["monthly_mean_c"][region]
     h = 0.0
     for m, days in zip(means, MONTH_DAYS):
@@ -239,10 +244,51 @@ def tariff_cost(fac_kw_h, design_it_kw, pue_h, p, d=None):
 
 
 # ------------------------------------------------------------------ 3. 냉각방식 비교
+_NONNEG = ("it_mw", "rack_kw", "gfa_m2", "grid_spare_mw", "other_loss", "tariff", "tariff_scale", "lead_scale", "grid_factor",
+           "target_months", "monthly_margin_eok", "mwh_th_per_hh", "height_m", "load_kn_m2")
+_FRACTION = ("util", "heat_util", "ppa_share")
+
+
+def validate_inputs(p, d=None):
+    """명백히 잘못된 입력(음수·비유한·범위 밖 비율·알 수 없는 지역/요금제)은 ValueError. 화면 입력은 이미 이 범위로 제한돼 있다."""
+    d = d or defaults()
+    for k in _NONNEG + _FRACTION + ("sigma_c",):
+        if k in p and p[k] is not None:
+            v = p[k]
+            if isinstance(v, bool) or not isinstance(v, (int, float, np.integer, np.floating)) or not math.isfinite(v):
+                raise ValueError(f"입력 '{k}' 값이 유한한 숫자가 아닙니다: {v!r}")
+            if k in _FRACTION and not 0.0 <= v <= 1.0:
+                raise ValueError(f"입력 '{k}' 는 0~1 비율이어야 합니다: {v}")
+            if k in _NONNEG and v < 0:
+                raise ValueError(f"입력 '{k}' 는 0 이상이어야 합니다: {v}")
+    if p.get("sigma_c") is not None and p["sigma_c"] <= 0:
+        raise ValueError(f"입력 'sigma_c' 는 0보다 커야 합니다: {p['sigma_c']}")
+    if "region" in p and p["region"] not in d["climate"]["monthly_mean_c"]:
+        raise ValueError(f"알 수 없는 지역: {p['region']!r}")
+    tid = p.get("tariff_id")
+    if tid and tid not in d["tariff"]["options"]:
+        raise ValueError(f"알 수 없는 요금제: {tid!r}")
+
+
+def validate_option(opt):
+    """냉각방식 한 행의 값 범위 점검 (표 편집·JSON 수정 오류 방지)."""
+    fs = opt["fan_share"]
+    if not (math.isfinite(fs) and 0.0 <= fs < 1.0):
+        raise ValueError(f"냉각방식 '{opt.get('id')}' 서버 팬 비중은 0 이상 1 미만이어야 합니다: {fs}")
+    for k in ("cool_design", "cool_econ", "wue_l_kwh", "capex_eok_per_mw", "max_rack_kw"):
+        v = opt[k]
+        if not (math.isfinite(v) and v >= 0):
+            raise ValueError(f"냉각방식 '{opt.get('id')}' {k} 는 0 이상의 유한한 값이어야 합니다: {v}")
+    if not 0.0 <= opt["heat_share"] <= 1.0:
+        raise ValueError(f"냉각방식 '{opt.get('id')}' 폐열 회수율은 0~1 이어야 합니다: {opt['heat_share']}")
+
+
 def crf(rate, years):
+    if years <= 0:
+        raise ValueError(f"내용연수는 0보다 커야 합니다: {years}")
     if rate <= 0:
         return 1.0 / years
-    return rate * (1 + rate) ** years / ((1 + rate) ** years - 1)
+    return rate / -math.expm1(-float(years) * math.log1p(rate))    # = r(1+r)^n/((1+r)^n-1), 큰 할인율·긴 기간 오버플로와 아주 작은 r 의 자릿수 손실 방지
 
 
 def suitable(opt, rack_kw):
@@ -252,6 +298,8 @@ def suitable(opt, rack_kw):
 def eval_cooling(opt, p, d=None):
     d = d or defaults()
     g = d["general"]
+    validate_inputs(p, d)
+    validate_option(opt)
     wx = get_wx(p, d)
     pue_h, f, basis = hourly_pue(opt, p, d, wx)
     pue = float(pue_h.mean())
@@ -271,7 +319,7 @@ def eval_cooling(opt, p, d=None):
         unit = p["tariff"] * p.get("tariff_scale", 1.0)               # 원/kWh (불확실성 배율 반영)
         cost = mwh * 1000.0 * unit / 1e8
         extra = {"avg_won_kwh": unit, "basic_eok": 0.0, "contract_kw": p["it_mw"] * 1000.0 * float(pue_h.max()),
-                 "monthly_cost_eok": np.bincount(wxm.MONTH_OF_HOUR, weights=fac_kw_h, minlength=12) * unit / 1e11,
+                 "monthly_cost_eok": np.bincount(wxm.MONTH_OF_HOUR, weights=fac_kw_h, minlength=12) * unit / 1e8,
                  "monthly_mwh": np.bincount(wxm.MONTH_OF_HOUR, weights=fac_kw_h, minlength=12) / 1000.0, "tariff_label": "단일단가(수동)"}
     carbon = mwh * p["grid_factor"]                                 # tCO2e/년 (kg/kWh = t/MWh)
     water = it_mwh * opt["wue_l_kwh"]                               # m3/년 (L/kWh = m3/MWh)
@@ -342,10 +390,11 @@ def eval_power(p, mwh, opts=None, d=None):
 # ------------------------------------------------------------------ 5. 폐열
 def waste_heat(p, row, opt, d=None):
     d = d or defaults()
-    mwh_th = row["it_mwh"] * opt["heat_share"] * p["heat_util"]
-    hh = mwh_th / p["mwh_th_per_hh"] if p["mwh_th_per_hh"] > 0 else 0.0
+    mwh_th = row["it_mwh"] * opt["heat_share"] * p["heat_util"]            # 회수(공급 가능) 열량
+    cust = p.get("has_heat_customer", True)                                 # 열수요처가 없으면 난방 세대·탄소 상쇄는 0 (회수 가능 열량만 표시)
+    hh = mwh_th / p["mwh_th_per_hh"] if (p["mwh_th_per_hh"] > 0 and cust) else 0.0
     dh = d["general"]["district_heat_factor"]
-    offset = mwh_th * dh if p.get("replace_district_heat", True) else 0.0   # kg/kWh = t/MWh
+    offset = mwh_th * dh if (p.get("replace_district_heat", True) and cust) else 0.0   # kg/kWh = t/MWh
     return {"mwh_th": mwh_th, "households": hh, "offset_t": offset, "heat_ratio": mwh_th / row["it_mwh"] if row["it_mwh"] else 0.0}
 
 
@@ -400,7 +449,7 @@ def checklist(p, row, power_row, heat, d=None):
     return {"items": [{"항목": n, "점수": s, "배점비중": wt, "비고": note} for n, s, wt, note in items],
             "total": total, "pass_line": pass_line, "passed": total >= pass_line, "label": c["label"],
             "official": c["official_structure"], "placeholder": c["manual_placeholder"], "pass_source": c["pass_score_source"],
-            "in_scope_10mw": fac_mw >= 10.0}
+            "in_scope_10mw": fac_mw >= c.get("scope_mw", 10.0)}
 
 
 # ------------------------------------------------------------------ 8. 불확실성 (한 번에 하나씩 + 전부 낮음/높음)
@@ -408,10 +457,10 @@ UNC_PARAMS = [("util", "IT 가동률"), ("other_loss", "UPS·배전 손실(PUE �
               ("lead_scale", "전력 확보 기간 배율(지연개월)"), ("grid_factor", "계통 배출계수")]
 
 
-def _outcomes(p, opt, d):
+def _outcomes(p, opt, d, power_opts=None):
     row = eval_cooling(opt, p, d)
-    pw = eval_power(dict(p, grid_cost_won_kwh=row["avg_won_kwh"]), row["mwh"], d=d)
-    g = next(r for r in pw if r["id"] == "grid")
+    pw = eval_power(dict(p, grid_cost_won_kwh=row["avg_won_kwh"]), row["mwh"], power_opts, d=d)
+    g = next((r for r in pw if r["id"] == "grid"), pw[0])
     return {"cost_eok": row["cost_eok"], "carbon_t": row["carbon_t"], "delay_cost_eok": g["delay_cost_eok"], "pue": row["pue"]}
 
 
@@ -424,11 +473,11 @@ def _set(p, key, v):
     return q
 
 
-def uncertainty(p, opt, d=None):
+def uncertainty(p, opt, d=None, power_opts=None):
     """선택 냉각방식 기준 낮음/기준/높음 (연 전기료·탄소·계통 지연비용). 반환: oat 표, combined(전부 낮음/기준/전부 높음)."""
     d = d or defaults()
     cfg = d["uncertainty"]
-    base = _outcomes(p, opt, d)
+    base = _outcomes(p, opt, d, power_opts)
     rows = []
     bounds = {}
     for key, _label in UNC_PARAMS:
@@ -438,8 +487,8 @@ def uncertainty(p, opt, d=None):
         bounds[key] = (lo, hi)
     for key, label in UNC_PARAMS:
         lo, hi = bounds[key]
-        a = _outcomes(_set(p, key, lo), opt, d)
-        b = _outcomes(_set(p, key, hi), opt, d)
+        a = _outcomes(_set(p, key, lo), opt, d, power_opts)
+        b = _outcomes(_set(p, key, hi), opt, d, power_opts)
         shown = (lo, p.get(key), hi) if key in ("util", "other_loss", "grid_factor") else (p.get(key, 1.0) * lo, p.get(key, 1.0), p.get(key, 1.0) * hi)
         rows.append({"key": key, "항목": label, "낮음": shown[0], "기준": shown[1], "높음": shown[2],
                      "전기료_낮음": a["cost_eok"], "전기료_높음": b["cost_eok"], "탄소_낮음": a["carbon_t"], "탄소_높음": b["carbon_t"],
@@ -450,17 +499,24 @@ def uncertainty(p, opt, d=None):
         lo, hi = bounds[key]
         pl = _set(pl, key, lo)
         ph = _set(ph, key, hi)
-    return {"oat": rows, "combined": {"낮음": _outcomes(pl, opt, d), "기준": base, "높음": _outcomes(ph, opt, d)}}
+    return {"oat": rows, "combined": {"낮음": _outcomes(pl, opt, d, power_opts), "기준": base, "높음": _outcomes(ph, opt, d, power_opts)}}
 
 
 # ------------------------------------------------------------------ 9. 종합
 def run_all(p, opts=None, power_opts=None, with_uncertainty=True):
     d = defaults()
+    validate_inputs(p, d)
     opts = opts if opts is not None else d["cooling_options"]
+    if not opts:
+        raise ValueError("냉각방식 목록이 비어 있습니다.")
+    if power_opts is not None and not power_opts:
+        raise ValueError("전원 조달안 목록이 비어 있습니다.")
     rows = compare_cooling(p, opts, d)
     rec = recommend_cooling(rows)
     sel_id = p.get("cooling_id") or (rec["id"] if rec else rows[-1]["id"])
-    sel = next(r for r in rows if r["id"] == sel_id)
+    sel = next((r for r in rows if r["id"] == sel_id), None)
+    if sel is None:
+        raise ValueError(f"알 수 없는 냉각방식: {sel_id!r}")
     sel_opt = next(o for o in opts if o["id"] == sel_id)
     pw = eval_power(dict(p, grid_cost_won_kwh=sel["avg_won_kwh"]), sel["mwh"], power_opts, d)
     pw_sel = next((r for r in pw if r["id"] == p["power_id"]), pw[0])
@@ -476,7 +532,7 @@ def run_all(p, opts=None, power_opts=None, with_uncertainty=True):
         warns.append("EPW 기상파일을 찾지 못해 월평균 외기온 + 정규분포 근사로 대체했습니다.")
     if p.get("tariff_mode", "kepco") == "kepco" and d["tariff"]["options"].get(p.get("tariff_id") or d["tariff"]["default_id"], {}).get("estimated"):
         warns.append("선택한 요금제(고압B)의 전력량요금은 공식 단가표가 아닌 추정값입니다. 한전 고지서·요금표로 교체하세요.")
-    unc = uncertainty(p, sel_opt, d) if with_uncertainty else None
+    unc = uncertainty(p, sel_opt, d, power_opts) if with_uncertainty else None
     return {"cooling": rows, "recommended": rec, "selected": sel, "power": pw, "power_selected": pw_sel, "heat": heat,
             "checklist": chk, "building": bld, "warnings": warns, "uncertainty": unc}
 

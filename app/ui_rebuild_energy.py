@@ -42,7 +42,7 @@ def page_rebuild_energy(inp=None):
         post = c[1].selectbox("재건축 후 난방방식", HEAT_OPTS, index=HEAT_OPTS.index(dp),
                               format_func=lambda h: re_.HEAT_LABEL[h] + (" (구 기본)" if h == dp else ""), key=f"re.ph.{gu}")
         disc = c[2].number_input("할인율(%)", value=re_.defaults()["economics"]["discount"] * 100, step=0.5, min_value=-50.0, max_value=100.0, key="re.dr") / 100
-        esc = c[3].number_input("에너지비 상승률(%)", value=re_.defaults()["economics"]["energy_escalation"] * 100, step=0.5, key="re.es") / 100
+        esc = c[3].number_input("에너지비 상승률(%)", value=re_.defaults()["economics"]["energy_escalation"] * 100, step=0.5, min_value=-50.0, max_value=100.0, key="re.es") / 100
     with st.expander("② 고급 가정(편집 가능한 예시)"):
         ic = re_.defaults()["individual_correction"]
         c = st.columns(2)
@@ -93,7 +93,8 @@ def page_rebuild_energy(inp=None):
     k2.metric(f"단지 {yrs}년 PV(데이터/공학)", f"{_won(res['pv_data']['합계'])} / {_won(res['pv_eng']['합계'])}")
     k3.metric("CO2 감축(데이터 기반)", f"{res['co2_reduction_t_complex']:,.0f} tCO2/년",
               help=f"{res['co2_reduction_kg_m2']:.1f} kgCO2/㎡·년. 공학 기준 {res['co2_reduction_eng_kg_m2']:.1f} kgCO2/㎡·년(난방·급탕만).")
-    st.caption("CO2: 비용을 예시 단가(원/kWh)로 kWh로 환산 후 factors.json(KR)의 전력 0.4173·가스 0.2020·지역난방 0.1500 kgCO2/kWh 적용. "
+    fk = re_.db.load("factors.json")["co2"]["KR"]
+    st.caption(f"CO2: 비용을 예시 단가(원/kWh)로 kWh로 환산 후 factors.json(KR)의 전력 {fk['electricity']}·가스 {fk['gas']}·지역난방 {fk['district_heat']} kgCO2/kWh 적용. "
                "지역난방 계수 0.15는 factors.json의 '추정' 값(예시)이며 공식 값이 아닙니다.")
 
     st.subheader("구별 비교")
@@ -119,8 +120,9 @@ def page_rebuild_energy(inp=None):
     tab_v, met = re_.validate(m)
     st.dataframe(met.style.format({"MAPE(%)": "{:.1f}", "WAPE(%)": "{:.1f}", "평균 실제": "{:,.0f}", "평균 모형": "{:,.0f}"}),
                  width="stretch", hide_index=True)
-    st.caption(f"전체 14개 단지 중 세대당 전용면적 40㎡ 미만(면적 오류 의심) 단지를 뺀 {len(tab_v)}개 단지의 1~9월 평균, 관리비 청구분 기준. "
-               "MAPE는 실제값 20원/㎡ 이상인 단지만, WAPE는 전체 합 기준. 표본이 작아 참고용입니다. 구 계수·집계에 이 단지들이 포함되어 있어 완전한 독립 검증은 아닙니다.")
+    vc = re_.defaults()["validation"]
+    st.caption(f"전체 14개 단지 중 세대당 전용면적 {vc['min_area_per_household_m2']:g}㎡ 미만(면적 오류 의심) 단지를 뺀 {len(tab_v)}개 단지의 1~9월 평균, 관리비 청구분 기준. "
+               f"MAPE는 실제값 {vc['mape_floor_won_m2']:g}원/㎡ 이상인 단지만, WAPE는 전체 합 기준. 표본이 작아 참고용입니다. 구 계수·집계에 이 단지들이 포함되어 있어 완전한 독립 검증은 아닙니다.")
     with st.expander("단지별 검증 표"):
         st.dataframe(tab_v.round(0), width="stretch", hide_index=True)
 

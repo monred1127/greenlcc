@@ -34,6 +34,10 @@ def _edit_options(d):
                 n[key] = None if key == "econ_threshold_c" else o.get(key)
             else:
                 n[key] = float(v)
+        n["fan_share"] = min(max(n["fan_share"], 0.0), 0.95)       # 팬 비중 1 이상이면 ITUE 가 정의되지 않음
+        n["heat_share"] = min(max(n["heat_share"], 0.0), 1.0)
+        for key in ("cool_design", "cool_econ", "wue_l_kwh", "capex_eok_per_mw", "max_rack_kw", "min_rack_kw"):
+            n[key] = max(n[key], 0.0)
         out.append(n)
     return out
 
@@ -43,13 +47,13 @@ def _inputs(d):
     st.caption("기본값은 편집 가능한 예시입니다(출처·가정은 app/data/datacenter_defaults.json의 note). 실제 견적·요금·기상자료로 바꿔 넣으세요.")
     with st.expander("① 부하·부지", expanded=True):
         c = st.columns(4)
-        p["it_mw"] = _n("IT 부하(MW)", "it", 20.0, step=1.0, min_value=0.5)
+        p["it_mw"] = _n("IT 부하(MW)", "it", float(d["inputs"]["it_mw"]), step=1.0, min_value=0.5)
         p["rack_kw"] = _n("랙 밀도(kW/랙)", "rk", d["rack"]["default_kw"], step=5.0, min_value=d["rack"]["min_kw"], max_value=d["rack"]["max_kw"])
-        p["util"] = _n("평균 가동률(%)", "ut", 70.0, step=5.0, min_value=10.0, max_value=100.0) / 100
+        p["util"] = _n("평균 가동률(%)", "ut", d["inputs"]["util"] * 100.0, step=5.0, min_value=10.0, max_value=100.0) / 100
         p["region"] = c[3].selectbox("입지 지역", ["수도권", "비수도권"], key="dc.rg")
         c = st.columns(4)
-        p["gfa_m2"] = _n("연면적(㎡, 전력이용밀도 계산용)", "gfa", 20000.0, step=1000.0, min_value=100.0)
-        p["grid_spare_mw"] = _n("인근 계통 접속 여유(MW)", "gs", 30.0, step=5.0, min_value=0.0)
+        p["gfa_m2"] = _n("연면적(㎡, 전력이용밀도 계산용)", "gfa", float(d["inputs"]["gfa_m2"]), step=1000.0, min_value=100.0)
+        p["grid_spare_mw"] = _n("인근 계통 접속 여유(MW)", "gs", float(d["inputs"]["grid_spare_mw"]), step=5.0, min_value=0.0)
         p["other_loss"] = _n("UPS·배전·조명 손실(IT 대비)", "ol", d["general"]["other_loss_per_it"], step=0.01, min_value=0.0, format="%.2f")
         sts = dc.stations(d)
         if sts:
@@ -70,19 +74,21 @@ def _inputs(d):
         opts_t = t["options"]
         if p["tariff_mode"] == "kepco":
             p["tariff_id"] = c[1].selectbox("요금제", list(opts_t), index=list(opts_t).index(t["default_id"]), format_func=lambda k: opts_t[k]["label"], key="dc.ti")
-            p["include_vat"] = c[2].checkbox("부가세 10% 포함", value=t["include_vat_default"], key="dc.vat")
-            st.caption("기본요금(원/kW·월) × 계약전력(IT 설계부하 × 연중 최대 PUE) + 계절·시간대별 전력량요금(+ 기후환경 9원 + 연료비조정 5원) + 전력기금 2.7%. "
+            p["include_vat"] = c[2].checkbox(f"부가세 {t['vat']*100:g}% 포함", value=t["include_vat_default"], key="dc.vat")
+            ad = t["adders_per_kwh"]
+            st.caption("기본요금(원/kW·월) × 계약전력(IT 설계부하 × 연중 최대 PUE) + 계절·시간대별 전력량요금"
+                       f"(+ 기후환경 {ad['climate_env']:g}원 + 연료비조정 {ad['fuel_adjust']:g}원) + 전력기금 {t['fund_rate']*100:g}%. "
                        "2026-04-16 개편 후 단가·시간대. " + ("⚠️ 이 요금제의 전력량요금은 추정값입니다." if opts_t[p["tariff_id"]].get("estimated") else "")
                        + " 출처: " + t["source"][:160] + "…")
         else:
-            p["tariff"] = c[1].number_input("전기요금(원/kWh)", value=float(d["general"]["tariff_won_kwh"]), step=5.0, key="dc.tf",
+            p["tariff"] = c[1].number_input("전기요금(원/kWh)", value=float(d["general"]["tariff_won_kwh"]), step=5.0, min_value=0.0, key="dc.tf",
                                              help="예시값(출처 미확인). 한전 요금표 모드를 권장합니다.")
         gi = dc.grid_factor_info()
         sc = d["grid_scenarios"]["ndc2030"]
         c = st.columns(2)
         gmode = c[0].radio("계통 배출계수 시나리오", ["현행(공표값)", sc["label"]], key="dc.gm")
         base_gf = gi["value"] if gmode == "현행(공표값)" else sc["base"]
-        p["grid_factor"] = c[1].number_input("계통 배출계수(kgCO2e/kWh)", value=float(base_gf), step=0.01, format="%.4f", key=f"dc.gf.{gmode}",
+        p["grid_factor"] = c[1].number_input("계통 배출계수(kgCO2e/kWh)", value=float(base_gf), step=0.01, min_value=0.0, format="%.4f", key=f"dc.gf.{gmode}",
                                               help="현행: factors.json의 KR 전력계수. 2030 NDC 전망은 참고용 시나리오(발전단 CO2 기준).")
         st.caption(f"현행값 {gi['value']:.4f} — 연도/범위: {gi['year']} · {gi['scope']} · 출처: {gi['source'][:200]}")
         if gmode != "현행(공표값)":
@@ -92,8 +98,8 @@ def _inputs(d):
     with st.expander("④ 전원 조달·가동 지연"):
         c = st.columns(4)
         names = {o["id"]: o["name"] for o in d["power_options"]}
-        p["power_id"] = c[0].selectbox("점검표에 사용할 전원안", list(names), format_func=names.get, key="dc.pw")
-        p["ppa_share"] = c[1].number_input("PPA 재생 비중(%)", value=50.0, step=5.0, min_value=0.0, max_value=100.0, key="dc.ps") / 100
+        p["power_id"] = c[0].selectbox("점검표에 사용할 전원안", list(names), format_func=lambda k: names[k], key="dc.pw")
+        p["ppa_share"] = c[1].number_input("PPA 재생 비중(%)", value=d["inputs"]["ppa_share"] * 100.0, step=5.0, min_value=0.0, max_value=100.0, key="dc.ps") / 100
         p["target_months"] = c[2].number_input("목표 가동까지(개월)", value=float(d["delay"]["target_months"]), step=3.0, min_value=0.0, key="dc.tm")
         p["monthly_margin_eok"] = c[3].number_input("지연 1개월당 손실 마진(억원)", value=float(d["delay"]["monthly_margin_eok"]), step=0.5, min_value=0.0, key="dc.mm")
         st.caption("전원안별 비용·배출·확보기간 예시는 JSON에서 수정할 수 있습니다.")

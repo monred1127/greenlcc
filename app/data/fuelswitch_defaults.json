@@ -1,5 +1,11 @@
 {
-  "_meta": {"note": "에너지비용 충격·연료전환 LCC 스크리닝 기본값. v4.4: 요금(tariff 엔진)·월별 부하/COP·시설부담금·냉매는 app/data/fuelswitch/prices_v44.json 에 출처와 함께 있음. 이 파일의 부하·capex·수명 등은 여전히 편집 가능한 '예시'입니다."},
+  "_meta": {"note": "에너지비용 충격·연료전환 LCC 스크리닝 기본값. v4.4: 요금(tariff 엔진)·월별 부하/COP·시설부담금·냉매는 app/data/fuelswitch/prices_v44.json 에 출처와 함께 있음. 이 파일의 부하·capex·수명 등은 여전히 편집 가능한 '예시'입니다.",
+            "reference_only": []},
+  "defaults": {
+    "area_m2": 1000.0, "current": "gas_boiler", "candidates": ["district_heat", "ehp", "geo_hp", "hybrid", "elec_boiler"],
+    "custom_scenario_pct": {"gas": 30.0, "elec": 10.0, "district": 20.0, "cooling_load": 15.0},
+    "note": "화면·default_inputs 의 시작값(연면적 ㎡, 현재설비, 후보 목록, 사용자 정의 시나리오 변화율 %). 코드에 따로 적어 두지 않고 여기서만 읽습니다."
+  },
   "building_types": {
     "apartment": {"label": "공동주택 세대", "heat": 50.0, "cool": 15.0, "dhw": 20.0, "peak_w_m2": 60.0,
                   "note": "예시값(kWh_th/㎡·yr): 에너지공단·국토부 공동주택 에너지 사용 통계 수준을 참고한 가정치. 단지 실측 또는 EnergyPlus 결과로 교체"},
@@ -11,7 +17,7 @@
                "note": "예시값: 가정치. 실측으로 교체"}
   },
   "prices": {
-    "gas": {"label": "도시가스", "won_per_kwh": 105.0, "note": "예시: 도시가스 약 1,100원/㎥ ÷ 약 10.5 kWh/㎥ = 약 105원/kWh. 한국가스공사·지자체 도시가스 공급규정 최신 단가로 교체"},
+    "gas": {"label": "도시가스", "won_per_kwh": 89.2, "note": "예시(단일 평균 단가 모드): 서울 주택용 22.5268원/MJ × 3.6 MJ/kWh × 부가세 1.1 = 89.2원/kWh (실요금 모드와 같은 단가, 기본요금 제외). 공급사 최신 단가로 교체"},
     "elec": {"label": "전기", "won_per_kwh": 150.0, "note": "예시: 전기 평균 단가 약 150원/kWh(한전 요금표 평균 가정). 누진·계시별 요금은 tariff 모듈로 별도 계산"},
     "district": {"label": "지역난방", "won_per_kwh": 110.0, "note": "예시: 지역난방 열요금 약 110원/kWh_th(한국지역난방공사 요금표 수준 가정)"}
   },
@@ -39,7 +45,7 @@
      "capex_per_kw": 800000.0, "life": 15, "maint_pct": 2.0,
      "refrigerant": "R32", "charge_kg_per_kw": 0.25, "gwp": 675.0, "leak_pct": 2.0,
      "subsidy_eligible": false,
-     "note": "예시: 보일러 효율 0.92(저위발열량 기준 가정), 냉방은 별도 룸에어컨(전기 COP 3.5) 포함, capex는 난방·냉방·급탕 일체 가정. GWP는 IPCC AR4/AR5 수준"},
+     "note": "예시: 보일러 효율 0.92. 가스 요금이 총발열량(HHV) 기준 MJ 단가이므로 효율도 HHV 기준으로 해석됩니다(저위발열량 기준 0.92라면 HHV 약 0.83 상당이라 이 예시는 가스에 유리한 쪽). 냉방은 별도 룸에어컨(전기 COP 3.5) 포함, capex는 난방·냉방·급탕 일체 가정. 냉매 GWP는 화면의 GWP 기준(AR4/5/6)에 따라 prices_v44.json 표 값으로 덮어씀(이 파일의 gwp 는 AR4)"},
     {"id": "district_heat", "name": "지역난방+에어컨",
      "heat_fuel": "district", "heat_eff": 0.95, "hybrid_fuel": "elec", "hybrid_eff": 3.0, "hybrid_share": 0.0,
      "dhw_fuel": "district", "dhw_eff": 0.95, "cool_fuel": "elec", "cool_eff": 3.5,
@@ -53,7 +59,7 @@
      "capex_per_kw": 900000.0, "life": 15, "maint_pct": 2.5,
      "refrigerant": "R410A", "charge_kg_per_kw": 0.35, "gwp": 2088.0, "leak_pct": 4.0,
      "subsidy_eligible": true,
-     "note": "예시: 계절 COP(난방 3.0/급탕 2.5/냉방 3.8). R410A GWP 2,088(IPCC AR4), 충전량 0.35 kg/kW와 연 누설률 4%는 가정치. R32 등 저GWP 냉매로 바꾸면 누설 탄소가 줄어듦"},
+     "note": "예시: 계절 COP(난방 3.0/급탕 2.5/냉방 3.8). R410A GWP 는 이 파일의 2,088(IPCC AR4) 대신 화면 기본 기준(AR5)의 1,923.5 로 덮어씀, 충전량 0.35 kg/kW와 연 누설률 4%는 가정치. R32 등 저GWP 냉매로 바꾸면 누설 탄소가 줄어듦"},
     {"id": "geo_hp", "name": "지열 히트펌프", "cop_model": "gshp",
      "heat_fuel": "elec", "heat_eff": 4.2, "hybrid_fuel": "elec", "hybrid_eff": 3.0, "hybrid_share": 0.0,
      "dhw_fuel": "elec", "dhw_eff": 3.2, "cool_fuel": "elec", "cool_eff": 5.0,
@@ -67,7 +73,7 @@
      "capex_per_kw": 1300000.0, "life": 15, "maint_pct": 3.0,
      "refrigerant": "R410A", "charge_kg_per_kw": 0.2, "gwp": 2088.0, "leak_pct": 4.0,
      "subsidy_eligible": true,
-     "note": "예시: 난방부하의 50%를 EHP(COP 3.2), 나머지와 급탕은 가스보일러가 담당. 냉방은 EHP. 분담비율은 hybrid_share로 조정"},
+     "note": "예시: 난방부하의 50%를 EHP(COP 3.2), 나머지와 급탕은 가스보일러(효율 0.92: HHV 기준 해석, 가스보일러 항목 참고)가 담당. 냉방은 EHP. 분담비율은 hybrid_share로 조정"},
     {"id": "elec_boiler", "name": "전기보일러+에어컨",
      "heat_fuel": "elec", "heat_eff": 0.98, "hybrid_fuel": "elec", "hybrid_eff": 3.0, "hybrid_share": 0.0,
      "dhw_fuel": "elec", "dhw_eff": 0.98, "cool_fuel": "elec", "cool_eff": 3.5,
@@ -76,6 +82,10 @@
      "subsidy_eligible": false,
      "note": "예시: 전열 효율 0.98, 냉방은 별도 에어컨"}
   ],
+  "baseline_link": {
+    "dhw_eff": {"dhw_g": 0.92, "dhw_dh": 0.95, "dhw_e": 1.0},
+    "note": "GreenLCC 기준안 해석 결과(design.simulate)의 급탕 최종에너지를 열부하로 환산하는 효율. 해석 결과의 key.dhw_eff(가스 보일러 효율·히트펌프 COP)가 있으면 그 값을 우선하고, 없을 때만 이 예비값. 지역난방은 energy.py 와 같은 0.95."
+  },
   "map": {
     "gas_changes_pct": [-20, 0, 25, 50, 75, 100, 150],
     "elec_changes_pct": [-20, 0, 20, 40, 60, 80, 100],

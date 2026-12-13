@@ -1,4 +1,4 @@
-﻿"""서울 재건축 에너지 절감 예측 (스크리닝, Streamlit 의존 없음).
+"""서울 재건축 에너지 절감 예측 (스크리닝, Streamlit 의존 없음).
 
 자료: K-apt 공개 관리비 집계(app/data/kapt_seoul_energy.csv). 값은 모두 원/㎡(주거전용면적 기준)이며 '비용'이지 에너지량이 아님.
 
@@ -61,6 +61,8 @@ def heat_energy(items):
 
 def fill_months(by_month):
     """{달력월: 값} (1~9, 12) -> 길이 12 배열(1월~12월). 10·11월은 9월~12월 선형 보간."""
+    if not by_month:
+        raise ValueError("월별 값이 하나도 없습니다.")
     a = np.full(12, np.nan)
     for m, v in by_month.items():
         a[m - 1] = v
@@ -84,8 +86,13 @@ def sign_label(v, tol=1.0):
 
 # ---------------------------------------------------------------- 데이터 로드·모형 구성
 @lru_cache(maxsize=1)
-def load_df():
+def _load_df_cached():
     return pd.read_csv(CSV, encoding="utf-8-sig")
+
+
+def load_df():
+    """원자료 표의 복사본(호출자가 고쳐도 캐시가 오염되지 않음)."""
+    return _load_df_cached().copy()
 
 
 def _agg_cols(df):
@@ -118,6 +125,24 @@ class Model:
         d[RAWCOLS] = _agg_cols(d)
         for (dec, h), g in d.groupby(["approval_decade", "heating_type"]):
             self.base[(dec, h)] = {c: fill_months(dict(zip(g.m, g[c]))) for c in RAWCOLS}
+        self._robust_individual_base(df)
+
+    def _robust_individual_base(self, df):
+        """개별난방의 난방·급탕 기준값을 구 중앙값(연대 무관)으로 대체. 이유는 JSON individual_base.note."""
+        ib = self.cfg["individual_base"]
+        if ib["method"] != "median":
+            return
+        g = df[(df.row_type == "gu_month") & (df.heating_type == "individual") & (df.n_complexes >= ib["min_gu_complexes"])].copy()
+        g["m"] = g.ym.map(USE_YM)
+        g = g[g.m.isin(ib["months"])]
+        g[RAWCOLS] = _agg_cols(g)
+        months = sorted(ib["months"])
+        for c in ("heating_common_per_m2", "heating_unit_per_m2", "hot_water_per_m2"):
+            med = g.groupby("m")[c].median()
+            arr = np.interp(np.arange(1, 13), months, [float(med[mm]) for mm in months], period=12)
+            for dec in DECADES:
+                if (dec, "individual") in self.base:
+                    self.base[(dec, "individual")][c] = arr.copy()
 
     def annual_mean(self, dec, h, item):
         key = (dec, h, item)
@@ -131,6 +156,7 @@ class Model:
     def _build_gu_factors(self, df):
         cfg = self.cfg["model"]
         K, (lo, hi), minb = cfg["shrink_k"], cfg["factor_clip"], cfg["min_base_won_m2"]
+        mix_lo, mix_hi = cfg["mix_clip"]
         g = df[(df.row_type == "gu_month") & df.ym.isin(USE_YM)].copy()
         g["m"] = g.ym.map(USE_YM)
         g[RAWCOLS] = _agg_cols(g)
@@ -149,7 +175,10 @@ class Model:
                 for k in ITEMS:
                     s_val = sum(seoul[c] for c, kk in RAW.items() if kk == k)
                     g_val = sum(r[c] for c, kk in RAW.items() if kk == k)
-                    if s_val < minb or not np.isfinite(g_val) or not r.n > 0:
+                    if h == "individual" and k in ("난방", "급탕") and self.cfg["individual_base"]["method"] == "median":
+                        f[k] = 1.0  # 기준값이 이미 구 중앙값
+                        continue
+                    if not np.isfinite(s_val) or s_val < max(minb, 1e-9) or not np.isfinite(g_val) or not r.n > 0:
                         f[k] = 1.0
                         continue
                     raw = g_val / s_val
@@ -158,7 +187,7 @@ class Model:
                         num = sum(sg.get(dec, 0) * self.annual_mean(dec, h, k) for dec in DECADES if (dec, h) in self.base)
                         den = sum(share_all.get(dec, 0) * self.annual_mean(dec, h, k) for dec in DECADES if (dec, h) in self.base)
                         if den > 0 and num > 0:
-                            mix = min(max(num / den, 0.5), 2.0)
+                            mix = min(max(num / den, mix_lo), mix_hi)
                     adj = raw / mix
                     f[k] = float(min(max(1 + (adj - 1) * r.n / (r.n + K), lo), hi))
                 self.gu_f[(gu, h)] = f
@@ -166,12 +195,13 @@ class Model:
         self.gus = sorted({gu for gu, _ in self.gu_f})
 
     def gu_factor(self, gu, h):
-        return self.gu_f.get((gu, h)) or {k: 1.0 for k in ITEMS}
+        return dict(self.gu_f.get((gu, h)) or {k: 1.0 for k in ITEMS})  # 복사본: 호출자가 고쳐도 모형이 오염되지 않음
 
     # ---- OLS (총 관리비)
     def _fit_ols(self):
         t = self.total_list
         lo, hi = self.cfg["model"]["ols_trim_won_m2"]
+        lo = max(lo, 1.0)  # log(0) = -inf 방지
         t = t[t.heating_type.isin(HEATS) & t.total_mgmt_fee_per_m2.between(lo, hi) & (t.mgmt_area_m2 > 0)
               & t.approval_decade.isin(DECADES) & t.gu.notna()]
         self.ols_gus = sorted(t.gu.unique())
@@ -208,6 +238,8 @@ class Model:
 
     def ols_total(self, gu, year, heat, area_total):
         """총 관리비 예측(원/㎡·월, 2026-01 수준; 장기수선충당금 등 포함). heat='all'은 개별난방 기준 근사 불가 -> 개별 사용."""
+        if not np.isfinite(area_total):
+            raise ValueError("면적이 유한한 수가 아닙니다.")
         h = heat if heat in HEATS else "individual"
         return float(np.exp(np.array(self._xrow(gu, decade_of(year), h, area_total)) @ self.beta))
 
@@ -222,7 +254,7 @@ class Model:
         """지역난방 단지가 3개 이상 있는 구 (재건축 후 지역난방 기본값 판단)."""
         t = self.total_list
         c = t[t.heating_type == "district"].gu.value_counts()
-        return sorted(c[c >= 3].index)
+        return sorted(c[c >= self.cfg["model"]["district_min_complexes"]].index)
 
     # ---- 기대 비용
     def cell(self, gu, dec, heat, indiv_corr=None, ratio=None):
@@ -277,6 +309,9 @@ def scale(annual, unit_area, households):
 def engineering_after(before_annual, decade, d=None):
     """공학 교차검증: 같은 비용 기준에서 난방·급탕에만 저감률 적용 (그 외 항목은 변화 0으로 둠)."""
     e = (d or defaults())["engineering"]
+    for r_ in (e["heating_reduction"][decade], e["hot_water_reduction"][decade]):
+        if not 0.0 <= r_ <= 1.0:
+            raise ValueError("난방·급탕 저감률은 0~1 사이여야 합니다.")
     after = dict(before_annual)
     after["난방"] = before_annual["난방"] * (1 - e["heating_reduction"][decade])
     after["급탕"] = before_annual["급탕"] * (1 - e["hot_water_reduction"][decade])
@@ -289,11 +324,35 @@ def co2_kg_per_m2(annual, heat, d=None, factors=None):
     """원/㎡·년 비용 -> kgCO2/㎡·년 (예시 단가로 kWh 환산). 열: 지역난방=지역난방 계수, 그 외=가스 계수."""
     d = d or defaults()
     p = d["unit_prices_won_per_kwh"]
+    if not all(np.isfinite(p[k]) and p[k] > 0 for k in ("electricity", "gas", "district_heat")):
+        raise ValueError("에너지 단가는 0보다 커야 합니다.")
     f = factors or db.load("factors.json")["co2"]["KR"]
     fuel = "district_heat" if heat == "district" else "gas"
     heat_kwh = annual["열에너지"] / p[fuel]
     elec_kwh = annual["전기"] / p["electricity"]
     return {"열": heat_kwh * f[fuel], "전기": elec_kwh * f["electricity"], "열kWh": heat_kwh, "전기kWh": elec_kwh}
+
+
+def _check_rebuild_inputs(m, gu, year, heat, post_heat, households, unit_area, discount, years, escalation, ratio):
+    """잘못된 입력은 조용히 쓰레기값을 내지 않고 ValueError."""
+    if gu not in m.gus:
+        raise ValueError(f"알 수 없는 자치구: {gu!r}")
+    for h in (heat, post_heat):
+        if h not in HEATS and h != "all":
+            raise ValueError(f"알 수 없는 난방방식: {h!r}")
+    if not np.isfinite(year):
+        raise ValueError("준공연도가 유한한 수가 아닙니다.")
+    for name, v in (("세대수", households), ("평균 전용면적", unit_area)):
+        if not np.isfinite(v) or v < 0:
+            raise ValueError(f"{name}는 0 이상의 유한한 수여야 합니다.")
+    if not np.isfinite(discount) or discount <= -1:
+        raise ValueError("할인율은 -100%보다 커야 합니다.")
+    if not np.isfinite(escalation) or escalation <= -1:
+        raise ValueError("에너지가격 상승률은 -100%보다 커야 합니다.")
+    if not np.isfinite(years) or years < 1 or years != int(years):
+        raise ValueError("기간은 1 이상의 정수 연수여야 합니다.")
+    if ratio is not None and (not np.isfinite(ratio) or ratio < 0):
+        raise ValueError("보정 비율은 0 이상이어야 합니다.")
 
 
 def rebuild_savings(gu, year, heat, post_heat, households, unit_area, discount=None, years=None, escalation=None,
@@ -304,16 +363,18 @@ def rebuild_savings(gu, year, heat, post_heat, households, unit_area, discount=N
     discount = ec["discount"] if discount is None else discount
     years = ec["years"] if years is None else years
     escalation = ec["energy_escalation"] if escalation is None else escalation
-    if discount <= -1:
-        raise ValueError("할인율은 -100%보다 커야 합니다.")
+    _check_rebuild_inputs(m, gu, year, heat, post_heat, households, unit_area, discount, years, escalation, ratio)
     b = m.predict(gu, year, heat, indiv_corr, ratio)
     a = m.predict(gu, DEC_YEAR["2010+"], post_heat, indiv_corr, ratio)
     eng = engineering_after(b["annual"], b["decade"], d)
     keys = ITEMS + ["열에너지", "합계"]
     sav_data = savings({k: b["annual"][k] for k in keys}, {k: a["annual"][k] for k in keys})
     sav_eng = savings({k: b["annual"][k] for k in keys}, {k: eng[k] for k in keys})
-    af = economics.annuity_factor(discount, escalation, years)
-    res = {"before": b, "after": a, "eng_after": eng, "sav_data": sav_data, "sav_eng": sav_eng, "annuity": af,
+    with np.errstate(over="ignore", invalid="ignore"):
+        af = economics.annuity_factor(discount, escalation, years)
+    if not np.isfinite(af):
+        raise ValueError("연금계수가 유한하지 않습니다(할인율·상승률·기간 조합이 너무 극단적).")
+    res ={"before": b, "after": a, "eng_after": eng, "sav_data": sav_data, "sav_eng": sav_eng, "annuity": af,
            "unit_area": unit_area, "households": households, "area_total": unit_area * households}
     for name, s in (("data", sav_data), ("eng", sav_eng)):
         res[f"hh_{name}"] = {k: v * unit_area for k, v in s.items()}
@@ -333,6 +394,12 @@ def rebuild_savings(gu, year, heat, post_heat, households, unit_area, discount=N
 
 # ---------------------------------------------------------------- 구 비교
 def region_table(decade, heat, indiv_corr=None, ratio=None, m=None):
+    if decade not in DECADES:
+        raise ValueError(f"알 수 없는 준공 연대: {decade!r}")
+    if heat not in HEATS and heat != "all":
+        raise ValueError(f"알 수 없는 난방방식: {heat!r}")
+    if ratio is not None and (not np.isfinite(ratio) or ratio < 0):
+        raise ValueError("보정 비율은 0 이상이어야 합니다.")
     if m is None or m is model():  # 기본 모형이면 캐시(화면 재실행마다 25구 x 예측을 반복하지 않음)
         return _region_table_cached(decade, heat, indiv_corr, ratio).copy()
     return _region_table(decade, heat, indiv_corr, ratio, m)
@@ -378,8 +445,10 @@ def _validate(m, exclude_bad_area):
     """complex_month 14개 단지의 1~9월 항목별 실제(원/㎡·월 평균) vs 모형(관리비 청구분 기준, 개별 보정 끔).
     - 원자료 하위항목(예: 세대 전기)이 전 기간 0이면 '미보고'로 보고, 모형에서도 그 하위항목을 뺌
       (집계 평균이 보고한 단지만의 평균이기 때문).
-    - exclude_bad_area: 세대당 전용면적이 40㎡ 미만(면적 오류 의심)인 단지 제외.
+    - exclude_bad_area: 세대당 전용면적이 JSON validation.min_area_per_household_m2 미만(면적 오류 의심)인 단지 제외.
     반환: (단지표, 항목별 지표 DataFrame)."""
+    vc = defaults()["validation"]
+    min_area, floor = vc["min_area_per_household_m2"], vc["mape_floor_won_m2"]
     cm = m.df[m.df.row_type == "complex_month"].copy()
     cm["mon"] = cm.ym.str[-2:].astype(int)
     cm = cm[(cm.mon <= 9) & (cm.mgmt_area_m2 > 0)]
@@ -389,7 +458,7 @@ def _validate(m, exclude_bad_area):
         r0 = g.iloc[0]
         area = float(r0.mgmt_area_m2)
         hh = float(r0.households) if pd.notna(r0.households) and r0.households else np.nan
-        bad = bool(hh and area / hh < 40)
+        bad = bool(hh and area / hh < min_area)
         if bad and exclude_bad_area:
             continue
         months = sorted(g.mon)
@@ -413,14 +482,14 @@ def _validate(m, exclude_bad_area):
     tab = pd.DataFrame(recs)
     rows = []
     if tab.empty:
-        return tab, pd.DataFrame([{"항목": k, "MAPE(%)": float("nan"), "표본(실제>=20원)": 0, "WAPE(%)": float("nan"),
+        return tab, pd.DataFrame([{"항목": k, "MAPE(%)": float("nan"), f"표본(실제>={floor:g}원)": 0, "WAPE(%)": float("nan"),
                                    "평균 실제": float("nan"), "평균 모형": float("nan")} for k in ITEMS + ["열에너지"]])
     for k in ITEMS + ["열에너지"]:
         a, p = tab[f"{k}_실제"].values, tab[f"{k}_모형"].values
-        ok = a >= 20
+        ok = a >= floor
         mape = float(np.mean(np.abs(p[ok] - a[ok]) / a[ok]) * 100) if ok.any() else float("nan")
         wape = float(np.abs(p - a).sum() / a.sum() * 100) if a.sum() > 0 else float("nan")
-        rows.append({"항목": k, "MAPE(%)": mape, "표본(실제>=20원)": int(ok.sum()), "WAPE(%)": wape,
+        rows.append({"항목": k, "MAPE(%)": mape, f"표본(실제>={floor:g}원)": int(ok.sum()), "WAPE(%)": wape,
                      "평균 실제": float(a.mean()), "평균 모형": float(p.mean())})
     return tab, pd.DataFrame(rows)
 

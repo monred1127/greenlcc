@@ -24,22 +24,34 @@ def _uncertainty(p):
     return mt.sensitivity(p, p["selection"], d), mt.monte_carlo_ranking(p, p["selection"], d)
 
 
+def _tornado(lo, mac0):
+    """토네이도 그림. lo = [(낮음 값, 높음 값, 변수명)]. 두 막대가 기준선 한쪽에 함께 있을 때 쌓이지 않게(relative→overlay) 겹쳐 그린다."""
+    lo = sorted(lo, key=lambda x: abs(x[1] - x[0]))
+    fig = go.Figure()
+    fig.add_bar(y=[x[2] for x in lo], x=[max(x[0], x[1]) - mac0 for x in lo], orientation="h", name="높은 쪽", marker_color="#EF6C00", opacity=0.65)
+    fig.add_bar(y=[x[2] for x in lo], x=[min(x[0], x[1]) - mac0 for x in lo], orientation="h", name="낮은 쪽", marker_color="#1565C0", opacity=0.65)
+    fig.update_layout(barmode="overlay", title=f"패키지 탄소 1t 감축비용 토네이도 (기준 {mac0:,.0f}원/tCO2e 대비 변화)", height=300, margin=dict(t=40, l=10))
+    return fig
+
+
 def _won(v):
     a = abs(v)
     return f"{v / 1e8:,.2f}억원" if a >= 1e8 else f"{v / 1e4:,.0f}만원"
 
 
 def _n(col, label, key, val, **kw):
-    return col.number_input(label, value=val, key=f"mat.{key}", **kw)
+    v = col.number_input(label, value=val, key=f"mat.{key}", **kw)
+    return val if v is None else v                       # 입력칸을 지우면 None 이 올 수 있음 → 기본값
 
 
 def _boq_table(d, items):
     st.caption("물량표(편집 가능). 연면적 × 대표 원단위 예시로 채울 수도 있고, 구조 물량산출서 값을 직접 넣어도 됩니다.")
     if "mat.boq" not in st.session_state:
-        st.session_state["mat.boq"] = mt.quickfill(10000, "apartment_rc", d)
+        st.session_state["mat.boq"] = mt.quickfill(d["quickfill"]["default_gfa_m2"], "apartment_rc", d)
     st.session_state.setdefault("mat.ver", 0)
     c = st.columns([1, 1, 1, 1])
-    gfa = c[0].number_input("연면적(㎡)", value=10000.0, step=500.0, min_value=1.0, key="mat.gfa")
+    g0 = float(d["quickfill"]["default_gfa_m2"])
+    gfa = c[0].number_input("연면적(㎡)", value=g0, step=500.0, min_value=1.0, key="mat.gfa") or g0
     qf = d["quickfill"]
     for i, k in enumerate(("apartment_rc", "office_steel")):
         qpm = ", ".join(f"{next(x['name'] for x in items if x['id'] == a)} {b:g}/㎡" for a, b in qf[k]["qty_per_m2"].items())
@@ -77,14 +89,13 @@ def _boq_upload(d, items):
                      .drop(columns=["item_id"]), hide_index=True, width="stretch")
     assign = {}
     if res["unmapped"]:
-        st.markdown("**미매핑 행** - 품목을 지정하면 반영됩니다(단위가 맞지 않으면 제외, ㎥→t는 강재 밀도 7.85 적용).")
+        st.markdown(f"**미매핑 행** - 품목을 지정하면 반영됩니다(단위가 맞지 않으면 제외, ㎥→t는 강재 밀도 {d['boq']['steel_density_t_per_m3']:g} t/㎥ 적용).")
         names = {"": "(제외)"} | {i["id"]: i["name"] for i in items}
         un = pd.DataFrame(res["unmapped"])[["row", "원본명", "규격", "단위", "수량", "비고"]].assign(지정="")
         ed = st.data_editor(un, hide_index=True, width="stretch", disabled=["row", "원본명", "규격", "단위", "수량", "비고"],
-                            column_config={"지정": st.column_config.SelectboxColumn("품목 지정", options=list(names), required=True)},
+                            column_config={"지정": st.column_config.SelectboxColumn("품목 지정", options=list(names), required=True, format_func=names.get)},
                             key=f"mat.unmapped_ed.{sig}")
         # selectbox 표시는 ID지만 아래 안내로 보충
-        st.caption("지정 값: " + ", ".join(f"{k}={v}" for k, v in names.items() if k))
         assign = {int(r["row"]): r["지정"] for _, r in ed.iterrows() if r["지정"]}
     if st.button("이 물량을 물량표에 반영", key="mat.apply_boq"):
         q = dict(res["qty"])
@@ -131,11 +142,14 @@ def page_materials(inp=None):
         c = st.columns(4)
         p["concrete_km"] = _n(c[0], "실제 레미콘 공장~현장 거리(km, 편도)", "ckm", t["concrete_km"], step=1.0, min_value=0.0,
                               help="납품 레미콘 공장의 실제 도로거리를 입력하세요(기본 30km는 대표값).")
-        p["speed_kmh"] = _n(c[1], "평균 속도(km/h)", "spd", t["speed_kmh"], step=5.0, min_value=5.0)
-        p["onsite_min"] = _n(c[2], "현장 대기·배출 시간(분)", "onsite", float(t["onsite_min"]), step=5.0, min_value=0.0,
-                             help="KS F 4009의 90분은 비비기 시작~현장 배출까지이므로 현장 대기시간도 포함해 검토합니다.")
-        temp = c[3].selectbox("외기온도 구분(KCS 14 20 10)", ["25℃ 이상: 90분", "25℃ 미만: 120분"], key="mat.temp")
-        p["limit_min"] = 90.0 if temp.startswith("25℃ 이상") else 120.0
+        p["speed_kmh"] = _n(c[1], "평균 속도(km/h, 경고 판정용)", "spd", t["speed_kmh"], step=5.0, min_value=5.0,
+                              help="운반시간 경고(KS F 4009)에만 쓰이며 탄소·비용 계산에는 영향이 없는 참고용 입력입니다(탄소는 거리×계수).")
+        p["onsite_min"] = _n(c[2], "현장 대기·배출 시간(분, 경고 판정용)", "onsite", float(t["onsite_min"]), step=5.0, min_value=0.0,
+                             help="KS F 4009의 90분은 비비기 시작~현장 배출까지이므로 현장 대기시간도 포함해 검토합니다. 경고 판정에만 쓰이는 참고용 입력입니다.")
+        hot, cool = f"25℃ 이상: {t['limit_min']:g}분", f"25℃ 미만: {t['limit_min_cool']:g}분"
+        temp = c[3].selectbox("외기온도 구분(KCS 14 20 10, 경고 한계)", [hot, cool], key="mat.temp",
+                           help="운반시간 경고의 한계(90분/120분)만 바꾸는 참고용 입력입니다.")
+        p["limit_min"] = float(t["limit_min"] if temp == hot else t["limit_min_cool"])
         c = st.columns(4)
         p["concrete_factor"] = _n(c[0], "레미콘 계수(kgCO2e/㎥·km)", "cf", t["concrete_kg_per_m3_km"], step=0.05, format="%.3f")
         p["steel_km"] = _n(c[1], "철강·시멘트 운송거리(km)", "skm", t["steel_km"], step=10.0, min_value=0.0)
@@ -158,13 +172,15 @@ def page_materials(inp=None):
         c = st.columns(4)
         p["cbam_year"] = c[0].selectbox("수입(수출) 연도", yrs, index=yrs.index(cb["year"]), key="mat.cbam_year")
         sh_default = mt.free_share_for_year(p["cbam_year"], d) * 100
-        p["free_share"] = c[1].number_input("무상할당 잔존 비중(%)", value=sh_default, step=2.5, min_value=0.0, max_value=100.0,
-                                            key=f"mat.free.{p['cbam_year']}", help="연도 선택 시 단계 축소표 값으로 채워지며 직접 수정 가능") / 100
+        fs = c[1].number_input("무상할당 잔존 비중(%)", value=sh_default, step=2.5, min_value=0.0, max_value=100.0,
+                               key=f"mat.free.{p['cbam_year']}", help="연도 선택 시 단계 축소표 값으로 채워지며 직접 수정 가능")
+        p["free_share"] = (sh_default if fs is None else fs) / 100
         p["eu_eur"] = _n(c[2], "EU ETS 가격(€/tCO2e)", "eu", cp["eu_eur_per_t"], step=5.0, min_value=0.0)
         p["fx"] = _n(c[3], "환율(원/€)", "fx", cp["fx_krw_per_eur"], step=10.0, min_value=1.0)
         c = st.columns(2)
         p["origin_paid"] = _n(c[0], "원산지 기납부 탄소가격(원/t)", "paid", cb["origin_paid_krw_per_t"], step=1000.0, min_value=0.0)
         p["export_share"] = _n(c[1], "EU 수출 비중(%)", "exp", cb["export_share"] * 100, step=10.0, min_value=0.0, max_value=100.0) / 100
+        st.caption(cp["eu_note"])
         st.caption(cb["note"])
         st.caption(cb["free_note"])
         st.caption(cb["benchmark_note"] + " 이 모형은 EU 공식 산정(직접·간접 배출, 기본값 등)을 대체하지 않습니다.")
@@ -217,7 +233,8 @@ def page_materials(inp=None):
 
     st.subheader("5. 불확실성 (원단위 ±, 단가 ±, 운송계수, K-ETS 가격)")
     S, M = _uncertainty(p)
-    st.caption(d["uncertainty"]["note"])
+    st.caption(d["uncertainty"]["note"] + f" K-ETS 가격 범위 {d['carbon_price']['kets_low']:,.0f}~{d['carbon_price']['kets_high']:,.0f}원"
+               f"(입력값이 범위 밖이면 입력값까지 확장), 운송계수 ×{d['uncertainty']['transport_factor_range'][0]:g}~×{d['uncertainty']['transport_factor_range'][1]:g}.")
     srows = pd.DataFrame([{"변수": r["변수"], "내재탄소 낮음(t)": r["내재탄소 낮음"], "내재탄소 높음(t)": r["내재탄소 높음"],
                            "감축률 낮음(%)": r["감축률 낮음(%)"], "감축률 높음(%)": r["감축률 높음(%)"],
                            "추가비용 낮음(원)": r["추가비용 낮음(원)"], "추가비용 높음(원)": r["추가비용 높음(원)"],
@@ -228,12 +245,7 @@ def page_materials(inp=None):
     lo = [(r["1t 감축비용 낮음"], r["1t 감축비용 높음"], r["변수"]) for r in S["rows"] if r["1t 감축비용 낮음"] is not None and r["1t 감축비용 높음"] is not None]
     mac0 = S["base"]["탄소 1t 감축비용(원/tCO2e)"]
     if lo and mac0 is not None:
-        lo.sort(key=lambda x: abs(x[1] - x[0]))
-        fig = go.Figure()
-        fig.add_bar(y=[x[2] for x in lo], x=[min(x[0], x[1]) - mac0 for x in lo], orientation="h", name="낮은 쪽", marker_color="#1565C0")
-        fig.add_bar(y=[x[2] for x in lo], x=[max(x[0], x[1]) - mac0 for x in lo], orientation="h", name="높은 쪽", marker_color="#EF6C00")
-        fig.update_layout(barmode="relative", title=f"패키지 탄소 1t 감축비용 토네이도 (기준 {mac0:,.0f}원/tCO2e 대비 변화)", height=300, margin=dict(t=40, l=10))
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(_tornado(lo, mac0), width="stretch")
     st.markdown(f"**감축비용 순위 범위** (원단위·단가·K-ETS 동시 변동 {M['n']}회 시뮬레이션, 원/tCO2e)")
     mr = pd.DataFrame(M["rows"])
     if len(mr):

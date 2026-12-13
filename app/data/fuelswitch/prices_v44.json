@@ -1,6 +1,8 @@
 {
   "_meta": {"retrieved": "2026-12-12",
-            "note": "v4.4 연료전환 모듈 실요금·냉매·시설부담금 데이터. 각 항목 source/status 참고. 출처 확인 못 한 값은 '예시값(출처 미확인)'."},
+            "note": "v4.4 연료전환 모듈 실요금·냉매·시설부담금 데이터. 각 항목 source/status 참고. 출처 확인 못 한 값은 '예시값(출처 미확인)'.",
+            "reference_only": ["retrieved", "status", "reference_only_note", "dhw_note", "non_hvac_kwh_per_m2_month_nonres", "non_hvac_nonres_note", "mcal_per_kwh", "commercial_note", "range_pct", "cool_note", "base_note", "fallback_note"],
+            "reference_only_note": "위 키는 계산에 쓰이지 않는 참고용(출처 상태·메모·환산 검산용·범위 인용)입니다. non_hvac_kwh_per_m2_month_nonres: 일반용(갑)은 kWh 에 선형이고 기본요금은 설비 증분 피크만 계상하므로 비주택 비냉난방 전력은 결과에 영향이 없습니다."},
   "elec_tariff": {
     "apartment": "residential_low",
     "default_nonres": "general_gap1_low",
@@ -66,6 +68,8 @@
     "source": "GreenLCC 내장 서울(WMO 471080) TMYx 2011-2025 EPW(climate.onebuilding.org, Weather.load)에서 월평균 외기온·HDD·CDD 계산. 프로젝트 도시가 있으면 그 EPW 사용.",
     "hdd_base": 18.0, "cdd_base": 22.0,
     "base_note": "난방도일 기준 18℃, 냉방도일 기준 22℃는 예시(건물 평형온도에 따라 다름)",
+    "dhw_supply_c": 45.0, "dhw_mains_blend": 0.5, "dhw_min_dt_k": 1.0,
+    "dhw_note": "급탕 월 배분 가중 = 일수 × max(급탕온도 45℃ - 급수온도, 1K), 급수온도 = 0.5×(월평균 외기온 + 연평균) 근사 - 예시(출처 미확인)",
     "fallback_month_mean_t": [-2.4, 0.4, 5.7, 12.5, 17.8, 22.2, 25.7, 26.4, 21.8, 14.8, 7.2, 0.2],
     "fallback_note": "EPW를 읽을 수 없을 때만 쓰는 서울 월평균기온 근사값 - 예시값(출처 미확인)"
   },
@@ -76,7 +80,7 @@
     "capex_mult": [0.8, 1.0, 1.3],
     "discount": [0.02, 0.04, 0.06],
     "leak_pct_mult": [0.5, 1.0, 2.5],
-    "note": "저/기준/고 범위는 모두 예시값(출처 미확인): 가스 -20/+40%, 전기 -10/+30%, COP -15/+10%, 설치비 -20/+30%, 할인율 2/4/6%. 한 번에 하나씩 바꾸는 민감도 + 동시 변동 몬테카를로(삼각분포)."
+    "note": "저/기준/고 범위는 모두 예시값(출처 미확인): 가스 -20/+40%, 전기 -10/+30%, COP -15/+10%, 설치비 -20/+30%, 할인율 기준값 ±2%p(기본 2/4/6%), 냉매 누설률 ×0.5/×2.5(몬테카를로에만 포함). 한 번에 하나씩 바꾸는 민감도 + 동시 변동 몬테카를로(삼각분포)."
   },
   "emission_source": {
     "label": "국가 전력배출계수 0.4173 tCO2eq/MWh (2023년 확정, 환경부 계열 온실가스종합정보센터/국가 온실가스 통계 관리위원회, 2025-12 공표, 종전 0.4541)",

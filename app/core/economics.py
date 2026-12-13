@@ -19,6 +19,8 @@ except Exception:  # pragma: no cover
 
 
 def annuity_factor(rate, growth, n):
+    if rate <= -1:
+        raise ValueError(f"할인율은 -100%보다 커야 합니다(입력 {rate}).")
     t = np.arange(1, n + 1)
     return float((((1 + growth) ** (t - 1)) / (1 + rate) ** t).sum())
 

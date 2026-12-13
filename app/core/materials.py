@@ -1,20 +1,24 @@
-"""저탄소 자재·CBAM 비교기 (스크리닝용, Streamlit 의존 없음). v4.4
+"""저탄소 자재·CBAM 비교기 (스크리닝용, Streamlit 의존 없음). v4.6
 
 산식
   내재탄소 A1-A3 = Σ 수량 × 원단위(kgCO2e/단위) / 1000  [tCO2e]
-  운송 A4        = 레미콘 ㎥ × km × 계수 + 철강·시멘트 t × km × 계수
-  운반시간(분)   = 편도 km / 속도 × 60 (+ 현장 대기·배출시간),  한계(기본 90분) 초과 시 경고
+  운송 A4        = (레미콘 ㎥ × km × 계수 + 철강·시멘트 t × km × 계수) / 1000  [tCO2e]
+  운반시간(분)   = 편도 km / 속도 × 60 (+ 현장 대기·배출시간),  한계(기본 90분) 초과 시 경고 (경고 판정에만 쓰는 참고용)
   자재비         = Σ 수량 × 단가
-  탄소 1t 감축비용 = (대안 비용 - 기준 비용) / (기준 탄소 - 대안 탄소)   (감축이 0 이하이면 None)
+  탄소 1t 감축비용 = (대안 비용 - 기준 비용) / (기준 탄소 - 대안 탄소)   (감축이 0 이하·부동소수 잡음이면 None)
+  입력 정리: 빈칸·NaN·inf·비수치는 JSON 기본값, 음수는 0, 비율은 0~1 (scenario 가 한 번만 정리)
   (a) 국내 K-ETS 비용 전가 = 내재탄소 A1-A3 × K-ETS 가격 × 전가율   (국내 프로젝트용 추정, 상한)
   (b) EU 수출 CBAM 비용   = max(0, 내재배출 - 벤치마크×물량×무상할당비중) × max(0, EU가격 - 기납부가격) × EU 수출비중
       ※ 국내 건설 자체는 CBAM 대상이 아니다. (b)는 철강·시멘트를 EU로 수출하는 경우만 해당하며 프로젝트 합계에 넣지 않는다.
 기준안 = 품목별 첫 번째 대안. 값은 data/materials_defaults.json 의 출처 표기 값(또는 예시)이며 자문이 아니다.
 """
 import copy
+import functools
 import math
 import re
+import types
 import unicodedata
+import warnings
 
 from . import db
 
@@ -67,7 +71,7 @@ def quickfill(gfa, kind, d=None):
     """연면적 × 대표 원단위 → 물량표 dict(품목ID → 수량)."""
     d = d or defaults()
     q = d["quickfill"][kind]["qty_per_m2"]
-    g = max(0.0, float(gfa or 0.0))
+    g = min(max(0.0, _num(gfa) or 0.0), 1e12)
     return {k: g * v for k, v in q.items()}
 
 
@@ -96,17 +100,46 @@ def alt_rows(items):
              "unit_cost": a["unit_cost"], "note": a.get("note", "")} for it in items for a in it["alternatives"]]
 
 
+@functools.lru_cache(maxsize=1)
+def _pct_defaults():
+    """대안에 ef_pct/cost_pct 가 없을 때 쓰는 ± 불확실성 비율(JSON uncertainty.default_*), (원단위, 단가)."""
+    u = defaults()["uncertainty"]
+    return float(u["default_ef_pct"]), float(u["default_cost_pct"])
+
+
+def _pos(v, default=0.0, hi=1e12):
+    """스칼라 입력 정리: 빈칸·NaN·inf·비수치는 default, 음수는 0, hi 초과는 hi로 제한(오버플로로 inf가 생기는 것 방지)."""
+    if v.__class__ is float and 0.0 <= v <= hi:                # 빠른 경로(NaN 은 비교가 거짓이라 아래로 간다)
+        return v
+    f = _num(v)
+    if f is None:
+        return default
+    return min(max(f, 0.0), hi)
+
+
+@functools.lru_cache(maxsize=1)
+def _fallback():
+    """잘못된 스칼라 입력(빈칸·NaN)에 쓰는 기본값 = JSON 기본 입력(읽기 전용)."""
+    return types.MappingProxyType({k: v for k, v in default_inputs().items() if isinstance(v, (int, float)) and not isinstance(v, bool)})
+
+
 def transport_minutes(km, speed_kmh, onsite_min=0.0):
-    return km / speed_kmh * 60.0 + onsite_min if speed_kmh > 0 else float("inf")
+    """편도 운반시간(분) = km / 속도 × 60 + 현장 대기. 속도가 0 이하·비수치면 inf(계산 불가)."""
+    km, onsite = _pos(km), _pos(onsite_min)
+    sp = _num(speed_kmh)
+    return km / sp * 60.0 + onsite if sp is not None and sp > 0 else float("inf")
 
 
-def transport_warning(km, speed_kmh, limit_min=90, onsite_min=0.0):
+def transport_warning(km, speed_kmh, limit_min=None, onsite_min=0.0):
     """편도 운반시간(+현장 대기·배출)이 한계를 넘으면 경고 문구, 아니면 None.
     KS F 4009: 비비기 시작 후 1.5시간(90분) 이내 배출. KCS 14 20 10: 외기 25℃ 이상 90분, 미만 120분(타설 완료까지)."""
     m = transport_minutes(km, speed_kmh, onsite_min)
+    limit_min = _pos(limit_min, _fallback()["limit_min"])
+    if not math.isfinite(m):
+        return "레미콘 운반시간을 계산할 수 없습니다(평균 속도가 0 이하). 평균 속도를 입력하세요."
     if m > limit_min:
-        return (f"레미콘 편도 운반시간 약 {m:,.0f}분(대기 {onsite_min:,.0f}분 포함)이 {limit_min:g}분 한계를 넘습니다"
-                f"(거리 {km:,.0f}km, 평균 {speed_kmh:,.0f}km/h). KS F 4009는 비비기 후 90분 이내 배출을 요구합니다. "
+        return (f"레미콘 편도 운반시간 약 {m:,.0f}분(대기 {_pos(onsite_min):,.0f}분 포함)이 {limit_min:g}분 한계를 넘습니다"
+                f"(거리 {_pos(km):,.0f}km, 평균 {_num(speed_kmh):,.0f}km/h). KS F 4009는 비비기 후 90분 이내 배출을 요구합니다. "
                 "지연제·가까운 공장·현장 믹싱 등을 검토하세요.")
     return None
 
@@ -124,17 +157,20 @@ def kets_passthrough(a13_t, kets_krw, pass_through=1.0):
     return a13_t * kets_krw * pass_through
 
 
-def abatement_cost(d_cost, d_carbon_t):
-    """탄소 1t 감축비용(원/tCO2e). d_cost = 대안-기준 비용, d_carbon_t = 기준-대안 탄소(감축량>0)."""
-    if d_carbon_t is None or d_carbon_t <= 1e-12:
+def abatement_cost(d_cost, d_carbon_t, scale_t=0.0):
+    """탄소 1t 감축비용(원/tCO2e). d_cost = 대안-기준 비용, d_carbon_t = 기준-대안 탄소(감축량>0).
+    감축량이 부동소수 잡음 수준(절대 1e-12 t, 또는 비교 대상 총량 scale_t 의 1e-9 이하)이면 감축 없음(None)으로 본다."""
+    if d_carbon_t is None or not math.isfinite(d_carbon_t) or d_carbon_t <= max(1e-12, 1e-9 * abs(scale_t)):
         return None
     return d_cost / d_carbon_t
 
 
 def _qty(inp, it):
     """품목 수량(BOQ). 빈칸·NaN·inf·음수·문자열은 0 으로 본다(표에서 셀을 지웠을 때 합계 전체가 NaN이 되는 것 방지)."""
-    q = _num(inp["boq"].get(it["id"], 0))
-    return q if q is not None and q > 0 else 0.0
+    v = inp["boq"].get(it["id"], 0)
+    c = v.__class__
+    q = v if (c is int or (c is float and v - v == 0.0)) else _num(v)    # 유한 수는 바로, 그 외(inf·NaN·문자열)는 _num
+    return min(q, 1e15) if q is not None and q > 0 else 0.0              # NaN 은 q > 0 이 거짓 → 0
 
 
 def _alt(item, alt_id):
@@ -144,11 +180,24 @@ def _alt(item, alt_id):
     return item["alternatives"][0]
 
 
+def _scalars(inp):
+    """스칼라 입력을 한 번 정리해 튜플로: (kets, 전가율, EU가격(원), 수출비중, 무상할당비중, 기납부가, 레미콘km, 레미콘계수, 철강km, 철강계수).
+    빈칸·NaN·inf·비수치→JSON 기본값, 음수→0, 비율은 0~1."""
+    fb = _fallback()
+    g = lambda k: _pos(inp.get(k), fb[k])                   # noqa: E731
+    return (g("kets"), min(1.0, g("pass_through")), min(g("eu_eur") * g("fx"), 1e15),
+            min(1.0, _pos(inp.get("export_share", inp.get("import_share")), fb["export_share"])),
+            min(1.0, g("free_share")), g("origin_paid"),
+            g("concrete_km"), g("concrete_factor"), g("steel_km"), g("steel_factor"))
+
+
 def scenario(inp, selection):
     """선택(품목ID → 대안ID)에 대한 총 내재탄소·비용·K-ETS 전가·EU수출 CBAM(참고)."""
-    kets = inp["kets"]
-    eu_krw = inp["eu_eur"] * inp["fx"]
-    exp_share = inp.get("export_share", inp.get("import_share", 1.0))
+    return _scenario(inp, selection, _scalars(inp))
+
+
+def _scenario(inp, selection, sc):
+    kets, pt, eu_krw, exp_share, free_share, origin, c_km, c_f, s_km, s_f = sc
     a13 = a4 = cost = cbam = 0.0
     lines = []
     for it in inp["items"]:
@@ -156,17 +205,18 @@ def scenario(inp, selection):
         if q <= 0:
             continue
         a = _alt(it, selection.get(it["id"]))
-        e_t = q * a["kg_per_unit"] / 1000.0
+        kg_u, cost_u = _pos(a["kg_per_unit"]), _pos(a["unit_cost"])
+        e_t = q * kg_u / 1000.0
         if it["unit"] == "㎥":
-            t_kg = q * inp["concrete_km"] * inp["concrete_factor"]
+            t_kg = q * c_km * c_f
         elif it["unit"] == "t":
-            t_kg = q * inp["steel_km"] * inp["steel_factor"]
+            t_kg = q * s_km * s_f
         else:
             t_kg = 0.0
-        c = q * a["unit_cost"]
+        c = q * cost_u
         cb = 0.0
         if it.get("cbam"):
-            cb = cbam_exposure(e_t, it.get("benchmark_t_per_t", 0.0), q, inp["free_share"], eu_krw, inp["origin_paid"], exp_share)
+            cb = cbam_exposure(e_t, it.get("benchmark_t_per_t", 0.0), q, free_share, eu_krw, origin, exp_share)
         a13 += e_t
         a4 += t_kg / 1000.0
         cost += c
@@ -175,7 +225,7 @@ def scenario(inp, selection):
                       "A1-A3(tCO2e)": e_t, "A4(tCO2e)": t_kg / 1000.0, "자재비(원)": c, "CBAM노출(원)": cb})
     tot = a13 + a4
     return {"a13_t": a13, "a4_t": a4, "total_t": tot, "cost": cost,
-            "carbon_price_cost": kets_passthrough(a13, kets, inp.get("pass_through", 1.0)),
+            "carbon_price_cost": kets_passthrough(a13, kets, pt),
             "cbam": cbam, "lines": lines}
 
 
@@ -183,7 +233,8 @@ def evaluate(inp, package=None):
     """기준안·품목별 단일 교체안·사용자 패키지를 비교. 반환: dict(base, rows, package, ranking, warning)"""
     items = inp["items"]
     base_sel = {it["id"]: it["alternatives"][0]["id"] for it in items}
-    base = scenario(inp, base_sel)
+    sc = _scalars(inp)
+    base = _scenario(inp, base_sel, sc)
 
     def row(label, item, alt, s):
         d_c = s["cost"] - base["cost"]
@@ -191,7 +242,7 @@ def evaluate(inp, package=None):
         return {"시나리오": label, "품목": item, "대안": alt, "총 내재탄소(tCO2e)": s["total_t"], "A1-A3(tCO2e)": s["a13_t"],
                 "A4 운송(tCO2e)": s["a4_t"], "총 자재비(원)": s["cost"], "추가비용(원)": d_c, "탄소감축(tCO2e)": d_t,
                 "감축률(%)": d_t / base["total_t"] * 100 if base["total_t"] > 0 else 0.0,
-                "탄소 1t 감축비용(원/tCO2e)": abatement_cost(d_c, d_t),
+                "탄소 1t 감축비용(원/tCO2e)": abatement_cost(d_c, d_t, base["total_t"]),
                 "K-ETS 전가 추정(원)": s["carbon_price_cost"], "EU수출 CBAM(원, 참고)": s["cbam"],
                 "비용+K-ETS 전가(원)": s["cost"] + s["carbon_price_cost"]}
 
@@ -201,9 +252,9 @@ def evaluate(inp, package=None):
             continue
         for a in it["alternatives"][1:]:
             sel = dict(base_sel, **{it["id"]: a["id"]})
-            rows.append(row(f"{it['name']} → {a['name']}", it["name"], a["name"], scenario(inp, sel)))
+            rows.append(row(f"{it['name']} → {a['name']}", it["name"], a["name"], _scenario(inp, sel, sc)))
     pkg_sel = package or inp.get("selection") or default_package(items)
-    pkg = scenario(inp, pkg_sel)
+    pkg = _scenario(inp, pkg_sel, sc)
     prow = row("선택 패키지", "전체", ", ".join(f"{it['name']}:{_alt(it, pkg_sel.get(it['id']))['name']}" for it in items
                                            if _qty(inp, it) > 0), pkg)
     rows.append(prow)
@@ -224,7 +275,7 @@ def _copy_inp(inp):
 
 def _kets_range(inp, cp):
     """K-ETS 가격 low~high. 현재 입력 가격이 범위 밖이면 범위를 넓혀 입력값을 포함시킨다."""
-    k = inp["kets"]
+    k = _pos(inp.get("kets"), _fallback()["kets"])
     return min(cp.get("kets_low", k * 0.5), k), max(cp.get("kets_high", k * 1.5), k)
 
 
@@ -233,10 +284,11 @@ def _scaled(inp, ef_dir=0, cost_dir=0, transport=1.0, kets=None):
     q = _copy_inp(inp)
     for it in q["items"]:
         for a in it["alternatives"]:
-            a["kg_per_unit"] *= max(0.0, 1 + ef_dir * a.get("ef_pct", 0.2))
-            a["unit_cost"] *= max(0.0, 1 + cost_dir * a.get("cost_pct", 0.1))
-    q["concrete_factor"] *= transport
-    q["steel_factor"] *= transport
+            a["kg_per_unit"] *= max(0.0, 1 + ef_dir * a.get("ef_pct", _pct_defaults()[0]))
+            a["unit_cost"] *= max(0.0, 1 + cost_dir * a.get("cost_pct", _pct_defaults()[1]))
+    fb = _fallback()
+    q["concrete_factor"] = _pos(q.get("concrete_factor"), fb["concrete_factor"]) * transport
+    q["steel_factor"] = _pos(q.get("steel_factor"), fb["steel_factor"]) * transport
     if kets is not None:
         q["kets"] = kets
     return q
@@ -284,7 +336,7 @@ def monte_carlo_ranking(inp, package=None, d=None):
         q = _copy_inp(inp)
         for it in q["items"]:
             for a in it["alternatives"]:
-                ep, cpct = a.get("ef_pct", 0.2), a.get("cost_pct", 0.1)
+                ep, cpct = a.get("ef_pct", _pct_defaults()[0]), a.get("cost_pct", _pct_defaults()[1])
                 a["kg_per_unit"] *= rng.uniform(max(0.0, 1 - ep), 1 + ep)
                 a["unit_cost"] *= rng.uniform(max(0.0, 1 - cpct), 1 + cpct)
         kets = rng.uniform(lo_k, hi_k)
@@ -320,19 +372,20 @@ def monte_carlo_ranking(inp, package=None, d=None):
     pmo = pm[~np.isnan(pm)]
     return {"n": n_ok, "rows": rows,
             "pkg_mac": [float(np.percentile(pmo, p)) for p in (10, 50, 90)] if len(pmo) else None,
-            "pkg_reduction_pct": [float(np.percentile(pkg_red, p)) for p in (10, 50, 90)]}
+            "pkg_reduction_pct": [float(np.percentile(pkg_red, p)) for p in (10, 50, 90)] if pkg_red else None}
 
 
 # ---------------------------------------------------------------- BOQ 가져오기 (v4.4, v4.5 견고화)
 _UNIT_NORM = {"m3": "㎥", "m^3": "㎥", "루베": "㎥", "cum": "㎥", "cbm": "㎥", "입방미터": "㎥",
               "m2": "㎡", "m^2": "㎡", "제곱미터": "㎡", "t": "t", "ton": "t", "tons": "t", "tonne": "t", "톤": "t",
-              "kg": "kg", "kgs": "kg", "킬로그램": "kg"}
+              "kg": "kg", "kgs": "kg", "킬로그램": "kg", "sqm": "㎡", "sm": "㎡", "mt": "t", "tonnes": "t", "평": "평"}
 # Revit 등에서 올 수 있는 다른 길이 단위 → ㎥·㎡ 환산 계수
 _VOL_SCALE = {"m3": 1.0, "ft3": 0.028316846592, "cf": 0.028316846592, "cuft": 0.028316846592, "yd3": 0.764554857984,
               "cy": 0.764554857984, "cm3": 1e-6, "mm3": 1e-9, "l": 1e-3}
 _AREA_SCALE = {"m2": 1.0, "ft2": 0.09290304, "sf": 0.09290304, "sqft": 0.09290304, "yd2": 0.83612736, "cm2": 1e-4, "mm2": 1e-6}
+PYEONG_M2 = 400.0 / 121.0          # 1평 = 3.3058㎡ (건축물 면적 환산 관행 3.3㎡가 아니라 법정 환산 400/121)
 _NUM_RE = re.compile(r"[-+]?(?:\d[\d,]*\.?\d*|\.\d+)(?:[eE][+-]?\d+)?")
-_SUBTOTAL_RE = re.compile(r"소\s*계|합\s*계|총\s*계|누\s*계|sub\s*-?\s*total|grand\s*total|^\s*total\s*$|^\s*계\s*$", re.I)
+_SUBTOTAL_RE = re.compile(r"소\s*계|합\s*계|총\s*계|누\s*계|sub\s*-?\s*total|grand\s*total|^\W*total\b|^\W*계\W*$", re.I)
 _RC_RE = re.compile(r"(철근|무근)\s*콘크리트|reinforced\s*concrete|plain\s*concrete", re.I)
 
 
@@ -348,6 +401,21 @@ def _txt(v):
     return "" if s.lower() in ("nan", "nat", "none", "<na>") else s
 
 
+def _fix_grouping(s):
+    """수량 문자열 앞쪽의 유럽식('1.234,5'→'1234.5', '1.234.567'→'1234567')·공백 천 단위('1 234'→'1234') 표기를 정리.
+    점 하나뿐인 '12.345'는 소수로 둔다(한국 표기는 천 단위에 쉼표를 쓴다)."""
+    m = re.match(r"(\s*[-+(]?\s*)(\d{1,3}(?:\.\d{3})+),(\d+)", s)
+    if m:
+        return m.group(1) + m.group(2).replace(".", "") + "." + m.group(3) + s[m.end():]
+    m = re.match(r"(\s*[-+(]?\s*)(\d{1,3}(?:\.\d{3}){2,})(?![\d.])", s)
+    if m:
+        return m.group(1) + m.group(2).replace(".", "") + s[m.end():]
+    m = re.match(r"(\s*[-+(]?\s*)(\d{1,3}(?:[   ]\d{3})+)(?!\d)", s)
+    if m:
+        return m.group(1) + re.sub(r"[   ]", "", m.group(2)) + s[m.end():]
+    return s
+
+
 def _num(v):
     """'1,234.5', '12.5 m³', '(1,200)', '１,２００', '.5', '1.2E+3', 숫자 → float. 실패·NaN·inf 는 None."""
     if v is None or isinstance(v, bool):
@@ -356,10 +424,15 @@ def _num(v):
         f = float(v)
         return f if math.isfinite(f) else None
     s = _nfkc(v).strip()
+    acct = re.fullmatch(r"\(\s*[\d,.]+\s*\)", s) is not None        # 회계식 음수 (1,200)
+    s = _fix_grouping(s)
     m = _NUM_RE.search(s)
     if not m:
         return None
     tok = m.group(0)
+    rest = s[m.end():].lstrip()
+    if rest.startswith(("%", "~")) or re.match(r"[-–—−]\s*\d", rest):       # '50%'·'100~200'·'2026-12-14' 는 수량이 아니다
+        return None
     if "," in tok and "." not in tok and re.fullmatch(r"[-+]?\d+,\d{1,2}", tok):
         tok = tok.replace(",", ".")                 # 소수점 쉼표('85,5'→85.5, 유럽식 CSV). '1,234'는 천 단위로 유지
     try:
@@ -368,9 +441,7 @@ def _num(v):
         return None
     if not math.isfinite(f):
         return None
-    if re.fullmatch(r"\(\s*[\d,.]+\s*\)", s):      # 회계식 음수 (1,200)
-        f = -f
-    return f
+    return -f if acct else f
 
 
 def _ukey(u):
@@ -388,10 +459,18 @@ def _unit_in_text(v):
     """수량 셀 '85.5 t' 처럼 숫자 뒤에 붙은 단위. 없거나 모르는 단위면 ''."""
     if not isinstance(v, str):
         return ""
-    s = _nfkc(v)
+    s = _fix_grouping(_nfkc(v).strip())
     m = _NUM_RE.search(s)
     rest = s[m.end():].strip() if m else ""
     return _UNIT_NORM.get(_ukey(rest), "") if rest else ""
+
+
+def _unit_in_header(h):
+    """수량 열 이름의 '(t)'·'[㎥]' 단위('수량(t)'). 없거나 모르는 단위면 ''."""
+    if h is None:
+        return ""
+    m = re.search(r"[(\[]([^)\]]+)[)\]]", _nfkc(h))
+    return _UNIT_NORM.get(_ukey(m.group(1)), "") if m else ""
 
 
 def _scaled_qty(v, header, table):
@@ -401,7 +480,7 @@ def _scaled_qty(v, header, table):
         return None, ""
     u = ""
     if isinstance(v, str):
-        s = _nfkc(v)
+        s = _fix_grouping(_nfkc(v).strip())
         m = _NUM_RE.search(s)
         u = _ukey(s[m.end():]) if m else ""
     if not u:
@@ -454,6 +533,8 @@ def read_boq_file(src, name=None):
             sheets = pd.read_excel(src, sheet_name=None)
         except ImportError as e:                      # .xls 는 xlrd 가 필요(미설치 환경)
             raise ValueError("이 형식(.xls)을 읽으려면 추가 라이브러리가 필요합니다. 엑셀에서 .xlsx 또는 CSV로 저장해 올려주세요.") from e
+        except Exception as e:  # noqa: BLE001  손상·암호화·형식 불일치(zip이 아닌 .xlsx 등)
+            raise ValueError("엑셀 파일을 읽지 못했습니다(손상·암호화·형식 오류). 엑셀에서 다시 저장하거나 CSV로 올려주세요.") from e
         if not sheets:
             raise ValueError("빈 파일입니다.")
         first = None
@@ -467,22 +548,33 @@ def read_boq_file(src, name=None):
     raw = src.read() if hasattr(src, "read") else open(src, "rb").read()
     if not raw or not raw.strip():
         raise ValueError("빈 파일입니다.")
-    last = None
+    dec_err = parse_err = None
     for enc in ("utf-8-sig", "cp949", "utf-16"):
         try:
-            return _promote_header(pd.read_csv(io.StringIO(_trim_to_header(raw.decode(enc))), sep=None, engine="python"))
-        except Exception as e:  # noqa: BLE001
-            last = e
-    raise ValueError(f"CSV 인코딩/구분자를 읽지 못했습니다. ({last})")
+            text = _trim_to_header(raw.decode(enc))
+        except UnicodeDecodeError as e:
+            dec_err = dec_err or e
+            continue
+        for sep in (None, ","):                       # 구분자 자동 판별 실패(열이 하나뿐인 파일 등)는 쉼표로 재시도
+            try:
+                # index_col=False: 데이터 행의 칸이 머리글보다 많아도(줄 끝 쉼표 등) 첫 열을 인덱스로 삼아 열이 밀리지 않게 한다
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", pd.errors.ParserWarning)
+                    return _promote_header(pd.read_csv(io.StringIO(text), sep=sep, engine="python", index_col=False))
+            except Exception as e:  # noqa: BLE001
+                parse_err = parse_err or e
+    raise ValueError("CSV 인코딩/구분자를 읽지 못했습니다. UTF-8·CP949·UTF-16 CSV 또는 XLSX로 저장해 올려주세요. "
+                     f"({parse_err or dec_err})")
 
 
 def _hkey(c):
     """머리글 비교 키: NFKC·소문자·모든 공백 제거 ('품 명'→'품명', 'Material: Name'→'material:name')."""
-    return re.sub(r"\s+", "", _nfkc(c)).lower()
+    return re.sub(r"[\s._*·ㆍ]+", "", _nfkc(c)).lower()
 
 
 _REVIT_NAME = ("material:name", "materialname", "재료:이름", "재료이름")
-_G_NAME = ("품명", "품목", "자재명", "품명및규격", "규격및품명", "공종", "공종명", "항목", "명칭", "내역", "itemdescription", "description", "item")
+_G_NAME = ("품명", "품목", "자재명", "품명및규격", "규격및품명", "공종", "공종명", "항목", "명칭", "내역", "itemdescription", "description", "item",
+           "품목명", "항목명", "재료", "재료명", "자재", "material", "materials", "materialdescription")
 _G_SPEC = ("규격", "사양", "spec", "specification", "규격및사양")
 _G_UNIT = ("단위", "unit", "uom")
 _G_QTY = ("수량", "물량", "qty", "quantity", "합계수량")
@@ -515,6 +607,8 @@ def map_keyword(text, d=None):
     d = d or defaults()
     kw = d["boq"]["keywords"]
     t = _RC_RE.sub("콘크리트", _nfkc(text or "")).lower()
+    if any(k in t for k in d["boq"].get("exclude_keywords", [])):      # 타설·펌프카·양생 같은 시공 공종은 자재 물량이 아니다
+        return None
     for key in ("rebar", "formwork", "rmc", "cement", "section"):
         if any(k in t for k in kw[key]):
             return key
@@ -552,7 +646,7 @@ def parse_boq(df, d=None):
         c_name = _find_col(df, *_REVIT_NAME, contains=True)
         c_vol = _find_col(df, "material: volume", "재료: 체적", "재료: 부피", contains=True) or _find_col(df, "volume", "체적", contains=True)
         c_area = _find_col(df, "material: area", "재료: 면적", contains=True) or _find_col(df, "area", "면적", contains=True)
-        for i, r in df.iterrows():
+        for i, (_, r) in enumerate(df.iterrows()):          # 행 번호는 위치(문자열 인덱스여도 안전)
             name = _txt(r.get(c_name))
             if not name:
                 continue
@@ -581,7 +675,7 @@ def parse_boq(df, d=None):
             else:
                 q, u = area, "㎡"
             if (vu if u in ("㎥", "t") else au):
-                row["비고"] = (row["비고"] + f" {vu if u in ('㎥', 't') else au}→m 환산").strip()
+                row["비고"] = (row["비고"] + f" {vu if u in ('㎥', 't') else au}→{'㎡' if u == '㎡' else '㎥'} 환산").strip()
             if q is None:
                 row["비고"] += " 수량 없음"
                 unmapped.append(row)
@@ -595,7 +689,8 @@ def parse_boq(df, d=None):
             c_spec = None
         c_unit = _find_col(df, *_G_UNIT) or _find_col(df, "단위", "unit", contains=True, exclude=_NOT_QTY)
         c_qty = _find_col(df, *_G_QTY) or _find_col(df, "수량", "물량", "qty", "quantity", contains=True, exclude=_NOT_QTY)
-        for i, r in df.iterrows():
+        hdr_unit = _unit_in_header(c_qty)
+        for i, (_, r) in enumerate(df.iterrows()):
             name = _txt(r.get(c_name))
             spec = _txt(r.get(c_spec)) if c_spec is not None else ""
             raw_q = r.get(c_qty) if c_qty is not None else None
@@ -610,7 +705,7 @@ def parse_boq(df, d=None):
                 skipped.append({"row": int(i), "원본명": name, "사유": "소계·합계 행"})
                 continue
             unit = _norm_unit(r.get(c_unit)) if c_unit is not None else ""
-            unit = unit or _unit_in_text(raw_q)
+            unit = _unit_in_text(raw_q) or unit or hdr_unit          # 수량 칸에 붙은 단위('5000 kg')가 단위 열보다 구체적
             text = f"{name} {spec}"
             key = map_keyword(text, d)
             row = {"row": int(i), "원본명": name, "규격": spec, "단위": unit, "수량": qty, "item_id": None, "비고": ""}
@@ -642,14 +737,17 @@ def _convert(qty, unit, target):
         return qty / 1000.0
     if unit == "t" and target == "kg":
         return qty * 1000.0
+    if unit == "평" and target == "㎡":
+        return qty * PYEONG_M2
     return None
 
 
 def sum_qty(rows):
     out = {}
     for r in rows:
-        if r.get("item_id") and r.get("수량") is not None:
-            out[r["item_id"]] = out.get(r["item_id"], 0.0) + float(r["수량"])
+        q = _num(r.get("수량"))
+        if r.get("item_id") and q is not None:
+            out[r["item_id"]] = out.get(r["item_id"], 0.0) + q
     return out
 
 
@@ -661,12 +759,14 @@ def assign_unmapped(unmapped, assignment, d=None):
     out = {}
     for r in unmapped:
         k = assignment.get(r["row"])
-        if not k or k not in items or r.get("수량") is None:
+        qty = _num(r.get("수량"))
+        if not k or k not in items or qty is None:
             continue
         tgt = items[k]["unit"]
-        q = _convert(r["수량"], r["단위"], tgt)
-        if q is None and r["단위"] == "㎥" and tgt == "t" and k != "cement":
-            q = r["수량"] * dens
+        unit = r.get("단위") or tgt                      # 단위가 비어 있으면 사용자가 지정한 품목의 단위로 본다
+        q = _convert(qty, unit, tgt)
+        if q is None and unit == "㎥" and tgt == "t" and k != "cement":
+            q = qty * dens
         if q is not None:
             out[k] = out.get(k, 0.0) + q
     return out
