@@ -1,4 +1,4 @@
-"""AI 데이터센터 사전검토(core/datacenter.py) 검증: PUE/TUE 손계산, 랙 밀도 필터, 폐열 환산, 지연비용, 점검표 지역 기준, 건물 전환,
+﻿"""AI 데이터센터 사전검토(core/datacenter.py) 검증: PUE/TUE 손계산, 랙 밀도 필터, 폐열 환산, 지연비용, 점검표 지역 기준, 건물 전환,
 v4.4 추가: EPW 시간별 외기냉방·습구온도, 산업용(을) 시간대 요금·기본요금, 불확실성, 점검표 공식 구조 참고표, 배출계수 출처.
 실행: .venv\\Scripts\\python.exe tests\\test_datacenter.py
 """
@@ -369,7 +369,7 @@ def test_r2_headline_hand_calc_kepco_and_units():
     assert abs(S["carbon_t"] - it_mwh * S["pue"] * dc.grid_factor()) < 1e-6
     assert abs(S["water_m3"] - it_mwh * opt["wue_l_kwh"]) < 1e-6
     assert abs(R["heat"]["mwh_th"] - it_mwh * opt["heat_share"] * 0.7) < 1e-6
-    assert abs(R["heat"]["households"] - R["heat"]["mwh_th"] / 8.0) < 1e-9
+    assert abs(R["heat"]["households"] - R["heat"]["mwh_th"] / d["waste_heat"]["household"]["mwh_th_per_household_year"]) < 1e-9
     assert abs(S["capex_eok"] - 20.0 * opt["capex_eok_per_mw"]) < 1e-9
     crf15 = 0.06 * 1.06 ** 15 / (1.06 ** 15 - 1)
     assert abs(S["capex_ann_eok"] - S["capex_eok"] * crf15) < 1e-9
@@ -726,7 +726,7 @@ def test_r9_doc_matches_code_and_json():
     assert m and int(m.group(1)) == int(m.group(2)) == n_tests, "v4.6 표의 최종 테스트 수"
     g, t, ck = d["general"], d["tariff"], d["checklist"]
     assert f"할인율 {g['discount_rate']*100:g}%, {g['asset_life_years']}년" in doc
-    assert f"MWh_th ÷ {d['waste_heat']['mwh_th_per_household_year']:g}" in doc
+    assert f"MWh_th ÷ {d['waste_heat']['household']['mwh_th_per_household_year']:g}" in doc
     assert f"통과점수 수도권 {ck['pass_score']['수도권']:g} / 비수도권 {ck['pass_score']['비수도권']:g}" in doc
     assert f"기후환경 {t['adders_per_kwh']['climate_env']:g}원" in doc and f"연료비조정 {t['adders_per_kwh']['fuel_adjust']:g}원" in doc and f"전력기금 {t['fund_rate']*100:g}%" in doc
     assert f"{dc.grid_factor():.4f}" in doc

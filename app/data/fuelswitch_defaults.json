@@ -38,7 +38,9 @@
      "note": "냉방부하 +30%(요청 사양), 가격은 평시"}
   ],
   "economics": {
-    "years": 20, "discount": 0.0659, "infl": 0.02, "energy_esc": 0.03,
+    "@fin": {"discount": 0.0659, "infl": 0.02,
+             "source": "discount 6.59% = (1+4.5%)(1+2%)-1: 4.5% 기획재정부 예비타당성조사 실질 사회적 할인율(2017-08 개편, https://mobile.newsis.com/view/NISX20170811_0000065386), 2% 한국은행 물가안정목표(2019년 이후, https://www.bok.or.kr/portal/main/contents.do?menuNo=200291). infl 2% = 같은 한국은행 물가안정목표. 공공사업용 할인율이라 민간 소유자에게는 다를 수 있음"},
+    "years": 20, "energy_esc": 0.03,
     "carbon_price": 15000.0, "carbon_esc": 0.03, "current_remaining_life": 8,
     "note": "v4.7: 명목 할인율 6.59% = (1+실질 사회적 할인율 4.5%)x(1+물가 2%)-1. 실질 4.5%는 기획재정부 예비타당성조사 사회적 할인율(2017-08 개편 5.5%->4.5%, https://mobile.newsis.com/view/NISX20170811_0000065386, 공공사업용이며 민간 소유자의 자본비용과 다를 수 있음), 물가 2%는 한국은행 물가안정목표(2019년 이후 2%, https://www.bok.or.kr/portal/main/contents.do?menuNo=200291). 이전 기본 명목 4%(실질 약 2%)는 예시였음. 나머지(분석기간·잔여수명·에너지가격 상승률·탄소가격·탄소가격 상승률)는 예시값(출처 미확인): 에너지가격 상승률 3%/년, 탄소가격 1.5만원/tCO2e(배출권 거래가격 수준의 가정치, 상승률 3%)"
   },
@@ -60,7 +62,8 @@
     {"id": "ehp", "name": "EHP(공기열 히트펌프)", "cop_model": "ashp",
      "heat_fuel": "elec", "heat_eff": 3.0, "hybrid_fuel": "elec", "hybrid_eff": 3.0, "hybrid_share": 0.0,
      "dhw_fuel": "elec", "dhw_eff": 2.5, "cool_fuel": "elec", "cool_eff": 3.8,
-     "capex_per_kw": 900000.0, "life": 15, "maint_pct": 2.5,
+     "capex_per_kw": 900000.0, "maint_pct": 2.5,
+     "@life": {"life": 15, "source": "ASHRAE Applications Handbook(2003) 설비 수명표 중앙값: 주거용·상업용 공기-공기 히트펌프 15년. 2차 재수록본 https://www.naturalhandyman.com/iip/infhvac/ASHRAE_Chart_HVAC_Life_Expectancy.pdf 와 https://rivetenergypartners.com/equipment/ashrae-equipment-life-expectancy-chart/ 에서 확인(ASHRAE 원 표는 열람 못 함). 1976년경 설문 기반의 경제수명 중앙값이며 한국 EHP 실측이 아님"},
      "refrigerant": "R410A", "charge_kg_per_kw": 0.35, "gwp": 2088.0, "leak_pct": 4.0,
      "subsidy_eligible": true,
      "note": "예시: 계절 COP(난방 3.0/급탕 2.5/냉방 3.8). R410A GWP 는 이 파일의 2,088(IPCC AR4) 대신 화면 기본 기준(AR5)의 1,923.5 로 덮어씀, 충전량 0.35 kg/kW와 연 누설률 4%는 가정치. R32 등 저GWP 냉매로 바꾸면 누설 탄소가 줄어듦"},
@@ -81,7 +84,8 @@
     {"id": "elec_boiler", "name": "전기보일러+에어컨",
      "heat_fuel": "elec", "heat_eff": 0.98, "hybrid_fuel": "elec", "hybrid_eff": 3.0, "hybrid_share": 0.0,
      "dhw_fuel": "elec", "dhw_eff": 0.98, "cool_fuel": "elec", "cool_eff": 3.5,
-     "capex_per_kw": 650000.0, "life": 15, "maint_pct": 1.5,
+     "capex_per_kw": 650000.0, "maint_pct": 1.5,
+     "@life": {"life": 15, "source": "ASHRAE Applications Handbook(2003) 설비 수명표 중앙값: 전기 보일러 15년. 2차 재수록본 https://www.naturalhandyman.com/iip/infhvac/ASHRAE_Chart_HVAC_Life_Expectancy.pdf 와 https://rivetenergypartners.com/equipment/ashrae-equipment-life-expectancy-chart/ 에서 확인(ASHRAE 원 표는 열람 못 함). 1976년경 설문 기반 중앙값"},
      "refrigerant": "R32", "charge_kg_per_kw": 0.25, "gwp": 675.0, "leak_pct": 2.0,
      "subsidy_eligible": false,
      "note": "예시: 전열 효율 0.98, 냉방은 별도 에어컨"}

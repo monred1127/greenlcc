@@ -1224,7 +1224,7 @@ def test_v47_json_groups_flatten_to_same_shape():
     assert "kg_per_unit" not in a0 and a0["g_ef"]["kg_per_unit"] == 246 and "doi" in a0["g_ef"]["source"]
     d = mt.defaults()
     b = d["items"][0]["alternatives"][0]
-    assert b["kg_per_unit"] == 246 and b["unit_cost"] == 91400 and b["ef_pct"] == 0.20 and not any(k.startswith("g_") for k in b)
+    assert b["kg_per_unit"] == 246 and b["unit_cost"] == 91400 and b["ef_pct"] == 0.57 and b["cost_pct"] == 0.05 and not any(k.startswith("g_") for k in b)
     assert d["transport"]["concrete_kg_per_m3_km"] == 0.85 and d["carbon_price"]["kets_krw_per_t"] == 26450
     assert d["cbam"]["free_share_by_year"]["2030"] == 0.515 and d["boq"]["steel_density_t_per_m3"] == 7.85
     assert not any(k.startswith("g_") for sec in d.values() if isinstance(sec, dict) for k in sec)

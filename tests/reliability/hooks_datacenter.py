@@ -178,6 +178,17 @@ def benchmarks():
     rows.append({"label": "액침 1MW 블록 2.5~3.5백만 달러(중간 3.0) vs 모델 액침 설비투자 [기본값 근거와 같은 출처: 독립 아님]",
                  "model": r10["capex_eok"] / 20.0 / fx, "observed": 3.0, "tolerance": 0.30,
                  "source": "https://terrapincg.com/news/average-cost-to-build-a-data-center-in-the-usa (Terrapin 2026-08)"})
+    # 11 (v4.8) Cushman & Wakefield Data Center Development Cost Guide 2026: 냉각 인프라 = 총 개발비의 12%(그린필드, p.26),
+    #    총 개발비 범위 8.9~23.3백만 달러/MW(p.27, 중간 16.1) → 관측 파생값 0.12×16.1 = 1.93백만 달러/MW. Terrapin/TrueLook 과 독립 출처.
+    #    경계: 미국·캐나다, 모든 냉각방식 평균(대부분 공랭), 냉각 인프라 전체(모델 경계는 냉각 시스템만, 같은 범위). 파생값이라 약한 대조.
+    rows.append({"label": "공랭 냉각 설비투자: C&W 2026 총 개발비 중간 16.1백만달러/MW × 냉각 비중 12% vs 모델(백만 달러/IT MW) [파생 관측값, 독립 출처]",
+                 "model": r9["capex_eok"] / 20.0 / fx, "observed": 0.12 * (8.9 + 23.3) / 2.0, "tolerance": 0.30,
+                 "source": "https://southfloridaindustrialteam.com/data/Data%20Center%20Construction%20Cost%20Guide%202026.pdf (Cushman & Wakefield, Data Center Development Cost Guide 2026, p.26-27 원문 PDF 확인)"})
+    # 12 (v4.8) 감사원 국내 주요 데이터센터 평균 PUE 1.76 (경향신문 2026-08-25 보도, 표본 수 기사에 없음). 모델: 공랭 신규시설 기본.
+    #    경계: 국내 노후·소형 포함 평균과 모델 신규시설 설계값이라 모델에 유리하지 않은 방향(모델 PUE 가 낮음).
+    rows.append({"label": "감사원 국내 주요 데이터센터 평균 PUE 1.76 vs 모델 공랭(CRAH+칠러) PUE [국내 노후·소형 포함 평균]",
+                 "model": m, "observed": 1.76, "tolerance": 0.30,
+                 "source": "https://www.khan.co.kr/article/202608252057015 (경향신문 2026-08-25, 감사원 추정 평균 PUE 1.76; 정부 수요전망 2024년 PUE 2.26)"})
     return rows
 
 

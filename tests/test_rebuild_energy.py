@@ -372,7 +372,7 @@ def test_json_keys_used_and_no_hardcoded_duplicates():
     assert "40㎡" not in ui.replace("{", "").replace("}", "") or "min_area" in ui
     d = re_.defaults()
     assert d["model"]["mix_clip"] == [0.5, 2.0] and d["model"]["district_min_complexes"] == 3
-    assert d["validation"]["min_area_per_household_m2"] == 40 and d["validation"]["mape_floor_won_m2"] == 20
+    assert d["validation"]["min_area_per_household_m2"] == 36 and d["validation"]["mape_floor_won_m2"] == 20
     # JSON 노트의 숫자와 값이 일치
     e = d["engineering"]
     assert (e["heating_reduction"]["1990s"], e["heating_reduction"]["pre1990"], e["heating_reduction"]["2000s"]) == (0.36, 0.39, 0.15)  # v4.7: 2016 KIEAE 논문 도출값
@@ -589,11 +589,15 @@ def test_v47_sourced_defaults():
     # 근거 없는 값이 든 구역(원본 JSON)의 노트는 '예시값'을 밝히고, 출처 있는 구역은 source 를 가진다
     import json
     raw = json.load(open(os.path.join(re_.db.DATA_DIR, "rebuild_energy_defaults.json"), encoding="utf-8"))
-    for sec in ("model", "validation", "individual_base", "economics__years", "engineering__hot_water", "defaults_input__scale"):
+    for sec in ("economics__years", "engineering__hot_water", "defaults_input__scale", "defaults_input__post"):
         notes = " ".join(str(v) for k, v in raw[sec].items() if k.endswith("note"))
         assert "예시값" in notes, sec
-    for sec in ("model__shrink", "individual_correction", "unit_prices_won_per_kwh", "engineering", "economics", "defaults_input"):
+    for sec in ("model__shrink", "model__clip", "model__minbase", "model__district", "model__trim", "validation", "individual_base",
+                "individual_correction", "unit_prices_won_per_kwh", "engineering", "economics", "defaults_input"):
         assert "source" in raw[sec] and "예시값" not in raw[sec]["source"], sec
+        assert "예시값" not in " ".join(str(v) for k, v in raw[sec].items() if k.endswith("note")), sec  # 출처 구역 노트에 예시값 없음
+    assert "model" not in raw  # v4.8: 한계·절사·기준값은 출처가 다른 model__* 구역으로 나눔
+    assert re_.defaults()["model"]["district_min_complexes"] == 3 and re_.defaults()["model"]["min_base_won_m2"] == 30
     assert "__" not in "".join(re_.defaults())  # 합쳐서 읽는다
     assert re_.defaults()["model"]["shrink_k"] == 15 and re_.defaults()["economics"]["years"] == 30
     assert re_.defaults()["engineering"]["hot_water_reduction"]["pre1990"] == 0.15

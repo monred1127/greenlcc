@@ -1,4 +1,4 @@
-"""AI 데이터센터 사전검토 — 전력·냉각·물·탄소·비용·전원조달·폐열·입지 점검 (스크리닝용, Streamlit 의존 없음).
+﻿"""AI 데이터센터 사전검토 — 전력·냉각·물·탄소·비용·전원조달·폐열·입지 점검 (스크리닝용, Streamlit 의존 없음).
 
 산식 (v4.4)
   시간별 PUE_t   = 1 + [외기냉방 가능(t) ? cool_econ : cool_design] + 기타손실/IT      (t = 8760시간)
@@ -90,7 +90,7 @@ def default_inputs():
         "convert": False, "height_m": d["building"]["default_height_m"], "load_kn_m2": d["building"]["default_load_kn_m2"],
         "cooling_id": None, "power_id": "grid", "ppa_share": i["ppa_share"],
         "target_months": d["delay"]["target_months"], "monthly_margin_eok": d["delay"]["monthly_margin_eok"],
-        "heat_util": d["waste_heat"]["utilization"], "mwh_th_per_hh": d["waste_heat"]["mwh_th_per_household_year"],
+        "heat_util": d["waste_heat"]["utilization"], "mwh_th_per_hh": d["waste_heat"]["household"]["mwh_th_per_household_year"],
         "replace_district_heat": True, "has_heat_customer": True,
         "gfa_m2": i["gfa_m2"], "grid_spare_mw": i["grid_spare_mw"],
         "other_loss": g["other_loss_per_it"], "sigma_c": d["climate"]["sigma_c"],

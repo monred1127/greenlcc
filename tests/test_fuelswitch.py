@@ -1035,6 +1035,15 @@ def test_v47_reliability_hook_matches_page_pipeline():
     assert _raises(ValueError, lambda: h.run({**h.default_inputs(), "area": float("nan")}))
 
 
+def test_v48_flatten_groups_keep_values_and_structure():
+    assert fs._flatten({"a": 1, "@g": {"b": 2, "source": "x 2020"}, "c": [{"@h": {"d": 3}}]}) == {"a": 1, "b": 2, "c": [{"d": 3}]}
+    D = fs.defaults()
+    assert D["economics"]["discount"] == 0.0659 and D["economics"]["infl"] == 0.02
+    s = {x["id"]: x for x in D["systems"]}
+    assert s["ehp"]["life"] == 15 and s["elec_boiler"]["life"] == 15
+    assert all(not str(k).startswith("@") for k in D["economics"]) and "source" not in s["ehp"]
+
+
 if __name__ == "__main__":
     fns =[(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for k, v in fns:

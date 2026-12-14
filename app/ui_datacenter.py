@@ -1,4 +1,4 @@
-"""화면: 🖥️ AI 데이터센터 사전검토 — 전력·냉각·물·탄소·비용·전원조달·폐열·입지 점검 (스크리닝용)."""
+﻿"""화면: 🖥️ AI 데이터센터 사전검토 — 전력·냉각·물·탄소·비용·전원조달·폐열·입지 점검 (스크리닝용)."""
 import copy
 
 import pandas as pd
@@ -106,7 +106,7 @@ def _inputs(d):
     with st.expander("⑤ 폐열"):
         c = st.columns(4)
         p["heat_util"] = c[0].number_input("연중 열수요 이용률(%)", value=d["waste_heat"]["utilization"] * 100, step=5.0, min_value=0.0, max_value=100.0, key="dc.hu") / 100
-        p["mwh_th_per_hh"] = c[1].number_input("세대 난방(MWh_th/세대·년)", value=float(d["waste_heat"]["mwh_th_per_household_year"]), step=0.5, min_value=0.5, key="dc.hh")
+        p["mwh_th_per_hh"] = c[1].number_input("세대 난방(MWh_th/세대·년)", value=float(d["waste_heat"]["household"]["mwh_th_per_household_year"]), step=0.5, min_value=0.5, key="dc.hh")
         p["replace_district_heat"] = c[2].checkbox("지역난방 대체로 탄소 상쇄", value=True, key="dc.rd")
         p["has_heat_customer"] = c[3].checkbox("인근 열수요처 있음", value=True, key="dc.hc")
     with st.expander("⑥ 기존 건물 전환"):

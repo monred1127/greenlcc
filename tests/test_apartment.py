@@ -1,4 +1,4 @@
-"""노후 공동주택 판정기(core/apartment.py) 검증: 충당금 부족 산식, 비례율·분담금 손계산, 3안 NPV 부호, 경고.
+﻿"""노후 공동주택 판정기(core/apartment.py) 검증: 충당금 부족 산식, 비례율·분담금 손계산, 3안 NPV 부호, 경고.
 실행: .venv\\Scripts\\python.exe tests\\test_apartment.py   (스크립트 직접 실행)
 """
 import copy
@@ -322,7 +322,7 @@ def test_required_rate_calibration():
     assert abs(apt.required_rate_median() - 349.5) < 1e-9           # (308+391)/2
     # 보정 후 새 건물 40년 실질 평균 필요 적립이 문헌 중앙값과 일치
     items = apt.repair_items(dict(repair_cost_mult=1.0))
-    got = sum(apt.repair_outflows(items, 1.35, 0, 40, 0.0)) / (12 * 40)
+    got = sum(apt.repair_outflows(items, apt.defaults()["area"]["gfa_per_exclusive"], 0, 40, 0.0)) / (12 * 40)
     assert abs(got - apt.required_rate_median()) < 1e-6
     assert abs(apt.required_rate_reference() - 349.5 * apt.defaults()["repair_cost_multiplier"]) < 1e-9
     assert apt.calibration_factor(dict(repair_calib=2.0)) == 2.0
@@ -330,13 +330,13 @@ def test_required_rate_calibration():
 
 
 def test_v45_area_basis_remodel_uses_gfa_ratio():
-    # 연면적을 직접 넣으면 증축 세대 연면적도 같은 세대당 연면적(연면적/세대수)을 쓴다(기존: 전용×1.35 고정)
+    # 연면적을 직접 넣으면 증축 세대 연면적도 같은 세대당 연면적(연면적/세대수)을 쓴다(기존: 전용×1.67 고정)
     p = base()
     p.update(households=1000, unit_area=59.0, gfa=100000.0, extra_units=100)
     rm = apt.remodel_cost(p)
     assert rm["add_units"] == 100 and abs(rm["add_area"] - 100 * 100000.0 / 1000) < 1e-6
     q = dict(p, gfa=None)
-    assert abs(apt.remodel_cost(q)["add_area"] - 100 * 59.0 * 1.35) < 1e-6      # 기본(연면적 자동)은 종전과 동일
+    assert abs(apt.remodel_cost(q)["add_area"] - 100 * 59.0 * 1.67) < 1e-6      # 기본(연면적 자동)은 종전과 동일
 
 
 def test_v45_rechobi_total_excludes_individual_relief():
@@ -437,11 +437,11 @@ def test_v45_sensitivity_consistent_with_special_act():
     assert apt.rebuild_contribution(q)["contribution"] != head["contribution"]       # 공공기여가 실제로 반영됨
 
 def test_v46_units_hand_calculation_headlines():
-    # 기본 입력(1000세대, 전용 59㎡, 연면적 1.35배, 용적률 200→300, 벽식 1992 준공, 2026 기준)을 평(3.3058㎡)·만원 단위로 손계산
+    # 기본 입력(1000세대, 전용 59㎡, 연면적 1.67배, 용적률 200→300, 벽식 1992 준공, 2026 기준)을 평(3.3058㎡)·만원 단위로 손계산
     p = base()
     PY = 3.3058
     hh, ua = 1000, 59.0
-    gfa = hh * ua * 1.35
+    gfa = hh * ua * 1.67
     new_gfa = gfa * 1.5
     total_cost = 900e4 * new_gfa / PY * 1.25
     member = 2900e4 * ua / PY
@@ -475,7 +475,7 @@ def test_v46_json_keys_used_or_reference_only():
     d = json.load(open(os.path.join(root, "app", "data", "apartment_defaults.json"), encoding="utf-8"))
     src = open(os.path.join(root, "app", "core", "apartment.py"), encoding="utf-8").read()
     assert "reference_only" in d["_meta"]
-    ref = {("required_rate_sources",), ("fund_benchmarks", "seoul_avg_2024"), ("fund_benchmarks", "required_ref_kieae2016"), ("uncertainty", "repair_level")}
+    ref = {("required_rate_sources",), ("fund_benchmarks", "seoul_avg_2024"), ("fund_benchmarks", "required_ref_kieae2016"), ("uncertainty", "repair_level"), ("repair_cost_calibration", "source"), ("area", "source")}
     for k, v in d.items():
         if k == "_meta" or k.endswith("_note") or k == "repair_items":
             continue

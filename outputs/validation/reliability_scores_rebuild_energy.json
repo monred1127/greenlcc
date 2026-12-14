@@ -27,8 +27,8 @@
     "7/7 허용오차 이내(출처 있는 5건 이상 필요)"
    ],
    "G 기본값 출처": [
-    5.0,
-    "11/33 출처 표기; 예: ['.model.factor_clip[0]', '.model.factor_clip[1]', '.model.min_base_won_m2', '.model.mix_clip[0]']"
+    11.818181818181818,
+    "26/33 출처 표기; 예: ['.engineering__hot_water.hot_water_reduction.pre1990', '.engineering__hot_water.hot_water_reduction.1990s', '.engineering__hot_water.hot_water_reduction.2000s', '.engineering__hot_water.hot_water_reduction.2010+']"
    ],
    "H 화면": [
     10.0,
@@ -39,7 +39,7 @@
     "산식, 출처, 한계, 검증, 불확실성"
    ]
   },
-  "total": 90.0,
-  "seconds": 10.1
+  "total": 96.8,
+  "seconds": 12.1
  }
 ]

@@ -159,7 +159,7 @@ ROH_PART_WALL = {"boundary": "concrete+rebar production only (derived from paper
 ROH_PART_FLAT = {"boundary": "concrete+rebar production only (derived from paper Tables 3 and 6)", "paper_total": 357.0,
                  "paper_share_note": "논문은 전 단계 합계 357 중 생산 단계 최대 90.04%(GWP, 무량판 타워)라고만 보고",
                  "compared_portion": "0.58×409.0 + 158.4×0.438 = 306.6 (직접 계산)"}
-Q_META = {"boundary": "quantity intensity (지상부 골조; Hong은 철근+철골 합, 기초·지하 제외)"}
+Q_META = {"boundary": "quantity intensity (지상부 골조; Hong은 철근+철골 합, 논문 본문 '기초 및 지하부를 제외한 지상부의 물량만' 계산, 판상형 연구 모델; Roh 2018 범위는 불명확)"}
 EP = "https://research.europarl.europa.eu/contents/publications/EPRS/2026/07/EPRS_BRI(2026)789377.html (Directive 2003/87/EC Art.10a(1a))"
 
 

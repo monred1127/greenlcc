@@ -23,12 +23,12 @@
     "10/10 일치(5건 이상 필요)"
    ],
    "F 외부 대조": [
-    16.0,
-    "8/10 허용오차 이내(출처 있는 5건 이상 필요); ['Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(증발식) WUE: 오차 641% > 30%', 'Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(건식 드라이쿨러) WUE: 오차 81% > 30%']"
+    16.666666666666668,
+    "10/12 허용오차 이내(출처 있는 5건 이상 필요); ['Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(증발식) WUE: 오차 641% > 30%', 'Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(건식 드라이쿨러) WUE: 오차 81% > 30%']"
    ],
    "G 기본값 출처": [
-    7.709163346613546,
-    "129/251 출처 표기; 예: ['.general.other_loss_per_it', '.general.tariff_won_kwh', '.general.district_heat_factor', '.general.discount_rate']"
+    7.768924302788845,
+    "130/251 출처 표기; 예: ['.general.other_loss_per_it', '.general.tariff_won_kwh', '.general.district_heat_factor', '.general.discount_rate']"
    ],
    "H 화면": [
     10.0,
@@ -39,7 +39,7 @@
     "산식, 출처, 한계, 검증, 불확실성"
    ]
   },
-  "total": 88.7,
-  "seconds": 25.7
+  "total": 89.4,
+  "seconds": 26.6
  }
 ]

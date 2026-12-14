@@ -35,13 +35,36 @@ MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 #  - 시설부담금(계약전력 증설), 냉매 GWP 기준(AR4/AR5/AR6), 불확실성(민감도·몬테카를로).
 
 
+def _flatten(o):
+    """v4.8: JSON 에서 출처가 다른 값을 따로 묶기 위한 '@그룹' 키(예: "@fin": {값..., "source": ...})를
+    읽을 때 부모 사전에 합친다(그룹 안의 source/note 는 버림). 코드가 보는 구조는 이전과 같다."""
+    if isinstance(o, dict):
+        out = {}
+        for k, v in o.items():
+            if isinstance(k, str) and k.startswith("@") and isinstance(v, dict):
+                for kk, vv in v.items():
+                    if str(kk).lower() not in ("source", "note", "_note", "sources"):
+                        out[kk] = _flatten(vv)
+            else:
+                out[k] = _flatten(v)
+        return out
+    if isinstance(o, list):
+        return [_flatten(v) for v in o]
+    return o
+
+
+@lru_cache(maxsize=None)
+def _flat_cached(name):
+    return _flatten(db._load(name))
+
+
 def defaults():
-    return db.load("fuelswitch_defaults.json")
+    return copy.deepcopy(_flat_cached("fuelswitch_defaults.json"))
 
 
 # 내부 읽기 전용 접근자: db.load 는 호출마다 deepcopy 하므로(몬테카를로에서 호출당 수 ms) 캐시된 원본을 직접 읽는다. 수정 금지.
 def _D():
-    return db._load("fuelswitch_defaults.json")
+    return _flat_cached("fuelswitch_defaults.json")
 
 
 def _tariff_kr():
@@ -50,11 +73,11 @@ def _tariff_kr():
 
 def v44():
     """v4.4 실요금·냉매·곡선 데이터 (출처 포함)."""
-    return db.load("fuelswitch/prices_v44.json")
+    return copy.deepcopy(_flat_cached("fuelswitch/prices_v44.json"))
 
 
 def _V():
-    return db._load("fuelswitch/prices_v44.json")
+    return _flat_cached("fuelswitch/prices_v44.json")
 
 
 @lru_cache(maxsize=8)

@@ -1,4 +1,4 @@
-# 스크리닝 도구 신뢰성 테스트 (2026-12-14 20:00)
+# 스크리닝 도구 신뢰성 테스트 (2026-12-14 22:05)
 
 채점기: `tools/reliability_score.py` (배점과 규칙은 파일 머리말 참고)
 
@@ -10,19 +10,19 @@
 | D 결정성 | 5 | 5.0 |
 | E 독립 손계산 | 10 | 10.0 |
 | F 외부 대조 | 20 | 16.7 |
-| G 기본값 출처 | 15 | 6.3 |
+| G 기본값 출처 | 15 | 6.5 |
 | H 화면 | 10 | 10.0 |
 | I 설명서 | 5 | 5.0 |
-| **합계** | 100 | **88.0** |
+| **합계** | 100 | **88.2** |
 
 ## 세부
-### fuelswitch — 88.0점 (20.2 s)
-- A 단위 테스트: 15.0/15 — exit 0: OK: 53 tests passed
+### fuelswitch — 88.2점 (22.9 s)
+- A 단위 테스트: 15.0/15 — exit 0: OK: 54 tests passed
 - B 무작위 강건성: 15.0/15 — 성공 300/300, 변동 키 38/38, 기본입력 포괄 1.00
 - C 잘못된 입력: 5.0/5 — 99/99 처리, 자체 사례 12건
 - D 결정성: 5.0/5 — 반복 동일 True, 입력 불변 True
 - E 독립 손계산: 10.0/10 — 9/9 일치(5건 이상 필요)
 - F 외부 대조: 16.7/20 — 5/6 허용오차 이내(출처 있는 5건 이상 필요); ['지역난방 공동주택 난방사용량 서울 강남구 78개 단지, kWh/㎡(난방기): 오차 35% > 30%']
-- G 기본값 출처: 6.3/15 — 91/217 출처 표기; 예: ['.defaults.area_m2', '.defaults.custom_scenario_pct.gas', '.defaults.custom_scenario_pct.elec', '.defaults.custom_scenario_pct.district']
+- G 기본값 출처: 6.5/15 — 94/217 출처 표기; 예: ['.defaults.area_m2', '.defaults.custom_scenario_pct.gas', '.defaults.custom_scenario_pct.elec', '.defaults.custom_scenario_pct.district']
 - H 화면: 10.0/10 — 8/8 렌더 성공, 조합 7개
 - I 설명서: 5.0/5 — 산식, 출처, 한계, 검증, 불확실성

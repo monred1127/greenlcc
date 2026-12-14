@@ -1,4 +1,4 @@
-"""신뢰성 채점용 hooks: 노후 공동주택 판정기(core/apartment.py, ui_apartment.page_apartment).
+﻿"""신뢰성 채점용 hooks: 노후 공동주택 판정기(core/apartment.py, ui_apartment.page_apartment).
 채점기(tools/reliability_score.py)가 불러 쓴다. 계약은 채점기 머리말 참고.
 """
 import json
@@ -164,7 +164,7 @@ def _hand_outflow(gfa, years):
 
 
 def _hand_fund(hh, ua, years, rate, bal0):
-    gfa = hh * ua * 1.35
+    gfa = hh * ua * 1.67
     out = _hand_outflow(gfa, years)
     excl = hh * ua
     bal, first, minb, cum, req = bal0, None, bal0, 0.0, 0.0
@@ -193,7 +193,7 @@ def _factor():
 
 
 def _rebuild_hand(hh, ua, far_now, far_to, cost_py, other_pct, sale_py, pc_rate=0.0):
-    gfa = hh * ua * 1.35
+    gfa = hh * ua * 1.67
     ratio = max(far_to / far_now, 1.0)
     new_units = max(hh, int(math.floor(hh * ratio + 1e-9)))
     sale_units = int(math.floor((new_units - hh) * (1 - pc_rate / 100) + 1e-9))
@@ -222,25 +222,25 @@ def oracle_cases():
     fk = dict(households=100, unit_area=60.0, completion_year=BASE_YEAR, years=20, fund_rate=30.0, fund_balance=0.0,
               infl=0.0, discount=0.0, repair_cost_mult=1.0, repair_calib=1.0, remaining_life=100)
     f = _hand_fund(100, 60.0, 20, 30.0, 0.0)
-    how_f = "별표1 항목 JSON 원단가를 t%주기==0 인 해에 수선율×단가×연면적(100×60×1.35)으로 합산(부분수리는 전면교체 해 생략)하고, 잔액=적립×12×전용합−수선비를 해마다 누적"
+    how_f = "별표1 항목 JSON 원단가를 t%주기==0 인 해에 수선율×단가×연면적(100×60×1.67)으로 합산(부분수리는 전면교체 해 생략)하고, 잔액=적립×12×전용합−수선비를 해마다 누적"
     cases.append(dict(inputs=_case(**fk), output_key="fund_first_shortfall_t", expected=f["first"], rtol=0.01, how=how_f + "; 첫 음수 잔액 연차"))
     cases.append(dict(inputs=_case(**fk), output_key="fund_deficit", expected=f["deficit"], rtol=0.01, how=how_f + "; 최소 잔액의 음수분"))
     cases.append(dict(inputs=_case(**fk), output_key="fund_required_rate", expected=f["req"], rtol=0.01,
                       how=how_f + "; 필요 단가 = max_t 누적수선비/(12×전용합×t)"))
     # 4. 유지안 세대당 NPV(할인·물가·성장 0, 잔존가치 비율 1): Σ수선/세대수 + (관리+에너지)×세대 연면적×N − 신축공사비/㎡×세대 연면적
-    area_hh = 100 * 60.0 * 1.35 / 100
+    area_hh = 100 * 60.0 * 1.67 / 100
     keep = f["total"] / 100 + (12000.0 + 14000.0) * area_hh * 20 - 900 * 1e4 / PY * area_hh
     cases.append(dict(inputs=_case(**fk, opex_growth=0.0), output_key="npv_keep", expected=keep, rtol=0.01,
                       how="NPV_keep = Σ수선비/세대수 + (관리비+에너지비)×세대 연면적(81㎡)×20년 − (평당 공사비×1e4/3.3058)×세대 연면적×1(잔여수명 100년이라 잔존비율 1)"))
     # 5. 유지안 탄소: 에너지비/130원·kWh × 연면적 × N × 배출계수(전력·가스 50:50)/1000
     ef = _factor()
-    cases.append(dict(inputs=_case(**fk, opex_growth=0.0), output_key="carbon_keep", expected=14000.0 / 130 * 8100.0 * 20 * ef / 1000, rtol=0.01,
-                      how="tCO2e = (에너지비 14000원/㎡/130원·kWh) × 연면적 8100㎡ × 20년 × (0.296×전력계수+0.704×가스계수)/1000 (factors.json KR)"))
+    cases.append(dict(inputs=_case(**fk, opex_growth=0.0), output_key="carbon_keep", expected=14000.0 / 130 * 10020.0 * 20 * ef / 1000, rtol=0.01,
+                      how="tCO2e = (에너지비 14000원/㎡/130원·kWh) × 연면적 10020㎡ × 20년 × (0.296×전력계수+0.704×가스계수)/1000 (factors.json KR)"))
     # 6. 재건축 3안 탄소: (철거 40 × 연면적 + 신축 500 × 신축연면적)/1000 + 운영(에너지 ×0.7, 준공 4년 후 16년)
-    new_gfa = 8100.0 * 1.5
-    rb = (40 * 8100.0 + 500 * new_gfa) / 1000 + 14000.0 / 130 * 0.7 * new_gfa * 16 * ef / 1000
+    new_gfa = 10020.0 * 1.5
+    rb = (40 * 10020.0 + 500 * new_gfa) / 1000 + 14000.0 / 130 * 0.7 * new_gfa * 16 * ef / 1000
     cases.append(dict(inputs=_case(**fk, opex_growth=0.0, rebuild_years=4.0), output_key="carbon_rebuild", expected=rb, rtol=0.01,
-                      how="내재탄소 (40×8100 + 500×12150)/1000 + 운영탄소 14000/130×0.7×12150×(20−4)년×ef/1000"))
+                      how="내재탄소 (40×8100 + 500×15030)/1000 + 운영탄소 14000/130×0.7×15030×(20−4)년×ef/1000"))
     # 7~8. 분담금·비례율: 1000세대·59㎡, 용적률 200→300, 공사비 900만원/평, 기타 25%, 일반분양 3200만원/평, 종전평가 10억
     hand = _rebuild_hand(1000, 59.0, 200.0, 300.0, 900.0, 25.0, 3200.0)
     contrib = (hand["cost"] - hand["general"]) / 1000
