@@ -348,7 +348,7 @@ def test_ui_apptest_combinations():
 
 
 REFERENCE_ONLY = {"retrieved", "note", "shrink_note", "min_base_note", "ols_trim_note", "months_note", "sources", "post_heat",
-                  "mix_clip_note", "validation_note", "district_note", "_meta"}
+                  "mix_clip_note", "validation_note", "district_note", "_meta", "source"}
 
 
 def _leaf_keys(d, out=None):
@@ -375,7 +375,7 @@ def test_json_keys_used_and_no_hardcoded_duplicates():
     assert d["validation"]["min_area_per_household_m2"] == 40 and d["validation"]["mape_floor_won_m2"] == 20
     # JSON 노트의 숫자와 값이 일치
     e = d["engineering"]
-    assert (e["heating_reduction"]["1990s"], e["heating_reduction"]["pre1990"], e["heating_reduction"]["2000s"]) == (0.30, 0.40, 0.15)
+    assert (e["heating_reduction"]["1990s"], e["heating_reduction"]["pre1990"], e["heating_reduction"]["2000s"]) == (0.36, 0.39, 0.15)  # v4.7: 2016 KIEAE 논문 도출값
 
 
 def test_unstable_item_factor_guard_uses_robust_level():
@@ -408,7 +408,8 @@ def test_individual_heating_base_is_robust_and_not_double_counted():
         assert on["annual"]["난방"] <= cen and on["annual"]["난방"] <= dis * 1.15 + 1e-9, (g, on["annual"]["난방"], cen, dis)
         # 개별 합 = 소액 공용 난방 + 보정(같은 연대 지역난방 난방 x 비율) 뿐
         d_only = m.predict(g, 1988, "district")["annual"]["난방"]
-        assert abs(on["annual"]["난방"] - m.predict(g, 1988, "individual", indiv_corr=False)["annual"]["난방"] - d_only) < 1e-6
+        rt = re_.defaults()["individual_correction"]["ratio"]  # v4.7: 기본 비율 0.94(이전 1.0)
+        assert abs(on["annual"]["난방"] - m.predict(g, 1988, "individual", indiv_corr=False)["annual"]["난방"] - d_only * rt) < 1e-6
 
 
 def test_numerical_stability_guards():
@@ -559,6 +560,62 @@ def test_property_fuzz_region_and_ols():
         assert np.isfinite(o1) and o1 > 0
         y, hh_ = rng.randint(1960, 2025), rng.choice(re_.HEATS)
         assert m.ols_total(gu, y, hh_, area * 2) < m.ols_total(gu, y, hh_, area)  # 규모 효과(log 면적 계수 < 0)
+
+
+def test_v47_sourced_defaults():
+    """v4.7: 개별난방 보정 비율·지역난방 단가는 출처 있는 값(손계산으로 재현), 출처 없는 값은 예시값 표기."""
+    d = re_.defaults()
+    ic = d["individual_correction"]
+    assert abs(ic["ratio"] - 725340 / 771960) < 0.001 and "todayenergy.kr" in ic["source"]  # 도시가스협회 2014 표본
+    assert abs(d["unit_prices_won_per_kwh"]["district_heat"] - 112.32 / 1.163) < 0.05      # KDHC (96.58을 96.6으로 반올림) 112.32원/Mcal
+    # 단가 변화가 CO2 환산에 그대로 반영: 지역난방 kWh = 비용 / 단가
+    r = re_.rebuild_savings("노원구", 1988, "individual", "district", 1000, 59.0)
+    co2 = re_.co2_kg_per_m2(r["after"]["annual"], "district")
+    assert abs(co2["열kWh"] - r["after"]["annual"]["열에너지"] / (d["unit_prices_won_per_kwh"]["district_heat"])) < 0.01
+    # 단가·할인율·저감률·예시 단지: 출처 값에서 손계산으로 재현
+    p = d["unit_prices_won_per_kwh"]
+    assert abs(p["gas"] - 22.5268 * 3.6) < 0.05 and p["electricity"] == 159.0
+    assert abs(d["economics"]["discount"] - (1.045 * 1.02 - 1)) < 5e-5 and d["economics"]["energy_escalation"] == 0.02
+    e = d["engineering"]["heating_reduction"]
+    assert abs(e["1990s"] - ((1 - 66.77 / 107.18) + (1 - 80.45 / 121.27)) / 2) < 0.005       # 지역난방·도시가스 평균
+    assert abs(e["2000s"] - ((1 - 66.77 / 78.505) + (1 - 80.45 / 94.8)) / 2) < 0.005
+    assert abs(e["pre1990"] - (1 - 80.45 / 132.22)) < 0.005 and e["2010+"] == 0.0
+    # 화면 첫 값의 구·준공연도·난방방식은 K-apt 단지 목록의 실제 단지(A13971501 상계미도)와 일치, 규모(1,000세대·59㎡)와 재건축 후 난방은 시나리오 예시값
+    di, df = d["defaults_input"], re_.load_df()
+    row = df[(df.row_type == "complex_month_total_only") & (df.complex_id == "A13971501")].iloc[0]
+    assert row.gu == di["gu"] and int(row.approval_year) == di["year"] and row.heating_type == di["heat"]
+    assert (di["households"], di["unit_area"], di["post_heat"]) == (1000, 59.0, "district")
+    assert re_.default_post_heat(di["gu"]) == di["post_heat"]
+    # 근거 없는 값이 든 구역(원본 JSON)의 노트는 '예시값'을 밝히고, 출처 있는 구역은 source 를 가진다
+    import json
+    raw = json.load(open(os.path.join(re_.db.DATA_DIR, "rebuild_energy_defaults.json"), encoding="utf-8"))
+    for sec in ("model", "validation", "individual_base", "economics__years", "engineering__hot_water", "defaults_input__scale"):
+        notes = " ".join(str(v) for k, v in raw[sec].items() if k.endswith("note"))
+        assert "예시값" in notes, sec
+    for sec in ("model__shrink", "individual_correction", "unit_prices_won_per_kwh", "engineering", "economics", "defaults_input"):
+        assert "source" in raw[sec] and "예시값" not in raw[sec]["source"], sec
+    assert "__" not in "".join(re_.defaults())  # 합쳐서 읽는다
+    assert re_.defaults()["model"]["shrink_k"] == 15 and re_.defaults()["economics"]["years"] == 30
+    assert re_.defaults()["engineering"]["hot_water_reduction"]["pre1990"] == 0.15
+
+
+def test_reliability_hooks_match_page_core():
+    """v4.7: 신뢰성 hooks.run 이 화면과 같은 코어 함수의 머리말 숫자를 돌려준다(기본 입력)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tests", "reliability"))
+    import hooks_rebuild_energy as h
+    out = h.run(h.default_inputs())
+    i = h.default_inputs()
+    r = re_.rebuild_savings(i["gu"], i["year"], i["heat"], i["post_heat"], i["households"], i["unit_area"], i["discount"],
+                            None, i["escalation"], i["corr"], i["ratio"])
+    assert len(out) >= 8 and abs(out["pv_data_total_won"] - r["pv_data"]["합계"]) < 1e-3
+    assert abs(out["co2_reduction_t_yr"] - r["co2_reduction_t_complex"]) < 1e-9
+    assert abs(out["annuity"] - r["annuity"]) < 1e-12
+    for bad in h.invalid_inputs():
+        try:
+            h.run(bad)
+            raise AssertionError(bad)
+        except ValueError:
+            pass
 
 
 def test_doc_matches_code_and_defaults():

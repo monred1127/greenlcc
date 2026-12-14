@@ -1,4 +1,4 @@
-"""에너지비용 충격·연료전환 LCC (core/fuelswitch.py) 검증: COP 에너지 손계산, 교체 포함 NPV, 손익분기, 냉매 누설 탄소, 시나리오 배수.
+﻿"""에너지비용 충격·연료전환 LCC (core/fuelswitch.py) 검증: COP 에너지 손계산, 교체 포함 NPV, 손익분기, 냉매 누설 탄소, 시나리오 배수.
 실행: .venv\\Scripts\\python.exe tests\\test_fuelswitch.py
 """
 import math
@@ -15,6 +15,7 @@ def base():
     p = fs.default_inputs()
     p["area"] = 100.0
     p["loads"] = {"heat": 50.0, "cool": 10.0, "dhw": 20.0}
+    p["discount"] = 0.04   # v4.7: 기본 할인율이 6.59%로 바뀌었으나 기존 손계산 시험은 4%로 고정
     p["peak_w_m2"] = 50.0  # 5 kW
     # v4.4: 기존 검증(손계산)은 '단일 평균 단가 + 계절 COP' 모드에서 그대로 유지한다. (실요금·월별 COP는 아래 신규 테스트에서 검증)
     p["price_mode"], p["cop_mode"], p["facility_won_per_kw"] = "flat", "seasonal", 0.0
@@ -25,6 +26,8 @@ def base():
 def tar():
     """v4.4 실요금·월별 COP 모드(기본값) 입력. 공동주택 1000㎡."""
     p = fs.default_inputs()
+    p["loads"] = {"heat": 50.0, "cool": 15.0, "dhw": 20.0}   # v4.7: 기본 부하·할인율이 문헌값으로 바뀌었으나 기존 손계산 시험은 v4.6 값으로 고정
+    p["discount"] = 0.04
     return p
 
 
@@ -146,7 +149,7 @@ def test_run_all_ranking_and_csv_rows():
 
 def test_emission_factors_from_factors_json():
     ef = fs.emission_factors()
-    assert 0.3 < ef["elec"] < 0.6 and abs(ef["gas"] - 0.202) < 1e-9
+    assert 0.3 < ef["elec"] < 0.6 and abs(ef["gas"] - 0.202 * 39.4 / 43.6) < 1e-9   # v4.7: LHV 배출계수를 총발열량 kWh 기준으로 환산(도시가스 43.6/39.4 MJ/N㎥)
 
 
 # ----------------------------------------------------------------- v4.4 신규 계산 검증
@@ -977,10 +980,67 @@ def test_v46_r11_property_fuzz_second_seed():
     _fuzz_run(7, 240)
 
 
+def test_v47_validate_tariff_and_economics_inputs():
+    """v4.7: 비유한·음수 요금/보조금/시설부담금/탄소가격, -100% 미만 상승률은 조용한 NaN 대신 ValueError."""
+    def mod(**kw):
+        p = tar()
+        p.update(kw)
+        return p
+    for kw in ({"non_hvac_kwh_hh_month": float("nan")}, {"gross_area_per_hh": float("inf")}, {"facility_won_per_kw": -1.0},
+               {"subsidy_pct": float("nan")}, {"subsidy_won": -5.0}, {"infl": -1e10}, {"energy_esc": float("-inf")},
+               {"carbon_esc": -2.0}, {"carbon_price": -1.0}):
+        assert _raises(ValueError, lambda kw=kw: fs.evaluate(mod(**kw), "ehp", NORMAL)), kw
+    q = mod(price_mode="flat")
+    q["prices"] = {"gas": float("nan"), "elec": 150.0, "district": 110.0}
+    assert _raises(ValueError, lambda: fs.evaluate(q, "ehp", NORMAL))
+    q["prices"] = {"gas": 89.2, "elec": -1.0, "district": 110.0}
+    assert _raises(ValueError, lambda: fs.evaluate(q, "ehp", NORMAL))
+    assert math.isfinite(fs.evaluate(mod(energy_esc=-1.0, infl=-1.0), "ehp", NORMAL)["lcc"])      # 경계(-100%)는 허용(기존 동작 유지)
+
+
+def test_v47_emission_fallback_structure_and_value():
+    """배출계수 예비값 JSON: district 는 {value, note} 로 분리(출처 있는 elec·gas 와 구분)하고 core 가 value 를 읽는다."""
+    d = fs._D()["emission_fallback"]
+    assert d["district"]["value"] == 0.15 and "예시값" in d["district"]["note"]
+    assert abs(d["gas"] - 56.1 * 3.6 / 1000.0) < 1e-3          # IPCC 2006 56,100 kg/TJ x 3.6 MJ/kWh = 0.2020
+    ef = fs.emission_factors()
+    assert all(isinstance(v, float) and v > 0 for v in ef.values())
+
+
+def test_v47_sourced_defaults_load_discount_and_hhv_emission():
+    """v4.7 문헌 기반 기본값: 공동주택 난방+급탕 85.0(대전 지역난방 공급면적 기준 2010-12 평균), 명목 할인율=(1+4.5%)(1+2%)-1, 가스 배출계수는 총발열량 kWh 기준."""
+    D = fs.defaults()
+    a = D["building_types"]["apartment"]
+    assert abs(a["heat"] + a["dhw"] - (84.2 + 83.9 + 86.4) / 3) < 0.2
+    assert abs(D["economics"]["discount"] - (1.045 * 1.02 - 1)) < 5e-5 and D["economics"]["infl"] == 0.02
+    hv = fs.v44()["gas"]["heating_value"]
+    ratio = hv["ncv_mj_per_nm3"] / hv["gcv_mj_per_nm3"]
+    assert 0.89 < ratio < 0.92 and abs(fs.emission_factors()["gas"] - 0.202 * ratio) < 1e-9
+    r = fs.evaluate(tar(), "gas_boiler", NORMAL, "current")
+    assert abs(r["op_carbon_t"] - (r["energy_kwh"]["gas"] * 0.202 * ratio + r["energy_kwh"]["elec"] * fs.emission_factors()["elec"]) / 1000.0) < 1e-9
+
+
+def test_v47_reliability_hook_matches_page_pipeline():
+    """신뢰성 훅 run()이 core 파이프라인과 같은 수치를 내고, 기본 입력이 화면 기본값(평시 현재설비 연 운영비)과 일치."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tests", "reliability"))
+    import hooks_fuelswitch as h
+    out = h.run(h.default_inputs())
+    assert len(out) >= 5 and all(math.isfinite(v) for v in out.values())
+    rows = fs.run_all(fs.default_inputs())
+    cur = next(r for r in rows if r["scenario_id"] == "normal" and r["role"] == "current")
+    assert abs(out["current_annual_cost_won"] - cur["annual_cost"]) <= 1e-6 * cur["annual_cost"]
+    for c in h.oracle_cases():
+        e, m = c["expected"], h.run(c["inputs"])[c["output_key"]]
+        assert abs(m - e) <= 0.01 * abs(e), (c["output_key"], m, e)
+    assert _raises(ValueError, lambda: h.run({**h.default_inputs(), "area": float("nan")}))
+
+
 if __name__ == "__main__":
-    fns = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    fns =[(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for k, v in fns:
         v()
         print("OK ", k)
     print(f"OK: {len(fns)} tests passed")
+
+
 

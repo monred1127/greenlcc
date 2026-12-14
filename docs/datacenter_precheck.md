@@ -6,7 +6,7 @@
 - `app/core/datacenter.py` 계산 (Streamlit 의존 없음)
 - `app/data/datacenter_defaults.json` 편집 가능한 예시 기본값(각 항목에 note/source)
 - `app/ui_datacenter.py` `page_datacenter(inp=None)`
-- `tests/test_datacenter.py` 검증 30건 (실행: `.venv\Scripts\python.exe tests\test_datacenter.py`)
+- `tests/test_datacenter.py` 검증 31건 (실행: `.venv\Scripts\python.exe tests\test_datacenter.py`)
 
 ## 주요 산식
 - 외기냉방 비율 f: (v4.4) EPW 시간별 건구(또는 습구)온도가 방식별 기준 이하인 시간 ÷ 8760. EPW 없을 때만 월평균 외기온 + 정규분포(σ=5℃) 근사
@@ -67,7 +67,7 @@
 | 9 | 문서↔코드 | 28/28 | 1 |
 | 10 | 속성 퍼즈(seed 20261214/7/11, 320건) | 30/30 | 1 |
 | 11 | 새 seed 퍼즈(4242, 냉각·전원 표까지 무작위 300건) | 30/30 | 0 (종료) |
-| 최종 | 전체 | 30/30 | 15건 수정 |
+| 최종 | 전체 | 31/31 | 15건 수정 |
 
 수정(기본 입력 결과 변화 여부)
 1. R1 단일단가 모드 월별 전기요금이 1000배 작게(÷1e11) 계산되던 단위 오류 → ÷1e8, 월 합 = 연 전기료. 기본(한전 요금표) 결과 불변.
@@ -97,3 +97,47 @@
 
 ### v4.5 검토(요약)
 3라운드, 테스트 16→19건, 발견 5건: 불확실성 범위가 사용자 입력을 포함하지 않던 문제, 단일단가 모드의 요금 배율 죽은 입력, 습구온도 적용 영역 밖 처리, 냉각방식 표 빈칸 None, `use_container_width` 교체. 효율: `rate_hourly` 요금 배열 캐시(run_all 38ms → 5.4ms). 확인만 한 항목: 요일·휴일 규칙은 tariff.py와 일치, 계약전력은 설계 IT×최대 PUE 가정, 점검표 설비 MW는 연평균 PUE 기준.
+
+## v4.7 신뢰성 테스트
+채점기 `tools/reliability_score.py datacenter`, hooks `tests/reliability/hooks_datacenter.py`. 기준선 25.6점 → **88.7점**(목표 96점 미달, 아래 사유). 테스트 31건.
+
+| 항목 | 점수/만점 | 비고 |
+|---|---|---|
+| A 단위 테스트 | 15/15 | 31건 |
+| B 무작위 강건성 | 15/15 | 300/300, 입력 키 29/29 변동 |
+| C 잘못된 입력 | 5/5 | 63/63 (자체 사례 9건) |
+| D 결정성 | 5/5 | |
+| E 독립 손계산 | 10/10 | 10건(PUE, TUE, 전력량, 전기료, 탄소, 물, 총비용, 설비투자, 폐열 세대수, 지연비용) |
+| F 외부 대조 | 16/20 | 10건 중 8건이 허용오차(30%) 이내 |
+| G 기본값 출처 | 7.7/15 | JSON 숫자 약 절반만 출처 표기 |
+| H 화면 | 10/10 | 기본 + 조합 7개 |
+| I 설명서 | 5/5 | |
+
+### 외부 대조(실패 포함 전부 기록)
+| 대조 | 공표값 | 모델 | 오차 | 출처 |
+|---|---|---|---|---|
+| 한전 산업용 2025 평균 판매단가(원/kWh) | 181.9 | 184.9 (공랭, 고압B 선택Ⅱ 추정단가) | 2% | https://www.hankyung.com/article/2026022675027 |
+| Uptime 2025 전 세계 평균 PUE (기본값 근거와 같은 조사라 독립 아님) | 1.54 | 1.48 (공랭) | 4% | https://intelligence.uptimeinstitute.com/resource/uptime-institute-global-data-center-survey-2025 |
+| 국내 평균 PUE 약 1.8 (업계 자료, 연도 미상) | 1.8 | 1.48 | 18% | https://www.lg.co.kr/media/release/3840 |
+| Google 2024 전 세계 평균 PUE | 1.09 | 1.149 (DLC 증발식, 서울 기상) | 5% | https://www.datacenters.google/efficiency |
+| 네이버 각 춘천 PUE | 1.12 | 1.355 (공랭+외기냉방, 서울 기상) | 21% | https://navercorp.com/en/service/datacenterGak |
+| Microsoft 평균 WUE 0.27 L/kWh (2025) vs DLC 증발식 | 0.27 | 2.0 | 641% (실패) | https://blogs.microsoft.com/?p=52563006 |
+| Equinix 2024 증발식 시설 WUE (공랭+외기냉방+수냉 칠러에 대응) | 1.55 | 1.3 | 16% | https://www.equinix.com/resources/data-sheets/sustainability-data-summary |
+| Microsoft 평균 WUE 0.27 L/kWh vs DLC 건식 | 0.27 | 0.05 | 81% (실패) | https://blogs.microsoft.com/?p=52563006 |
+| 공랭 냉각 설비투자(백만 달러/IT MW): 총 건설비 12.08 × 냉각 20%(15~25%) (파생 관측값) | 2.42 | 1.75 | 28% | https://www.truelook.com/blog/data-center-construction-costs ; https://terrapincg.com/news/average-cost-to-build-a-data-center-in-the-usa |
+| 액침 1MW 블록 2.5~3.5(중간 3.0) (기본값 근거와 같은 출처, 독립 아님) | 3.0 | 3.50 | 17% | https://terrapincg.com/news/average-cost-to-build-a-data-center-in-the-usa |
+
+Microsoft 평균은 대규모 사업자 전체 평균(외기·단열 증발 혼합)이라 어느 한 냉각방식과 일치하지 않는다. 두 대조 모두 실패로 남긴다. Equinix 대조는 모델 WUE 가 LBNL 시뮬레이션 판독값이라 다른 출처(운영 실적)와의 대조다. 허용오차 30%는 넓어 PUE 대조 통과는 약한 증거다.
+
+### v4.7 기본값 변경(출처 값으로 교체)
+- WUE: LBNL 2024 United States Data Center Energy Usage Report 그림 4.4(사이트 WUE 시뮬레이션, 판독 오차 약 ±0.2 L/kWh, 미국 기후) https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf. 공랭(수냉 칠러) 1.8 → 2.9, 공랭+외기냉방 1.5 → 1.3, DLC 건식 0.8 → 0.05, DLC 증발식 1.2 → 2.0, 액침 0.3 → 0.05(액침 전용 값은 없어 건식 액체냉각 판독값 준용).
+- 설비투자(냉각 시스템만, IT 부하 MW당): Terrapin 2026-11-19 https://terrapincg.com/news/liquid-cooling-vs-air-cooling-data-center-cost-2026 은 IT MW 기준이고 냉각 시스템만(열배출·펌프·배관·CDU 또는 공조기·제어·설치 포함, 건물·전기 배전·서버 콜드플레이트 제외)이다. 범위: 공랭 1.5~2.0, 직접 액체냉각(단상) 3.0~5.2, 단상 액침 3.5~6.0 백만 달러/MW. 같은 회사의 다른 자료 https://terrapincg.com/news/average-cost-to-build-a-data-center-in-the-usa (2026-08)는 총 건설비 10~13백만 달러/IT MW 중 냉각 15~25%(= 1.5~3.25), 액침 1MW 블록 2.5~3.5(공랭 냉각의 약 2배)라고 한다. 공랭은 두 범위가 겹쳐 중간값 1.75, 액체냉각은 첫 자료 범위가 지나치게 높다는 우려(전체 시설 중 냉각 비중과 비교)에 따라 두 자료가 겹치는 하한을 택했다: DLC 3.0, 액침 3.5. 환율 2025 평균 1,422.16원/달러(뉴시스 https://www.newsis.com/view/NISX20251231_0003461119). 공랭 12.0 → 24.9, 외기냉방 13.5 → 24.9(추가 설비 비용 출처 없음), DLC 16.0·증발식 16.5 → 42.7, 액침 22.0 → 49.8 억원/MW. Schneider Electric WP282(10kW/랙 2MW, 공랭 7.02 vs 액침 6.98 달러/W)는 총 건설비가 비슷하다는 정도의 정성 근거이며 냉각 시스템 단가는 확인하지 못했다(원문 접속 403). 두 Terrapin 자료는 같은 회사라 독립 교차검증은 아니다(T&T $12.08/W는 TrueLook 인용으로 확인).
+- 월평균 외기온(EPW 없을 때의 대체표): 내장 EPW(TMYx 2011-2025) 월평균의 관측소 평균으로 교체(수도권 5곳, 비수도권 5곳).
+- 구조: JSON 의 냉각방식을 `sourced`(출처 값)와 `assumed`(예시값)로 나눴고 `defaults()`가 예전의 평평한 구조로 합쳐 준다(테스트로 고정).
+- 기본 입력 결과 변화(20MW, 가동률 70%, 서울, 랙 80kW → 추천 DLC 증발식): 물 147,168 → 245,280 m3/년, 설비투자 330 → 854억원, 연 총비용 297.0 → 351.0억원, 전기료·탄소·PUE 불변. 방식별 순위는 DLC 증발식 < DLC < 액침 순 그대로(공랭류는 랙 범위 밖).
+
+### 고압B 선택Ⅱ 전력량요금
+공식 2026-04-16 개편 후 단가표를 찾지 못했다(한전 사이버지점 표는 2023-05-16 시행 구판이며 열 순서가 깨져 해석 불가, home.kepco.co.kr 접속 실패, ECOK 정리표에는 고압B 전력량요금 없음, 2026-03-13 한전 보도자료는 인하·인상폭만 제시). 추정값을 유지하고 화면 경고도 그대로 둔다. JSON 에서도 이 전력량요금 숫자는 출처 있는 값으로 세지 않도록 예시값(추정)으로 표시했다.
+
+### 아직 예시값(출처 미확인)
+방식별 외기냉방 기준온도·cool_econ(공랭+외기냉방)·cool_design(증발식 DLC), DLC·액침 서버 팬 비중·폐열 회수율, 랙 범위, 바닥하중, 전원안 단가·납기, 점검표 배점·구간, 월 손실 마진, 세대 난방량, UPS·배전 손실 0.08, 할인율·내용연수, 불확실성 범위, 고압B 선택Ⅱ 전력량요금(추정). G 점수가 낮은 이유다. 한국 계통 접속 대기 기간은 수도권 신규 데이터센터 601곳 중 40곳(6.7%)만 적기 공급 가능하다는 산업통상부 자료(https://www.motir.go.kr)가 정성적 근거일 뿐 '5년/3년'을 직접 뒷받침하는 공표 수치는 찾지 못했다.

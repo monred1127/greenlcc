@@ -28,8 +28,34 @@ HOURS = 8760.0
 MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 
+def _flatten(d):
+    """JSON 은 출처가 있는 값('sourced')과 예시값('assumed')을 나눠 적는다. 코드는 예전과 같은 평평한 구조로 읽는다:
+    cooling_options[i] = id·name·econ_basis + sourced + assumed (두 source 문구는 'source' 하나로 합침),
+    general.sourced 는 general 로, climate.monthly_mean.values 는 climate.monthly_mean_c 로 올린다."""
+    for o in d.get("cooling_options", []):
+        srcs = []
+        for grp in ("sourced", "assumed"):
+            g = o.pop(grp, None) or {}
+            s = g.pop("source", None)
+            if s:
+                srcs.append(s)
+            o.update(g)
+        if srcs:
+            o["source"] = " / ".join(srcs)
+    gs = d["general"].pop("sourced", None)
+    if gs:
+        gs.pop("source", None)
+        d["general"].update(gs)
+    cl = d["climate"]
+    mm = cl.pop("monthly_mean", None)
+    if mm:
+        cl["monthly_mean_c"] = mm["values"]
+        cl["monthly_mean_source"] = mm["source"]
+    return d
+
+
 def defaults():
-    return db.load("datacenter_defaults.json")
+    return _flatten(db.load("datacenter_defaults.json"))
 
 
 def grid_factor_info():

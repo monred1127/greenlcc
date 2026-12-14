@@ -7,8 +7,8 @@
     "note": "화면·default_inputs 의 시작값(연면적 ㎡, 현재설비, 후보 목록, 사용자 정의 시나리오 변화율 %). 코드에 따로 적어 두지 않고 여기서만 읽습니다."
   },
   "building_types": {
-    "apartment": {"label": "공동주택 세대", "heat": 50.0, "cool": 15.0, "dhw": 20.0, "peak_w_m2": 60.0,
-                  "note": "예시값(kWh_th/㎡·yr): 에너지공단·국토부 공동주택 에너지 사용 통계 수준을 참고한 가정치. 단지 실측 또는 EnergyPlus 결과로 교체"},
+    "apartment": {"label": "공동주택 세대", "heat": 60.7, "cool": 15.0, "dhw": 24.3, "peak_w_m2": 60.0,
+                  "note": "v4.7: 난방+급탕 합계 85.0 kWh_th/㎡·yr = 대전 지역난방 공동주택 31개 단지 열사용량(난방+급탕) 공급면적 기준 2010-2012년 84.2/83.9/86.4 kWh/㎡·a의 평균(이 연면적 입력을 공급면적으로 해석; 전용면적 기준은 약 20% 높음). 출처: Lee WJ 외, 설비공학논문집 26(8):388-393 (2014), doi:10.6110/KJACR.2014.26.8.388. 난방·급탕 배분(5:2)은 기존 기본값 비율을 유지한 가정이며 냉방 15와 피크 60은 예시값. 2010-12년 지역난방 단지 실측이므로 신축 고단열·개별난방 단지와는 다를 수 있음"},
     "office": {"label": "업무시설", "heat": 35.0, "cool": 35.0, "dhw": 5.0, "peak_w_m2": 70.0,
                "note": "예시값: 건축물 에너지소비량 통계 수준 가정치. 실측으로 교체"},
     "school": {"label": "학교", "heat": 40.0, "cool": 15.0, "dhw": 3.0, "peak_w_m2": 60.0,
@@ -17,12 +17,16 @@
                "note": "예시값: 가정치. 실측으로 교체"}
   },
   "prices": {
-    "gas": {"label": "도시가스", "won_per_kwh": 89.2, "note": "예시(단일 평균 단가 모드): 서울 주택용 22.5268원/MJ × 3.6 MJ/kWh × 부가세 1.1 = 89.2원/kWh (실요금 모드와 같은 단가, 기본요금 제외). 공급사 최신 단가로 교체"},
+    "gas": {"label": "도시가스", "won_per_kwh": 89.2,
+            "source": "서울도시가스 가스요금표 주택용 22.5268원/MJ x 3.6 MJ/kWh x 부가세 1.1, https://www.seoulgas.co.kr/mobile/payment/gasPayTable (2026-12-12 조회, 시행일 재확인 필요)",
+            "note": "예시(단일 평균 단가 모드): 서울 주택용 22.5268원/MJ × 3.6 MJ/kWh × 부가세 1.1 = 89.2원/kWh (실요금 모드와 같은 단가, 기본요금 제외). 공급사 최신 단가로 교체"},
     "elec": {"label": "전기", "won_per_kwh": 150.0, "note": "예시: 전기 평균 단가 약 150원/kWh(한전 요금표 평균 가정). 누진·계시별 요금은 tariff 모듈로 별도 계산"},
     "district": {"label": "지역난방", "won_per_kwh": 110.0, "note": "예시: 지역난방 열요금 약 110원/kWh_th(한국지역난방공사 요금표 수준 가정)"}
   },
   "emission_fallback": {
-    "elec": 0.4173, "gas": 0.202, "district": 0.15,
+    "elec": 0.4173, "gas": 0.202,
+    "source": "elec: 국가 전력배출계수 0.4173 tCO2eq/MWh (2023년 확정, 2025-12 공표; 온실가스종합정보센터·국가 온실가스 통계 관리위원회, docs/fuelswitch_lcc.md 출처 절 및 factors.json 기재). gas: IPCC 2006 Guidelines Vol.2 Ch.2 천연가스 기본 배출계수 56,100 kgCO2/TJ(순발열량 기준) x 3.6 MJ/kWh = 0.2020 kgCO2/kWh_LHV",
+    "district": {"value": 0.15, "note": "예시값(출처 미확인): factors.json(KR) district_heat 값과 같게 둔 예비값"},
     "note": "app/data/factors.json(KR)이 있으면 그 값을 우선 사용합니다. 없을 때의 예비값(kgCO2e/kWh)."
   },
   "scenarios": [
@@ -34,9 +38,9 @@
      "note": "냉방부하 +30%(요청 사양), 가격은 평시"}
   ],
   "economics": {
-    "years": 20, "discount": 0.04, "infl": 0.02, "energy_esc": 0.03,
+    "years": 20, "discount": 0.0659, "infl": 0.02, "energy_esc": 0.03,
     "carbon_price": 15000.0, "carbon_esc": 0.03, "current_remaining_life": 8,
-    "note": "예시: 명목 할인율 4%, 물가 2%, 에너지가격 상승률 3%/년, 탄소가격 1.5만원/tCO2e(배출권 거래가격 수준의 가정치, 상승률 3%)"
+    "note": "v4.7: 명목 할인율 6.59% = (1+실질 사회적 할인율 4.5%)x(1+물가 2%)-1. 실질 4.5%는 기획재정부 예비타당성조사 사회적 할인율(2017-08 개편 5.5%->4.5%, https://mobile.newsis.com/view/NISX20170811_0000065386, 공공사업용이며 민간 소유자의 자본비용과 다를 수 있음), 물가 2%는 한국은행 물가안정목표(2019년 이후 2%, https://www.bok.or.kr/portal/main/contents.do?menuNo=200291). 이전 기본 명목 4%(실질 약 2%)는 예시였음. 나머지(분석기간·잔여수명·에너지가격 상승률·탄소가격·탄소가격 상승률)는 예시값(출처 미확인): 에너지가격 상승률 3%/년, 탄소가격 1.5만원/tCO2e(배출권 거래가격 수준의 가정치, 상승률 3%)"
   },
   "systems": [
     {"id": "gas_boiler", "name": "가스보일러(콘덴싱)+에어컨",
@@ -45,7 +49,7 @@
      "capex_per_kw": 800000.0, "life": 15, "maint_pct": 2.0,
      "refrigerant": "R32", "charge_kg_per_kw": 0.25, "gwp": 675.0, "leak_pct": 2.0,
      "subsidy_eligible": false,
-     "note": "예시: 보일러 효율 0.92. 가스 요금이 총발열량(HHV) 기준 MJ 단가이므로 효율도 HHV 기준으로 해석됩니다(저위발열량 기준 0.92라면 HHV 약 0.83 상당이라 이 예시는 가스에 유리한 쪽). 냉방은 별도 룸에어컨(전기 COP 3.5) 포함, capex는 난방·냉방·급탕 일체 가정. 냉매 GWP는 화면의 GWP 기준(AR4/5/6)에 따라 prices_v44.json 표 값으로 덮어씀(이 파일의 gwp 는 AR4)"},
+     "note": "예시: 보일러 효율 0.92. 가스 요금과 효율관리기자재 운용규정의 가정용가스보일러 난방열효율(1등급 R 91% 이상, 콘덴싱 전부하 상한 91%·부분부하 97%)이 모두 총발열량(HHV) 기준이므로 0.92는 환산 없이 HHV 효율로 쓴다(산업통상자원부 고시 효율관리기자재 운용규정 별표 \"단위: 총발열량 기준 난방열효율\", 2017-206호·2023 개정안 확인). 냉방은 별도 룸에어컨(전기 COP 3.5) 포함, capex는 난방·냉방·급탕 일체 가정. 냉매 GWP는 화면의 GWP 기준(AR4/5/6)에 따라 prices_v44.json 표 값으로 덮어씀(이 파일의 gwp 는 AR4)"},
     {"id": "district_heat", "name": "지역난방+에어컨",
      "heat_fuel": "district", "heat_eff": 0.95, "hybrid_fuel": "elec", "hybrid_eff": 3.0, "hybrid_share": 0.0,
      "dhw_fuel": "district", "dhw_eff": 0.95, "cool_fuel": "elec", "cool_eff": 3.5,
@@ -92,3 +96,4 @@
     "note": "손익분기 지도 격자(평시 가격 대비 변화율). 지역난방 가격은 평시로 고정"
   }
 }
+

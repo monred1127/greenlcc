@@ -738,6 +738,43 @@ def test_r9_doc_matches_code_and_json():
     for s in ("IT 설계부하 × 최대 PUE", "max(0, 확보개월 - 목표개월) × 월 손실 마진", "IT 에너지 × 회수율 × 이용률", "TUE = PUE × ITUE", "ITUE = 1/(1 - 서버 팬 비중)"):
         assert s in doc, s
 
+def test_v47_json_groups_flatten_and_pinned_defaults():
+    # v4.7: JSON 을 sourced/assumed 로 나눠 적었지만 코드가 읽는 평평한 구조와 (WUE·설비투자·월평균 외기온을 뺀) 모든 값은 v4.6 과 같다.
+    d = dc.defaults()
+    by = {o["id"]: o for o in d["cooling_options"]}
+    v46 = {  # id: (cool_design, cool_econ, econ_threshold_c, econ_basis, fan_share, min, max, heat_share, load)
+        "air_chiller": (0.40, 0.40, None, "dry", 0.10, 0.0, 30.0, 0.0, 7.5), "air_econ": (0.40, 0.12, 12.0, "dry", 0.10, 0.0, 30.0, 0.0, 7.5),
+        "dlc": (0.22, 0.06, 22.0, "dry", 0.04, 30.0, 140.0, 0.60, 12.0), "dlc_evap": (0.20, 0.06, 24.0, "wet", 0.04, 30.0, 140.0, 0.55, 12.0),
+        "immersion": (0.10, 0.05, 25.0, "dry", 0.0, 50.0, 150.0, 0.70, 16.0)}
+    assert set(by) == set(v46)
+    for i, exp in v46.items():
+        o = by[i]
+        got = (o["cool_design"], o["cool_econ"], o["econ_threshold_c"], o["econ_basis"], o["fan_share"], o["min_rack_kw"], o["max_rack_kw"], o["heat_share"], o["load_kn_m2"])
+        assert got == exp, (i, got)
+        assert "sourced" not in o and "assumed" not in o and o["source"] and "http" in o["source"], i
+    # v4.7 에서 출처 값으로 바꾼 값(LBNL 2024 그림 4.4 판독, Terrapin 2026 두 자료 교차 × 환율 1,422.16원)
+    wue = {"air_chiller": 2.9, "air_econ": 1.3, "dlc": 0.05, "dlc_evap": 2.0, "immersion": 0.05}
+    cap = {"air_chiller": 24.9, "air_econ": 24.9, "dlc": 42.7, "dlc_evap": 42.7, "immersion": 49.8}
+    for i in by:
+        assert by[i]["wue_l_kwh"] == wue[i] and by[i]["capex_eok_per_mw"] == cap[i], i
+    # 설비투자는 냉각 시스템만이므로 MW당 24.9억 = 1.75백만 달러 × 1,422.16원 (범위 중간값)
+    assert abs(1.75 * 1422.16 / 100 - 24.9) < 0.05 and abs(3.0 * 1422.16 / 100 - 42.7) < 0.05 and abs(3.5 * 1422.16 / 100 - 49.8) < 0.05
+    assert d["general"]["grid_factor_fallback"] == 0.4173 and "sourced" not in d["general"]
+    mm = d["climate"]["monthly_mean_c"]
+    assert set(mm) == {"수도권", "비수도권"} and all(len(v) == 12 for v in mm.values())
+    assert _raises(lambda: dc.run_all(base(region="source"))) and _raises(lambda: dc.run_all(base(region="values")))
+    # EPW 월평균과 JSON 값이 어긋나지 않는다(수도권 서울 EPW 와 ±1.5℃ 이내)
+    import glob
+    from core import db
+    wx = dc.get_wx(base())
+    days = dc.MONTH_DAYS
+    i0 = 0
+    for m, nd in enumerate(days):
+        seoul = float(np.mean(wx["tdb"][i0:i0 + nd * 24]))
+        assert abs(seoul - mm["수도권"][m]) < 1.5, (m, seoul, mm["수도권"][m])
+        i0 += nd * 24
+
+
 if __name__ == "__main__":
     fns = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for k, v in fns:

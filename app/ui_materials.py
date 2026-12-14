@@ -53,7 +53,7 @@ def _boq_table(d, items):
     g0 = float(d["quickfill"]["default_gfa_m2"])
     gfa = c[0].number_input("연면적(㎡)", value=g0, step=500.0, min_value=1.0, key="mat.gfa") or g0
     qf = d["quickfill"]
-    for i, k in enumerate(("apartment_rc", "office_steel")):
+    for i, k in enumerate(("apartment_rc", "office_steel", "apartment_flat")):
         qpm = ", ".join(f"{next(x['name'] for x in items if x['id'] == a)} {b:g}/㎡" for a, b in qf[k]["qty_per_m2"].items())
         if c[i + 1].button(f"{qf[k]['label']} 채우기", key=f"mat.qf{i}", help=f"예시 원단위: {qpm}"):
             st.session_state["mat.boq"] = mt.quickfill(gfa, k, d)

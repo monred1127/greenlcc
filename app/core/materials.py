@@ -23,8 +23,23 @@ import warnings
 from . import db
 
 
+def _flatten(obj):
+    """JSON 의 g_* 묶음(숫자 + 그 숫자에 공통인 'source')을 한 단계 위로 펼친다. 출처는 묶음 단위로 적고, 코드는 예전과 같은 평평한 모양을 쓴다."""
+    if isinstance(obj, list):
+        return [_flatten(v) for v in obj]
+    if not isinstance(obj, dict):
+        return obj
+    out = {}
+    for k, v in obj.items():
+        if k.startswith("g_") and isinstance(v, dict):
+            out.update({kk: _flatten(vv) for kk, vv in v.items() if kk != "source"})
+        else:
+            out[k] = _flatten(v)
+    return out
+
+
 def defaults():
-    return db.load("materials_defaults.json")
+    return _flatten(db.load("materials_defaults.json"))
 
 
 def default_inputs():
@@ -189,6 +204,35 @@ def _scalars(inp):
             min(1.0, _pos(inp.get("export_share", inp.get("import_share")), fb["export_share"])),
             min(1.0, g("free_share")), g("origin_paid"),
             g("concrete_km"), g("concrete_factor"), g("steel_km"), g("steel_factor"))
+
+
+_RANGES = {   # 화면 입력칸이 허용하는 범위(min, max); 화면 밖(스크립트·API) 입력을 엄격히 검사할 때 쓴다
+    "concrete_km": (0.0, None), "steel_km": (0.0, None), "speed_kmh": (5.0, None), "limit_min": (0.0, None),
+    "onsite_min": (0.0, None), "concrete_factor": (0.0, None), "steel_factor": (0.0, None), "kets": (0.0, None),
+    "eu_eur": (0.0, None), "fx": (1.0, None), "pass_through": (0.0, 1.0), "export_share": (0.0, 1.0),
+    "free_share": (0.0, 1.0), "origin_paid": (0.0, None),
+}
+
+
+def validate_inputs(inp):
+    """엄격 검사: 화면 입력칸 범위를 벗어나거나 NaN·inf·비수치인 값, 선택에 없는 대안 ID 면 ValueError.
+    화면(page_materials)은 입력칸이 범위를 막고 evaluate 는 잘못된 값을 기본값으로 바꿔 계속 계산하지만, 스크립트·검증용으로는 조용히 바꾸지 않고 알린다."""
+    for k, (lo, hi) in _RANGES.items():
+        if k not in inp or inp[k] is None:
+            continue
+        v = inp[k]
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            raise ValueError(f"{k}: 유한한 숫자가 아닙니다 ({v!r})")
+        if v < lo or (hi is not None and v > hi):
+            raise ValueError(f"{k}: 허용 범위 {lo}~{hi if hi is not None else '∞'} 밖입니다 ({v})")
+    for k, q in inp.get("boq", {}).items():
+        if isinstance(q, bool) or not isinstance(q, (int, float)) or not math.isfinite(q) or q < 0:
+            raise ValueError(f"boq[{k}]: 0 이상의 유한한 수량이어야 합니다 ({q!r})")
+    sel = inp.get("selection") or {}
+    for it in inp["items"]:
+        if it["id"] in sel and sel[it["id"]] not in {a["id"] for a in it["alternatives"]}:
+            raise ValueError(f"selection[{it['id']}]: 알 수 없는 대안 ID ({sel[it['id']]!r})")
+    return inp
 
 
 def scenario(inp, selection):

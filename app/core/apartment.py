@@ -23,7 +23,14 @@ PY = 3.3058  # ㎡ per 평
 @lru_cache(maxsize=None)
 def _D():
     """내부 계산용 읽기 전용 기본값(캐시, 수정 금지). 외부에는 defaults() 가 복사본을 준다."""
-    return db.load("apartment_defaults.json")
+    d = db.load("apartment_defaults.json")
+    cost = {}
+    for grp in d["repair_unit_costs"]:          # 출처별로 나눈 항목 단가(원/㎡, 2016년 가격)를 항목에 합친다
+        cost.update(grp["values"])
+    for it in d["repair_items"]:
+        it["unit_cost"] = cost[it["id"]]
+    d["limits"].update({k: v for k, v in d["limits_assumed"].items() if k != "note"})     # 법령 값(limits)과 예시값(limits_assumed)을 출처별로 나눠 두고 합쳐 쓴다
+    return d
 
 
 def defaults():
@@ -278,7 +285,7 @@ def special_far(p):
 def public_contribution_rate(p, far):
     """용적률 증가분 중 공공기여(기부채납) 비율(%). 평균 용적률 이하 구간 pc_low, 초과 구간 pc_high 로 가중."""
     far_now = p["far_now"]
-    avg = _dv(p, "far_avg", "special_act", "far_avg")
+    avg = _dv(p, "far_avg", "special_act_assumed", "far_avg")
     lo, hi = _dv(p, "pc_low", "special_act", "rate_low"), _dv(p, "pc_high", "special_act", "rate_high")
     seg_lo = max(0.0, min(far, avg) - far_now)
     seg_hi = max(0.0, far - max(avg, far_now))
@@ -288,7 +295,8 @@ def public_contribution_rate(p, far):
 def holding_relief(years):
     """1세대1주택 장기보유 감면율: JSON rechobi.holding_relief 표(보유연수 하한 → 감면율)에서 보유연수 이하의 가장 큰 구간 값."""
     best = 0.0
-    for k, v in sorted(((int(k), v) for k, v in _D()["rechobi"]["holding_relief"].items())):
+    tbl = dict(_D()["rechobi"]["holding_relief"], **_D()["rechobi_assumed"]["holding_relief_interp"])      # 법령 값 + 보간 가정(7·8년)
+    for k, v in sorted(((int(k), v) for k, v in tbl.items())):
         if years >= k:
             best = v
     return best
@@ -316,8 +324,8 @@ def rechobi(p, rb):
     r = _D()["rechobi"]
     prem = _dv(p, "premium_pct", "premium", "rebuild_pct") / 100
     start_hh = p.get("rc_start_value") or prior_value_hh(p)
-    n = min(10, _dv(p, "rc_period_years", "rechobi", "period_years"))
-    rate = _dv(p, "rc_normal_rate", "rechobi", "normal_rate")
+    n = min(10, _dv(p, "rc_period_years", "rechobi_assumed", "period_years"))
+    rate = _dv(p, "rc_normal_rate", "rechobi_assumed", "normal_rate")
     start_total = hh * start_hh
     normal = start_total * ((1 + rate) ** n - 1)
     end_total = hh * rb["member_unit_price"] * (1 + prem) + rb["general_value"]
@@ -394,7 +402,7 @@ def remodel_cost(p):
 @lru_cache(maxsize=None)
 def _carbon_factor():
     co2 = db.load("factors.json")["co2"]["KR"]
-    s = _D()["carbon"]["elec_share"]
+    s = _D()["carbon_mix"]["elec_share"]
     return s * co2["electricity"] + (1 - s) * co2["gas"]
 
 

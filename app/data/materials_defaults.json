@@ -1,125 +1,713 @@
 {
-  "_note": "저탄소 자재·CBAM 비교기 기본값 (v4.4). 각 값의 note에 출처·조회일(2026-12-12)을 적었다. '예시값(출처 미확인)'은 공개 출처를 확인하지 못한 편집용 값이다. ef_pct/cost_pct는 원단위·단가의 ± 불확실성(비율).",
-  "_sources": {
-    "kim2022": "김낙현·김광현·박원준·노승준, 「레디믹스트 콘크리트의 환경성적표지 현황 및 특성 분석」, 한국건축시공학회지 22(2), pp.137-148, 2022. https://doi.org/10.5345/JKIBC.2022.22.2.137 (환경성적표지 인증 레미콘 2019-2021 547종 평균; 환경부/KEITI 환경성적표지 DB 기반). 조회 2026-12-12",
-    "worldsteel": "worldsteel, Sustainability Indicators 2024 report (2023년 값): BF-BOF 약 2.32, scrap-EAF 약 0.70, DRI-EAF 약 1.43 tCO2/t 조강 (2025판은 EAF 0.69). https://worldsteel.org/steel-topics/sustainability/sustainability-indicators-2024-report 조회 2026-12-12 (국제 평균이며 한국 제품 EPD가 아님)",
-    "cement": "OPC 0.815 tCO2/t: 세계 평균값으로 인용한 2011 학술논문(koreascience JAKO201113253031023, 알칼리활성 콘크리트 LCA)의 본문 수치. 국가 LCI DB 값 아님. 조회 2026-12-12",
-    "ggbs": "고로슬래그미분말 0.0377 kgCO2/kg: 「고로슬래그미분말의 전과정 CO2 배출원단위 평가 및 데이터베이스 구축」, 대한건축학회 2012 춘계학술발표대회 (검색 결과 초록 기준, 원문 미확인). 조회 2026-12-12",
-    "rebar_price": "동국제강 철근(SD400) 고시가 914,000원/t (2026-08, 7주 연속 보합): 증권사 산업 리포트 2026-08-18 (https://stock.pstatic.net/stock-research/industry/61/20260818_industry_398000000.pdf) 검색 요약 기준. 조달청·한국물가정보 원자료 아님. 조회 2026-12-12",
-    "rmc_price": "수도권 레미콘 25-24-150 91,400원/㎥(2025), 2026 협상 기준 25-27-150 99,600원/㎥: 산군 블로그 '2026년 최신 전국 지역별 레미콘 1루베 가격'(2026-10-13 갱신) https://www.sankun.com/blog/detail/1224_2026-remicon-price-per-cubic-meter-by-region 2차 자료. 조회 2026-12-12",
-    "kpi": "한국물가정보 2026년 10월 가격동향: 이형철근 -1.1%, H형강 +2.3%, 레미콘·시멘트 보합, 건설자재지수 153.9 (경북매일 2026-10-21 https://kbmaeil.com/article/20261021500458). 절대단가 미제공. 조회 2026-12-12"
-  },
-  "items": [
-    {"id": "rmc24", "name": "레미콘 24MPa", "unit": "㎥", "cbam": false, "alternatives": [
-      {"id": "base", "name": "일반 레미콘(25-24-150 EPD 평균)", "kg_per_unit": 246, "unit_cost": 91400, "ef_pct": 0.20, "cost_pct": 0.05,
-       "note": "원단위: 환경성적표지 25-24-150 평균 246.24 kgCO2eq/㎥(n=139, 최소 124.97~최대 386.71; 김낙현 외 2022, 한국건축시공학회지). 단가: 수도권 25-24-150 91,400원/㎥(2025, 산군 블로그 2차자료, 2026 협상 기준은 25-27-150 99,600). 조회 2026-12-12"},
-      {"id": "slag30", "name": "고로슬래그 30% 대체", "kg_per_unit": 186, "unit_cost": 93400, "ef_pct": 0.30, "cost_pct": 0.15,
-       "note": "원단위: 평균 246과 EPD 최소값 125의 중간 보간 추정(예시값, 출처 미확인). 단가 프리미엄 +2,000원/㎥는 예시값(출처 미확인)."},
-      {"id": "slag50", "name": "고로슬래그 50% 대체(저탄소 EPD 최저)", "kg_per_unit": 125, "unit_cost": 95400, "ef_pct": 0.25, "cost_pct": 0.15,
-       "note": "원단위: 25-24-150 EPD 최소값 124.97 kgCO2eq/㎥(김낙현 외 2022; 슬래그 등 혼화재 치환율이 높은 제품으로 해석). 단가 프리미엄 +4,000원/㎥는 예시값(출처 미확인). 초기강도·양생 영향 검토 필요."},
-      {"id": "co2", "name": "CO2 주입·광물탄산화 콘크리트", "kg_per_unit": 221, "unit_cost": 97400, "ef_pct": 0.40, "cost_pct": 0.25,
-       "note": "예시값(출처 미확인): 평균 대비 -10% 가정, 프리미엄 +6,000원/㎥. 제품별 EPD 확인 필요."}
-    ]},
-    {"id": "rmc30", "name": "레미콘 30MPa", "unit": "㎥", "cbam": false, "alternatives": [
-      {"id": "base", "name": "일반 레미콘", "kg_per_unit": 300, "unit_cost": 104000, "ef_pct": 0.30, "cost_pct": 0.20,
-       "note": "예시값(출처 미확인): 25-27-150 EPD 평균 274.04(김낙현 외 2022)에서 강도 증가 추세로 외삽. 단가는 2026 수도권 25-27-150 99,600원/㎥에 강도 증분을 가정한 예시. 25-30-150 실제 EPD·단가로 교체 필요."},
-      {"id": "slag30", "name": "고로슬래그 30% 대체", "kg_per_unit": 227, "unit_cost": 106000, "ef_pct": 0.35, "cost_pct": 0.20,
-       "note": "예시값(출처 미확인): 24MPa 비율(186/246) 적용 추정. 프리미엄 +2,000원."},
-      {"id": "slag50", "name": "고로슬래그 50% 대체", "kg_per_unit": 152, "unit_cost": 108000, "ef_pct": 0.35, "cost_pct": 0.20,
-       "note": "예시값(출처 미확인): 24MPa 비율(125/246) 적용 추정. 프리미엄 +4,000원."},
-      {"id": "co2", "name": "CO2 주입·광물탄산화 콘크리트", "kg_per_unit": 270, "unit_cost": 110000, "ef_pct": 0.40, "cost_pct": 0.25,
-       "note": "예시값(출처 미확인): 기준 -10%, 프리미엄 +6,000원."}
-    ]},
-    {"id": "rmc40", "name": "레미콘 40MPa", "unit": "㎥", "cbam": false, "alternatives": [
-      {"id": "base", "name": "일반 레미콘", "kg_per_unit": 380, "unit_cost": 118000, "ef_pct": 0.30, "cost_pct": 0.20,
-       "note": "예시값(출처 미확인): 25-40-150 EPD 평균은 논문 그림에만 있어 본문 수치 미확인. 추세 외삽 추정. 단가도 예시."},
-      {"id": "slag30", "name": "고로슬래그 30% 대체", "kg_per_unit": 287, "unit_cost": 120000, "ef_pct": 0.35, "cost_pct": 0.20,
-       "note": "예시값(출처 미확인): 24MPa 비율 적용 추정."},
-      {"id": "slag50", "name": "고로슬래그 50% 대체", "kg_per_unit": 193, "unit_cost": 123000, "ef_pct": 0.35, "cost_pct": 0.20,
-       "note": "예시값(출처 미확인): 24MPa 비율 적용 추정. 고강도 적용성 검토 필요."},
-      {"id": "co2", "name": "CO2 주입·광물탄산화 콘크리트", "kg_per_unit": 342, "unit_cost": 127000, "ef_pct": 0.40, "cost_pct": 0.25,
-       "note": "예시값(출처 미확인)."}
-    ]},
-    {"id": "rebar", "name": "철근", "unit": "t", "cbam": true, "benchmark_t_per_t": 1.37, "alternatives": [
-      {"id": "bfbof", "name": "고로-전로(BF-BOF) 국제평균", "kg_per_unit": 2320, "unit_cost": 914000, "ef_pct": 0.15, "cost_pct": 0.08,
-       "note": "원단위: worldsteel 2024 지표 보고서 2023년 BF-BOF 약 2.32 tCO2/t 조강(국제 평균, 압연 제외·한국 EPD 아님). 단가: 동국제강 SD400 철근 고시가 914,000원/t(2026-08, 증권사 리포트 2차자료). 국내 철근은 대부분 전기로 생산이라 BF-BOF 철근은 가상 기준. 조회 2026-12-12"},
-      {"id": "eaf", "name": "전기로(EAF) 스크랩 국제평균", "kg_per_unit": 700, "unit_cost": 964000, "ef_pct": 0.25, "cost_pct": 0.15,
-       "note": "원단위: worldsteel 2024 보고서 2023년 scrap-EAF 약 0.70 tCO2/t(2025판 0.69). 한국 전기로 철근(현대제철·동국제강) EPD 수치는 공개 값을 찾지 못함 - KEITI 2008 개별적산 철근 0.3405 tCO2/t(2010 논문 인용, 오래됨)이 더 낮아 편차 큼. 단가 프리미엄 +50,000원/t는 예시값(출처 미확인)."},
-      {"id": "dri", "name": "수소환원(DRI-EAF, 미래)", "kg_per_unit": 400, "unit_cost": 1250000, "ef_pct": 0.50, "cost_pct": 0.30, "future": true,
-       "note": "예시값(출처 미확인): 상용 공급 전 가정. 참고로 worldsteel 2023 천연가스 DRI-EAF 평균은 약 1.43 tCO2/t."}
-    ]},
-    {"id": "section", "name": "형강(철골)", "unit": "t", "cbam": true, "benchmark_t_per_t": 1.37, "alternatives": [
-      {"id": "bfbof", "name": "고로-전로(BF-BOF) 국제평균", "kg_per_unit": 2320, "unit_cost": 1100000, "ef_pct": 0.15, "cost_pct": 0.20,
-       "note": "원단위: worldsteel 2023 BF-BOF 약 2.32 tCO2/t(철근과 동일 조강 기준 국제 평균). 단가: H형강 절대단가는 확인하지 못함(한국물가정보 2026-10 H형강 +2.3%만 확인) - 예시값(출처 미확인)."},
-      {"id": "eaf", "name": "전기로(EAF) 스크랩 국제평균", "kg_per_unit": 700, "unit_cost": 1150000, "ef_pct": 0.25, "cost_pct": 0.20,
-       "note": "원단위: worldsteel 2023 scrap-EAF 약 0.70 tCO2/t. 단가 프리미엄 +50,000원/t는 예시값(출처 미확인)."},
-      {"id": "dri", "name": "수소환원(DRI-EAF, 미래)", "kg_per_unit": 450, "unit_cost": 1450000, "ef_pct": 0.50, "cost_pct": 0.30, "future": true,
-       "note": "예시값(출처 미확인): 상용 공급 전 가정."}
-    ]},
-    {"id": "cement", "name": "시멘트(별도 구매분)", "unit": "t", "cbam": true, "benchmark_t_per_t": 0.7, "alternatives": [
-      {"id": "base", "name": "일반 포틀랜드(OPC)", "kg_per_unit": 815, "unit_cost": 90000, "ef_pct": 0.10, "cost_pct": 0.20,
-       "note": "원단위: OPC 세계 평균 0.815 tCO2/t(2011 학술논문 인용값, 국가 LCI DB 아님). 단가 90,000원/t는 예시값(출처 미확인; 한국물가정보 2026-10 시멘트 보합만 확인). 레미콘에 이미 포함된 시멘트와 중복 입력 금지."},
-      {"id": "slagcem", "name": "고로슬래그시멘트(슬래그 50% 가정)", "kg_per_unit": 426, "unit_cost": 93000, "ef_pct": 0.20, "cost_pct": 0.20,
-       "note": "산정 추정: 0.5×815 + 0.5×37.7 = 426.35 ≈ 426 kgCO2e/t (클링커 50% 감축 가정; 고로슬래그미분말 0.0377 kgCO2/kg 2012 춘계학술대회 논문 초록). 국가 LCI DB 고로슬래그시멘트 값 미확인. 단가 +3,000원/t 예시값(출처 미확인)."},
-      {"id": "scf", "name": "순환연료 대체 소성", "kg_per_unit": 760, "unit_cost": 95000, "ef_pct": 0.20, "cost_pct": 0.25,
-       "note": "예시값(출처 미확인): 열원 대체율에 따라 달라짐."}
-    ]},
-    {"id": "formwork", "name": "거푸집", "unit": "㎡", "cbam": false, "alternatives": [
-      {"id": "ply", "name": "합판 거푸집", "kg_per_unit": 8, "unit_cost": 25000, "ef_pct": 0.50, "cost_pct": 0.25,
-       "note": "예시값(출처 미확인): 전용 횟수·목재 탄소 처리 방식에 따라 크게 달라짐"},
-      {"id": "alform", "name": "알루미늄폼", "kg_per_unit": 3, "unit_cost": 32000, "ef_pct": 0.50, "cost_pct": 0.25,
-       "note": "예시값(출처 미확인): 전용 횟수 가정에 의존"}
-    ]}
-  ],
-  "quickfill": {
-    "default_gfa_m2": 10000,
-    "_note": "연면적 × 대표 원단위 예시(출처 미확인). 실제 구조계산서·물량산출서 값으로 대체할 것.",
-    "apartment_rc": {"label": "RC 공동주택(예시)", "qty_per_m2": {"rmc24": 0.85, "rebar": 0.10}},
-    "office_steel": {"label": "업무 철골조(예시)", "qty_per_m2": {"section": 0.12, "rmc24": 0.6, "rebar": 0.04}}
-  },
-  "transport": {
-    "concrete_kg_per_m3_km": 0.85,
-    "concrete_note": "산정: 화물 1 t·km당 0.363 kgCO2(국내 8개 물류기업 평균, 「물류기업의 온실가스 배출량 및 도로화물환경지표 산정에 관한 연구」, koreascience JAKO201113663901150, 2011; 공차 운행 포함) × 레미콘 밀도 2.35 t/㎥ 가정 = 0.85 kgCO2e/㎥·km. 참고: 환경성적표지 레미콘 제조전단계 운송 약 30 kg/㎥(김낙현 외 2022)와 대체로 부합. 조회 2026-12-12",
-    "steel_kg_per_t_km": 0.363,
-    "steel_note": "국내 물류기업 평균 0.363 kgCO2/t·km(위 2011 논문). 차종·적재율에 따라 달라짐.",
-    "speed_kmh": 40.0, "limit_min": 90, "limit_min_cool": 120,
-    "limit_note": "KS F 4009(레디믹스트 콘크리트): 트럭 믹서·애지테이터는 비비기 시작 후 1.5시간(90분) 이내 현장 배출(주문자 지시로 단축·연장 가능; 2024-12-31 개정 확인). 현장 시공기준 KCS 14 20 10: 비비기 시작~타설 완료 외기 25℃ 이상 90분, 25℃ 미만 120분. 검색 요약 기준이며 계약·감리 문서는 원문 확인. 조회 2026-12-12",
-    "onsite_min": 0.0,
-    "concrete_km": 30.0, "steel_km": 100.0
-  },
-  "carbon_price": {
-    "kets_krw_per_t": 26450,
-    "kets_note": "K-ETS KAU25 경매 낙찰가 26,450원/tCO2e(2026-06-10; 2026-01 경매 10,700원 대비 +147%): 아시아경제 2026-06-11 기사(https://view.asiae.co.kr/article/2026061122461262993) 검색 요약. 12월 현재 시세는 확인 못함 - KRX 배출권시장에서 갱신. 조회 2026-12-12",
-    "kets_low": 12000, "kets_high": 35000,
-    "eu_eur_per_t": 70.0, "eu_note": "EU ETS 가격 예시(€/tCO2e, 출처 미확인). 시장가로 교체", "fx_krw_per_eur": 1500.0
-  },
-  "k_ets": {
-    "pass_through": 1.0,
-    "note": "국내 K-ETS 비용 전가 추정: 내재탄소(A1-A3) × K-ETS 가격 × 전가율. 100%는 상한(생산자 부담분을 전부 자재가에 반영한다고 가정). 실제 전가율·무상할당 비중은 공급사별로 다르며 이미 단가에 반영돼 있을 수 있어 단가와 이중 계상될 수 있음(예시 가정)."
-  },
-  "cbam": {
-    "year": 2026,
-    "free_share_by_year": {"2026": 0.975, "2027": 0.95, "2028": 0.90, "2029": 0.775, "2030": 0.515, "2031": 0.39, "2032": 0.265, "2033": 0.14, "2034": 0.0},
-    "free_note": "EU ETS 지침 2003/87/EC 제10a조(1a)의 CBAM 계수 단계 도입(2026 2.5% → 2034 100%)에 따른 무상할당 잔존 비중. 2026(97.5%)·2030(51.5%)·2034(0%)는 2차 자료로 확인, 2027-2029·2031-2033(95/90/77.5/39/26.5/14%)은 지침의 CBAM 계수(5/10/22.5/61/73.5/86%)를 기억에 의존해 적은 값이므로 EU 공식 문서(Regulation (EU) 2023/956 및 지침 2023/959)에서 재확인 필요. 정치적 연장 논의가 있으나 확정 아님. 조회 2026-12-12",
-    "export_share": 1.0, "origin_paid_krw_per_t": 0.0,
-    "benchmark_note": "벤치마크(철근·형강 1.37, 시멘트 0.7 tCO2/t)는 예시값(출처 미확인). EU 공식 제품 벤치마크로 교체.",
-    "note": "EU 수출 CBAM 비용 = max(0, 내재배출 - 벤치마크×물량×무상할당비중) × max(0, EU ETS가 - 원산지 기납부 탄소가격) × EU 수출 비중. 국내 건설 자체에는 CBAM이 적용되지 않으며, 철강·시멘트를 EU로 수출하는 경우에만 해당."
-  },
-  "boq": {
-    "steel_density_t_per_m3": 7.85,
-    "keywords": {
-      "rebar": ["철근", "이형철근", "rebar", "reinforc", "이형봉강", "sd400", "sd500", "hd10", "hd13", "hd16", "hd19", "hd22", "hd25"],
-      "section": ["형강", "h형강", "h-beam", "hbeam", "i-beam", "steel section", "structural steel", "steel, structural", "ss275", "ss400", "a992", "철골", "h빔", "강관", "철판", "steel"],
-      "formwork": ["거푸집", "유로폼", "알루미늄폼", "갱폼", "formwork", "form work"],
-      "rmc": ["레미콘", "레디믹스트", "콘크리트", "concrete", "ready-mix", "readymix", "rmc"],
-      "cement": ["시멘트", "포틀랜드", "cement"]
+ "_note": "저탄소 자재·CBAM 비교기 기본값 (v4.7). 숫자는 g_* 묶음별 source 키에 출처를 적었다(로드할 때 g_* 묶음을 한 단계 위로 펼친다). '예시값(출처 미확인)' 묶음은 공개 출처를 확인하지 못한 편집용 값이다. ef_pct/cost_pct는 ± 불확실성 비율(판단값).",
+ "_sources": {
+  "kim2022": "김낙현·김광현·박원준·노승준, 「레디믹스트 콘크리트의 환경성적표지 현황 및 특성 분석」, 한국건축시공학회지 22(2), pp.137-148, 2022. https://doi.org/10.5345/JKIBC.2022.22.2.137 (환경성적표지 인증 레미콘 2019-2021 547종 평균; 환경부/KEITI 환경성적표지 DB 기반). 조회 2026-12-12",
+  "worldsteel": "worldsteel, Sustainability Indicators 2024 report (2023년 값): BF-BOF 약 2.32, scrap-EAF 약 0.70, DRI-EAF 약 1.43 tCO2/t 조강 (2025판은 EAF 0.69). https://worldsteel.org/steel-topics/sustainability/sustainability-indicators-2024-report 조회 2026-12-12 (국제 평균이며 한국 제품 EPD가 아님)",
+  "cement": "OPC 0.815 tCO2/t: 세계 평균값으로 인용한 2011 학술논문(koreascience JAKO201113253031023, 알칼리활성 콘크리트 LCA)의 본문 수치. 국가 LCI DB 값 아님. 조회 2026-12-12",
+  "ggbs": "고로슬래그미분말 0.0377 kgCO2/kg: 「고로슬래그미분말의 전과정 CO2 배출원단위 평가 및 데이터베이스 구축」, 대한건축학회 2012 춘계학술발표대회 (검색 결과 초록 기준, 원문 미확인). 조회 2026-12-12",
+  "rebar_price": "동국제강 철근(SD400) 고시가 914,000원/t (2026-08, 7주 연속 보합): 증권사 산업 리포트 2026-08-18 (https://stock.pstatic.net/stock-research/industry/61/20260818_industry_398000000.pdf) 검색 요약 기준. 조달청·한국물가정보 원자료 아님. 조회 2026-12-12",
+  "rmc_price": "수도권 레미콘 25-24-150 91,400원/㎥(2025), 2026 협상 기준 25-27-150 99,600원/㎥: 산군 블로그 '2026년 최신 전국 지역별 레미콘 1루베 가격'(2026-10-13 갱신) https://www.sankun.com/blog/detail/1224_2026-remicon-price-per-cubic-meter-by-region 2차 자료. 조회 2026-12-12",
+  "kpi": "한국물가정보 2026년 10월 가격동향: 이형철근 -1.1%, H형강 +2.3%, 레미콘·시멘트 보합, 건설자재지수 153.9 (경북매일 2026-10-21 https://kbmaeil.com/article/20261021500458). 절대단가 미제공. 조회 2026-12-12"
+ },
+ "items": [
+  {
+   "id": "rmc24",
+   "name": "레미콘 24MPa",
+   "unit": "㎥",
+   "cbam": false,
+   "alternatives": [
+    {
+     "id": "base",
+     "name": "일반 레미콘(25-24-150 EPD 평균)",
+     "g_ef": {
+      "kg_per_unit": 246,
+      "source": "김낙현 외 2022, 한국건축시공학회지 22(2), https://doi.org/10.5345/JKIBC.2022.22.2.137 (환경성적표지 인증 레미콘 평균·최소)"
+     },
+     "g_cost": {
+      "unit_cost": 91400,
+      "source": "산군 블로그 2026-10-13 갱신 https://www.sankun.com/blog/detail/1224_2026-remicon-price-per-cubic-meter-by-region (2차 자료, 2025년 수도권 25-24-150 단가)"
+     },
+     "g_unc": {
+      "ef_pct": 0.2,
+      "cost_pct": 0.05,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "원단위: 환경성적표지 25-24-150 평균 246.24 kgCO2eq/㎥(n=139, 최소 124.97~최대 386.71; 김낙현 외 2022, 한국건축시공학회지). 단가: 수도권 25-24-150 91,400원/㎥(2025, 산군 블로그 2차자료, 2026 협상 기준은 25-27-150 99,600). 조회 2026-12-12"
     },
-    "exclude_keywords": ["타설", "펌프카", "pump truck", "양생", "placing", "curing"],
-    "note": "키워드 매핑은 단순 포함 검사(소문자). 매핑되지 않은 행은 화면에서 직접 지정. exclude_keywords 가 들어간 행(타설·펌프카·양생 등 시공 공종)은 자재 물량이 아니므로 자동 매핑하지 않고 미매핑에 남겨 이중 계상을 막는다."
+    {
+     "id": "slag30",
+     "name": "고로슬래그 30% 대체",
+     "g_ef": {
+      "kg_per_unit": 186,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 93400,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.3,
+      "cost_pct": 0.15,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "원단위: 평균 246과 EPD 최소값 125의 중간 보간 추정(예시값, 출처 미확인). 단가 프리미엄 +2,000원/㎥는 예시값(출처 미확인)."
+    },
+    {
+     "id": "slag50",
+     "name": "고로슬래그 50% 대체(저탄소 EPD 최저)",
+     "g_ef": {
+      "kg_per_unit": 125,
+      "source": "김낙현 외 2022, 한국건축시공학회지 22(2), https://doi.org/10.5345/JKIBC.2022.22.2.137 (환경성적표지 인증 레미콘 평균·최소)"
+     },
+     "g_cost": {
+      "unit_cost": 95400,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.25,
+      "cost_pct": 0.15,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "원단위: 25-24-150 EPD 최소값 124.97 kgCO2eq/㎥(김낙현 외 2022; 슬래그 등 혼화재 치환율이 높은 제품으로 해석). 단가 프리미엄 +4,000원/㎥는 예시값(출처 미확인). 초기강도·양생 영향 검토 필요."
+    },
+    {
+     "id": "co2",
+     "name": "CO2 주입·광물탄산화 콘크리트",
+     "g_ef": {
+      "kg_per_unit": 221,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 97400,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.4,
+      "cost_pct": 0.25,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "예시값(출처 미확인): 평균 대비 -10% 가정, 프리미엄 +6,000원/㎥. 제품별 EPD 확인 필요."
+    }
+   ]
   },
-  "uncertainty": {
-    "n_mc": 300, "seed": 11, "default_ef_pct": 0.2, "default_cost_pct": 0.1,
-    "transport_factor_range": [0.5, 1.5],
-    "note": "원단위(ef_pct)·단가(cost_pct)는 대안별 ± 비율(균등분포 가정), K-ETS 가격은 low~high 범위. 값은 출처 편차(EPD 최소~최대, 국제평균 vs 국내)와 예시 여부에 따른 판단이며 통계적 신뢰구간이 아님."
+  {
+   "id": "rmc30",
+   "name": "레미콘 30MPa",
+   "unit": "㎥",
+   "cbam": false,
+   "alternatives": [
+    {
+     "id": "base",
+     "name": "일반 레미콘",
+     "g_ef": {
+      "kg_per_unit": 300,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 104000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.3,
+      "cost_pct": 0.2,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "예시값(출처 미확인): 25-27-150 EPD 평균 274.04(김낙현 외 2022)에서 강도 증가 추세로 외삽. 단가는 2026 수도권 25-27-150 99,600원/㎥에 강도 증분을 가정한 예시. 25-30-150 실제 EPD·단가로 교체 필요."
+    },
+    {
+     "id": "slag30",
+     "name": "고로슬래그 30% 대체",
+     "g_ef": {
+      "kg_per_unit": 227,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 106000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.35,
+      "cost_pct": 0.2,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "예시값(출처 미확인): 24MPa 비율(186/246) 적용 추정. 프리미엄 +2,000원."
+    },
+    {
+     "id": "slag50",
+     "name": "고로슬래그 50% 대체",
+     "g_ef": {
+      "kg_per_unit": 152,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 108000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.35,
+      "cost_pct": 0.2,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "예시값(출처 미확인): 24MPa 비율(125/246) 적용 추정. 프리미엄 +4,000원."
+    },
+    {
+     "id": "co2",
+     "name": "CO2 주입·광물탄산화 콘크리트",
+     "g_ef": {
+      "kg_per_unit": 270,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 110000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.4,
+      "cost_pct": 0.25,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "예시값(출처 미확인): 기준 -10%, 프리미엄 +6,000원."
+    }
+   ]
+  },
+  {
+   "id": "rmc40",
+   "name": "레미콘 40MPa",
+   "unit": "㎥",
+   "cbam": false,
+   "alternatives": [
+    {
+     "id": "base",
+     "name": "일반 레미콘",
+     "g_ef": {
+      "kg_per_unit": 380,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 118000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.3,
+      "cost_pct": 0.2,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "예시값(출처 미확인): 25-40-150 EPD 평균은 논문 그림에만 있어 본문 수치 미확인. 추세 외삽 추정. 단가도 예시."
+    },
+    {
+     "id": "slag30",
+     "name": "고로슬래그 30% 대체",
+     "g_ef": {
+      "kg_per_unit": 287,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 120000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.35,
+      "cost_pct": 0.2,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "예시값(출처 미확인): 24MPa 비율 적용 추정."
+    },
+    {
+     "id": "slag50",
+     "name": "고로슬래그 50% 대체",
+     "g_ef": {
+      "kg_per_unit": 193,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 123000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.35,
+      "cost_pct": 0.2,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "예시값(출처 미확인): 24MPa 비율 적용 추정. 고강도 적용성 검토 필요."
+    },
+    {
+     "id": "co2",
+     "name": "CO2 주입·광물탄산화 콘크리트",
+     "g_ef": {
+      "kg_per_unit": 342,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 127000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.4,
+      "cost_pct": 0.25,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "예시값(출처 미확인)."
+    }
+   ]
+  },
+  {
+   "id": "rebar",
+   "name": "철근",
+   "unit": "t",
+   "cbam": true,
+   "alternatives": [
+    {
+     "id": "eaf_kr",
+     "name": "전기로(EAF) 한국 철근(대한제강 EPD) - 기준",
+     "g_ef": {
+      "kg_per_unit": 601,
+      "source": "DaehanSteel(대한제강) EPD EPD-IES-0014598:001, International EPD System, 제품 'Bar in Coil'(철근) 1 metric ton, A1-A3 GWP-total 601 kg CO2e/t (2023년 생산 자료, 유효 2029-06-16) https://api.environdec.com/api/v1/EPDLibrary/Files/b5d5432b-898f-4731-18c1-08dc8a1e81c8/Data"
+     },
+     "g_cost": {
+      "unit_cost": 914000,
+      "source": "증권사 산업 리포트 2026-08-18 https://stock.pstatic.net/stock-research/industry/61/20260818_industry_398000000.pdf (동국제강 SD400 고시가 2026-08, 2차 자료)"
+     },
+     "g_unc": {
+      "ef_pct": 0.15,
+      "cost_pct": 0.08,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "v4.7 기준안: 국내 철근은 대부분 전기로(스크랩) 생산이라 대한제강 'Bar in Coil' 철근 EPD의 A1-A3 601 kgCO2e/t를 기준으로 한다(2023년 생산 자료). 다른 한국 EPD 인증 철근 평균은 481 kgCO2e/t(현대제철 보도, 2024-10 기준)로 업체·경계에 따라 편차가 크다. 단가: 동국제강 SD400 철근 고시가 914,000원/t(2026-08, 증권사 리포트 2차자료). 조회 2026-12-14"
+    },
+    {
+     "id": "bfbof",
+     "name": "고로-전로(BF-BOF) 국제평균(국내 철근에는 해당 없는 가상 대안)",
+     "g_ef": {
+      "kg_per_unit": 2320,
+      "source": "worldsteel Sustainability Indicators 2024 report (2023년 값, 국제 평균) https://worldsteel.org/steel-topics/sustainability/sustainability-indicators-2024-report"
+     },
+     "g_cost": {
+      "unit_cost": 914000,
+      "source": "예시값(출처 미확인): 국내 철근 시세와 같다고 가정"
+     },
+     "g_unc": {
+      "ef_pct": 0.15,
+      "cost_pct": 0.08,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "원단위: worldsteel 2024 지표 보고서 2023년 BF-BOF 약 2.32 tCO2/t 조강(국제 평균, 압연 제외, 한국 EPD 아님). 국내 철근은 대부분 전기로 생산이라 v4.7부터 기준안이 아니고 비교용 대안이다. 단가는 기준안과 같다고 가정(예시값). 조회 2026-12-14"
+    },
+    {
+     "id": "eaf",
+     "name": "전기로(EAF) 스크랩 국제평균",
+     "g_ef": {
+      "kg_per_unit": 700,
+      "source": "worldsteel Sustainability Indicators 2024 report (2023년 값, 국제 평균) https://worldsteel.org/steel-topics/sustainability/sustainability-indicators-2024-report"
+     },
+     "g_cost": {
+      "unit_cost": 964000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.25,
+      "cost_pct": 0.15,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "원단위: worldsteel 2024 보고서 2023년 scrap-EAF 약 0.70 tCO2/t(2025판 0.69). 한국 전기로 철근(현대제철·동국제강) EPD 수치는 공개 값을 찾지 못함 - KEITI 2008 개별적산 철근 0.3405 tCO2/t(2010 논문 인용, 오래됨)이 더 낮아 편차 큼. 단가 프리미엄 +50,000원/t는 예시값(출처 미확인)."
+    },
+    {
+     "id": "dri",
+     "name": "수소환원(DRI-EAF, 미래)",
+     "g_ef": {
+      "kg_per_unit": 400,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 1250000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.5,
+      "cost_pct": 0.3,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "future": true,
+     "note": "예시값(출처 미확인): 상용 공급 전 가정. 참고로 worldsteel 2023 천연가스 DRI-EAF 평균은 약 1.43 tCO2/t."
+    }
+   ],
+   "g_bench": {
+    "benchmark_t_per_t": 1.364,
+    "source": "Commission Implementing Regulation (EU) 2025/2620 (2025-12-16) 5.3 철강 CBAM 벤치마크, 막대·선재(CN 7213, 7214 20 00) 기본값 열 B 경로 C 1.364 tCO2e/t https://eur-lex.europa.eu/eli/reg_impl/2025/2620/oj/eng/pdf ; 표 확인: https://cbamguide.com/ko/sectors/steel/benchmarks/ (조회 2026-12-14, EUR-Lex 원문 표는 직접 열람하지 못함)"
+   }
+  },
+  {
+   "id": "section",
+   "name": "형강(철골)",
+   "unit": "t",
+   "cbam": true,
+   "alternatives": [
+    {
+     "id": "bfbof",
+     "name": "고로-전로(BF-BOF) 국제평균",
+     "g_ef": {
+      "kg_per_unit": 2320,
+      "source": "worldsteel Sustainability Indicators 2024 report (2023년 값, 국제 평균) https://worldsteel.org/steel-topics/sustainability/sustainability-indicators-2024-report"
+     },
+     "g_cost": {
+      "unit_cost": 1100000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.15,
+      "cost_pct": 0.2,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "원단위: worldsteel 2023 BF-BOF 약 2.32 tCO2/t(철근과 동일 조강 기준 국제 평균). 단가: H형강 절대단가는 확인하지 못함(한국물가정보 2026-10 H형강 +2.3%만 확인) - 예시값(출처 미확인)."
+    },
+    {
+     "id": "eaf",
+     "name": "전기로(EAF) 스크랩 국제평균",
+     "g_ef": {
+      "kg_per_unit": 700,
+      "source": "worldsteel Sustainability Indicators 2024 report (2023년 값, 국제 평균) https://worldsteel.org/steel-topics/sustainability/sustainability-indicators-2024-report"
+     },
+     "g_cost": {
+      "unit_cost": 1150000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.25,
+      "cost_pct": 0.2,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "원단위: worldsteel 2023 scrap-EAF 약 0.70 tCO2/t. 단가 프리미엄 +50,000원/t는 예시값(출처 미확인)."
+    },
+    {
+     "id": "dri",
+     "name": "수소환원(DRI-EAF, 미래)",
+     "g_ef": {
+      "kg_per_unit": 450,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 1450000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.5,
+      "cost_pct": 0.3,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "future": true,
+     "note": "예시값(출처 미확인): 상용 공급 전 가정."
+    }
+   ],
+   "g_bench": {
+    "benchmark_t_per_t": 1.37,
+    "source": "예시값(출처 미확인): 형강(CN 7216) 벤치마크 값을 확인하지 못해 철근과 같은 1.37 가정"
+   }
+  },
+  {
+   "id": "cement",
+   "name": "시멘트(별도 구매분)",
+   "unit": "t",
+   "cbam": true,
+   "benchmark_t_per_t": 0.7,
+   "alternatives": [
+    {
+     "id": "base",
+     "name": "일반 포틀랜드(OPC)",
+     "g_ef": {
+      "kg_per_unit": 815,
+      "source": "koreascience JAKO201113253031023 (2011, 세계 평균 OPC 0.815 tCO2/t; 국가 LCI DB 값 아님)"
+     },
+     "g_cost": {
+      "unit_cost": 90000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.1,
+      "cost_pct": 0.2,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "원단위: OPC 세계 평균 0.815 tCO2/t(2011 학술논문 인용값, 국가 LCI DB 아님). 단가 90,000원/t는 예시값(출처 미확인; 한국물가정보 2026-10 시멘트 보합만 확인). 레미콘에 이미 포함된 시멘트와 중복 입력 금지."
+    },
+    {
+     "id": "slagcem",
+     "name": "고로슬래그시멘트(슬래그 50% 가정)",
+     "g_ef": {
+      "kg_per_unit": 426,
+      "source": "산정 0.5×815 + 0.5×37.7 = 426.35 (OPC 2011 논문 JAKO201113253031023, 고로슬래그미분말 0.0377 kgCO2/kg 대한건축학회 2012 춘계학술발표대회 논문 초록)"
+     },
+     "g_cost": {
+      "unit_cost": 93000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.2,
+      "cost_pct": 0.2,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "산정 추정: 0.5×815 + 0.5×37.7 = 426.35 ≈ 426 kgCO2e/t (클링커 50% 감축 가정; 고로슬래그미분말 0.0377 kgCO2/kg 2012 춘계학술대회 논문 초록). 국가 LCI DB 고로슬래그시멘트 값 미확인. 단가 +3,000원/t 예시값(출처 미확인)."
+    },
+    {
+     "id": "scf",
+     "name": "순환연료 대체 소성",
+     "g_ef": {
+      "kg_per_unit": 760,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 95000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.2,
+      "cost_pct": 0.25,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "예시값(출처 미확인): 열원 대체율에 따라 달라짐."
+    }
+   ],
+   "g_bench": {
+    "benchmark_t_per_t": 0.666,
+    "source": "Commission Implementing Regulation (EU) 2025/2620 (2025-12-16) 5.3 시멘트 CBAM 벤치마크, 회색 클링커·회색 시멘트 0.666 tCO2e/t https://cbamguide.com/it/merci/cemento/ ; Argus 2026 https://www.argusmedia.com/news-and-insights/latest-market-news/2769808-viewpoint-cbam-to-reshape-med-cement-trade-flows (조회 2026-12-14)"
+   }
+  },
+  {
+   "id": "formwork",
+   "name": "거푸집",
+   "unit": "㎡",
+   "cbam": false,
+   "alternatives": [
+    {
+     "id": "ply",
+     "name": "합판 거푸집",
+     "g_ef": {
+      "kg_per_unit": 8,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 25000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.5,
+      "cost_pct": 0.25,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "예시값(출처 미확인): 전용 횟수·목재 탄소 처리 방식에 따라 크게 달라짐"
+    },
+    {
+     "id": "alform",
+     "name": "알루미늄폼",
+     "g_ef": {
+      "kg_per_unit": 3,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_cost": {
+      "unit_cost": 32000,
+      "source": "예시값(출처 미확인): 비고 참조"
+     },
+     "g_unc": {
+      "ef_pct": 0.5,
+      "cost_pct": 0.25,
+      "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
+     },
+     "note": "예시값(출처 미확인): 전용 횟수 가정에 의존"
+    }
+   ]
   }
+ ],
+ "quickfill": {
+  "_note": "연면적 × 대표 원단위. 공동주택 벽식·무량판은 Roh 2018 Table 3 평균, 업무 철골조는 예시값(출처 미확인). 참고: Hong 외 2010(한국건축시공학회 논문집 10(1)) 지상부 골조 물량은 벽식 콘크리트 0.614 ㎥/㎡·철근+철골 0.061 tonf/㎡, 무량판 0.561·0.068로 더 작다. 실제 물량산출서로 대체할 것.",
+  "g_gfa": {
+   "default_gfa_m2": 10000,
+   "source": "예시값(출처 미확인): 기본 연면적 가정"
+  },
+  "g_apt": {
+   "apartment_rc": {
+    "label": "RC 공동주택 벽식(Roh 2018 평균)",
+    "qty_per_m2": {
+     "rmc24": 0.75,
+     "rebar": 0.09992
+    }
+   },
+   "apartment_flat": {
+    "label": "RC 공동주택 무량판(Roh 2018 평균)",
+    "qty_per_m2": {
+     "rmc24": 0.68,
+     "rebar": 0.14924
+    }
+   },
+   "source": "Roh·Tae·Kim 2018, Sustainability 10(6):1693, doi 10.3390/su10061693, Table 3 '혼합형(mixed)' 평균 물량 (벽식 레미콘 0.75 ㎥/㎡·철근 99.92 kg/㎡, 무량판 0.68 ㎥/㎡·149.24 kg/㎡) https://mdpi.com/2071-1050/10/6/1693"
+  },
+  "g_office": {
+   "office_steel": {
+    "label": "업무 철골조(예시)",
+    "qty_per_m2": {
+     "section": 0.12,
+     "rmc24": 0.6,
+     "rebar": 0.04
+    }
+   },
+   "source": "예시값(출처 미확인): 대표 원단위"
+  }
+ },
+ "transport": {
+  "g_emission": {
+   "concrete_kg_per_m3_km": 0.85,
+   "steel_kg_per_t_km": 0.363,
+   "source": "물류기업의 온실가스 배출량 및 도로화물환경지표 산정에 관한 연구, koreascience JAKO201113663901150 (2011): 0.363 kgCO2/t·km(국내 8개 물류기업 평균, 공차 포함), 레미콘은 ×2.35 t/㎥ 환산"
+  },
+  "g_limits": {
+   "limit_min": 90,
+   "limit_min_cool": 120,
+   "source": "KS F 4009(비비기 시작 후 1.5시간 이내 배출, 2024 개정 확인), KCS 14 20 10(외기 25℃ 이상 90분, 미만 120분)"
+  },
+  "g_route": {
+   "speed_kmh": 40.0,
+   "onsite_min": 0.0,
+   "concrete_km": 30.0,
+   "steel_km": 100.0,
+   "source": "예시값(출처 미확인): 대표 거리·속도 가정, 실제 공장 거리로 교체"
+  },
+  "concrete_note": "산정: 화물 1 t·km당 0.363 kgCO2(국내 8개 물류기업 평균, 「물류기업의 온실가스 배출량 및 도로화물환경지표 산정에 관한 연구」, koreascience JAKO201113663901150, 2011; 공차 운행 포함) × 레미콘 밀도 2.35 t/㎥ 가정 = 0.85 kgCO2e/㎥·km. 참고: 환경성적표지 레미콘 제조전단계 운송 약 30 kg/㎥(김낙현 외 2022)와 대체로 부합. 조회 2026-12-12",
+  "steel_note": "국내 물류기업 평균 0.363 kgCO2/t·km(위 2011 논문). 차종·적재율에 따라 달라짐.",
+  "limit_note": "KS F 4009(레디믹스트 콘크리트): 트럭 믹서·애지테이터는 비비기 시작 후 1.5시간(90분) 이내 현장 배출(주문자 지시로 단축·연장 가능; 2024-12-31 개정 확인). 현장 시공기준 KCS 14 20 10: 비비기 시작~타설 완료 외기 25℃ 이상 90분, 25℃ 미만 120분. 검색 요약 기준이며 계약·감리 문서는 원문 확인. 조회 2026-12-12"
+ },
+ "carbon_price": {
+  "g_kets": {
+   "kets_krw_per_t": 26450,
+   "source": "K-ETS KAU25 경매 낙찰가 26,450원/tCO2e (2026-06-10), 아시아경제 2026-06-11 https://view.asiae.co.kr/article/2026061122461262993"
+  },
+  "g_kets_range": {
+   "kets_low": 8580,
+   "kets_high": 26450,
+   "source": "관측 범위: 최저 KAU25 8,580원(2025-08, 한국거래소 자료 인용) https://www.eco-business.com/id/news/south-korea-carbon-prices-jump-nearly-50-per-cent-as-tighter-emissions-caps-loom/ ; 최고 경매 낙찰 26,450원(2026-06-10) https://view.asiae.co.kr/article/2026061122461262993. 2026-12 시세는 확인하지 못함, KRX에서 갱신"
+  },
+  "g_eu": {
+   "eu_eur_per_t": 78.27,
+   "source": "EU ETS 기준 12월물 EUA 2026년 평균 78.27 €/t (2026-08-31까지), S&P Global Commodity Insights 2026-09-03 (ICE 자료) https://www.spglobal.com/energy/en/news-research/latest-news/energy-transition/090326-eu-allowances-to-remain-well-supported-in-q4-but-policy-risk-adds-pressure (검색 요약 기준)"
+  },
+  "kets_note": "K-ETS KAU25 경매 낙찰가 26,450원/tCO2e(2026-06-10; 2026-01 경매 10,700원 대비 +147%): 아시아경제 2026-06-11 기사(https://view.asiae.co.kr/article/2026061122461262993) 검색 요약. 12월 현재 시세는 확인 못함 - KRX 배출권시장에서 갱신. 조회 2026-12-12 K-ETS 범위(low~high)는 v4.7부터 관측 최저 8,580원(2025-08)~최고 낙찰 26,450원(2026-06).",
+  "eu_note": "EU ETS 가격: 2026년 평균 78.27 €/t(2026-08-31까지, S&P Global), 환율 1,436.42원/€(2026-12-14 수출입은행 고시). 시장가로 갱신. 조회 2026-12-14",
+  "g_fx": {
+   "fx_krw_per_eur": 1436.42,
+   "source": "EUR/KRW 매매기준율 1,436.42원, 2026-12-14 고시(한국수출입은행 일별 고시를 옮긴 사이트) https://www.xn--vj4b13a.com/fx/eur/ (한국은행 ECOS 직접 조회는 못함)"
+  }
+ },
+ "k_ets": {
+  "g_pt": {
+   "pass_through": 1.0,
+   "source": "가정(예시값): 100%는 상한"
+  },
+  "note": "국내 K-ETS 비용 전가 추정: 내재탄소(A1-A3) × K-ETS 가격 × 전가율. 100%는 상한(생산자 부담분을 전부 자재가에 반영한다고 가정). 실제 전가율·무상할당 비중은 공급사별로 다르며 이미 단가에 반영돼 있을 수 있어 단가와 이중 계상될 수 있음(예시 가정)."
+ },
+ "cbam": {
+  "g_free": {
+   "free_share_by_year": {
+    "2026": 0.975,
+    "2027": 0.95,
+    "2028": 0.9,
+    "2029": 0.775,
+    "2030": 0.515,
+    "2031": 0.39,
+    "2032": 0.265,
+    "2033": 0.14,
+    "2034": 0.0
+   },
+   "source": "무상할당 잔존 비중 = 1 - CBAM 계수. Directive 2003/87/EC Art. 10a(1a) (Directive (EU) 2023/959로 개정), Regulation (EU) 2023/956 Art. 31. 값 대조: European Parliament Research Service 2026-07 https://research.europarl.europa.eu/contents/publications/EPRS/2026/07/EPRS_BRI(2026)789377.html (2026 97.5, 2027 95, 2028 90, 2029 77.5, 2030 51.5, 2031 39, 2032 26.5, 2033 14%, 2034 0). 2026-07 제안 COM(2026) 616은 확정 법이 아님"
+  },
+  "g_assume": {
+   "year": 2026,
+   "export_share": 1.0,
+   "origin_paid_krw_per_t": 0.0,
+   "source": "사용자 입력 기본 설정(예시값)"
+  },
+  "free_note": "EU ETS 지침 2003/87/EC 제10a조(1a)(지침 (EU) 2023/959로 개정)의 CBAM 계수 단계 도입(2026 2.5% → 2034 100%)에 따른 무상할당 잔존 비중. v4.7에서 European Parliament Research Service 2026-07 요약표(https://research.europarl.europa.eu/contents/publications/EPRS/2026/07/EPRS_BRI(2026)789377.html)와 cbamguide.com 표로 전 연도(2026~2033)가 CBAM 계수 5/10/22.5/48.5/61/73.5/86%(2027~2033)와 일치함을 대조했다(EUR-Lex 원문은 자동 조회 불가였음). 2026-07 위원회 제안 COM(2026) 616은 2028년부터 값을 바꾸고 종료를 2038로 늘리는 안이며 확정 법이 아니다. 조회 2026-12-14",
+  "benchmark_note": "벤치마크: 철근 1.364(Implementing Regulation 2025/2620 막대·선재 기본값 열 B 경로 C), 시멘트 0.666(회색 시멘트·클링커) tCO2e/t, 형강 1.37은 예시값(출처 미확인). 한계: 실제 배출 신고(열 A)와 전기로 경로(D·E)의 벤치마크는 훨씬 낮아(예: 철근 막대 열 A 0.038, 스크랩 EAF 슬래브 0.065) 이 모형의 1.364는 기본값·BF-BOF 경로 기준이다. EU 공식 산정으로 교체.",
+  "note": "EU 수출 CBAM 비용 = max(0, 내재배출 - 벤치마크×물량×무상할당비중) × max(0, EU ETS가 - 원산지 기납부 탄소가격) × EU 수출 비중. 국내 건설 자체에는 CBAM이 적용되지 않으며, 철강·시멘트를 EU로 수출하는 경우에만 해당."
+ },
+ "boq": {
+  "g_density": {
+   "steel_density_t_per_m3": 7.85,
+   "source": "EN 1993-1-1:2005 3.2.6 강재 밀도 7850 kg/㎥ https://cdn.eurocodeapplied.com/design/en1993/steel-design-properties"
+  },
+  "keywords": {
+   "rebar": [
+    "철근",
+    "이형철근",
+    "rebar",
+    "reinforc",
+    "이형봉강",
+    "sd400",
+    "sd500",
+    "hd10",
+    "hd13",
+    "hd16",
+    "hd19",
+    "hd22",
+    "hd25"
+   ],
+   "section": [
+    "형강",
+    "h형강",
+    "h-beam",
+    "hbeam",
+    "i-beam",
+    "steel section",
+    "structural steel",
+    "steel, structural",
+    "ss275",
+    "ss400",
+    "a992",
+    "철골",
+    "h빔",
+    "강관",
+    "철판",
+    "steel"
+   ],
+   "formwork": [
+    "거푸집",
+    "유로폼",
+    "알루미늄폼",
+    "갱폼",
+    "formwork",
+    "form work"
+   ],
+   "rmc": [
+    "레미콘",
+    "레디믹스트",
+    "콘크리트",
+    "concrete",
+    "ready-mix",
+    "readymix",
+    "rmc"
+   ],
+   "cement": [
+    "시멘트",
+    "포틀랜드",
+    "cement"
+   ]
+  },
+  "exclude_keywords": [
+   "타설",
+   "펌프카",
+   "pump truck",
+   "양생",
+   "placing",
+   "curing"
+  ],
+  "note": "키워드 매핑은 단순 포함 검사(소문자). 매핑되지 않은 행은 화면에서 직접 지정. exclude_keywords 가 들어간 행(타설·펌프카·양생 등 시공 공종)은 자재 물량이 아니므로 자동 매핑하지 않고 미매핑에 남겨 이중 계상을 막는다."
+ },
+ "uncertainty": {
+  "g_mc": {
+   "n_mc": 300,
+   "seed": 11,
+   "default_ef_pct": 0.2,
+   "default_cost_pct": 0.1,
+   "transport_factor_range": [
+    0.5,
+    1.5
+   ],
+   "source": "시뮬레이션 설정·판단값(예시값)"
+  },
+  "note": "원단위(ef_pct)·단가(cost_pct)는 대안별 ± 비율(균등분포 가정), K-ETS 가격은 low~high 범위. 값은 출처 편차(EPD 최소~최대, 국제평균 vs 국내)와 예시 여부에 따른 판단이며 통계적 신뢰구간이 아님."
+ }
 }

@@ -453,7 +453,7 @@ def test_v46_units_hand_calculation_headlines():
     assert abs(r["contribution"] - (member - pv0 * prop)) < 1e-3
     # 리모델링 운영탄소: 에너지비/130원/kWh × ×0.85 × 연면적(증축 포함) × (40-공사 3년) × 배출계수(전력·가스 50:50, kg/kWh) / 1000
     S = apt.compare(p)
-    ef = 0.5 * 0.4173 + 0.5 * 0.202
+    ef = 0.296 * 0.4173 + 0.704 * 0.202
     tot = gfa + 150 * gfa / hh
     assert abs(S["remodel"]["operational_t"] - 14000 / 130 * 0.85 * tot * 37 * ef / 1000) < 1e-6
     assert abs(S["remodel"]["embodied_t"] - 500 * 0.35 * tot / 1000) < 1e-9
@@ -493,7 +493,8 @@ def test_v46_json_keys_used_or_reference_only():
 
 def test_v46_holding_relief_follows_json_table():
     # JSON holding_relief 표가 실제로 계산에 쓰인다(표를 바꾸면 감면율이 바뀜)
-    tbl = apt.defaults()["rechobi"]["holding_relief"]
+    dd = apt.defaults()
+    tbl = dict(dd["rechobi"]["holding_relief"], **dd["rechobi_assumed"]["holding_relief_interp"])
     for y in (0, 5, 5.9, 6, 7, 8.5, 9, 9.99, 10, 14, 15, 19, 20, 40):
         keys = [int(k) for k in tbl if int(k) <= y]
         want = tbl[str(max(keys))] if keys else 0.0
@@ -535,8 +536,8 @@ def test_v46_defaults_come_from_json_and_ui_agrees():
         assert w[k] == p[key], (k, w[k], p[key])
     for k, key in pct.items():
         assert abs(w[k] / 100 - p[key]) < 1e-12, k
-    assert w["apt.rcn"] == d["rechobi"]["period_years"] and abs(w["apt.rcr"] / 100 - d["rechobi"]["normal_rate"]) < 1e-12
-    assert w["apt.slc"] == d["special_act"]["legal_cap_far"] and w["apt.sfa"] == d["special_act"]["far_avg"]
+    assert w["apt.rcn"] == d["rechobi_assumed"]["period_years"] and abs(w["apt.rcr"] / 100 - d["rechobi_assumed"]["normal_rate"]) < 1e-12
+    assert w["apt.slc"] == d["special_act"]["legal_cap_far"] and w["apt.sfa"] == d["special_act_assumed"]["far_avg"]
     assert w["apt.pcl"] == d["special_act"]["rate_low"] and w["apt.pch"] == d["special_act"]["rate_high"]
     assert w["apt.pp"] == d["premium"]["rebuild_pct"] and w["apt.rpp"] == d["premium"]["remodel_pct"]
     assert w["apt.rc1"] is False and w["apt.rcon"] is True and w["apt.det"] is True and w["apt.sa"] is False

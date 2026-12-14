@@ -106,8 +106,8 @@ def _inputs():
         st.markdown("**재건축초과이익환수(재초환)**")
         c = st.columns(4)
         p["rc_on"] = c[0].checkbox("재초환 부담금 반영", value=True, key="apt.rcon")
-        p["rc_period_years"] = c[1].number_input("개시~종료 기간(년, 최대 10)", value=float(D["rechobi"]["period_years"]), step=1.0, min_value=1.0, max_value=10.0, key="apt.rcn")
-        p["rc_normal_rate"] = c[2].number_input("정상 주택가격 상승률(연 %)", value=D["rechobi"]["normal_rate"] * 100, step=0.5, min_value=-50.0, max_value=100.0, key="apt.rcr") / 100
+        p["rc_period_years"] = c[1].number_input("개시~종료 기간(년, 최대 10)", value=float(D["rechobi_assumed"]["period_years"]), step=1.0, min_value=1.0, max_value=10.0, key="apt.rcn")
+        p["rc_normal_rate"] = c[2].number_input("정상 주택가격 상승률(연 %)", value=D["rechobi_assumed"]["normal_rate"] * 100, step=0.5, min_value=-50.0, max_value=100.0, key="apt.rcr") / 100
         v = c[3].number_input("개시시점 주택가액(원/세대, 0=종전자산 평가액)", value=0.0, step=1e7, min_value=0.0, format="%.0f", key="apt.rcs")
         p["rc_start_value"] = v or None
         c = st.columns(2)
@@ -119,7 +119,7 @@ def _inputs():
         p["far_legal_cap"] = c[1].number_input("법정상한 용적률(%)", value=D["special_act"]["legal_cap_far"], step=10.0, key="apt.slc", help=f"특례 상한 = 법정상한 × {D['special_act']['multiplier']:g}")
         v = c[2].number_input(f"적용 용적률(%, 0=법정상한×{D['special_act']['multiplier']:g})", value=0.0, step=10.0, min_value=0.0, key="apt.sfs")
         p["far_special"] = v or None
-        p["far_avg"] = c[3].number_input("평균 용적률(%, 공공기여 구간 기준)", value=D["special_act"]["far_avg"], step=10.0, key="apt.sfa")
+        p["far_avg"] = c[3].number_input("평균 용적률(%, 공공기여 구간 기준)", value=D["special_act_assumed"]["far_avg"], step=10.0, key="apt.sfa")
         c2 = c[4].columns(2)
         p["pc_low"] = c2[0].number_input("기여율 이하구간(%)", value=D["special_act"]["rate_low"], step=5.0, min_value=0.0, max_value=100.0, key="apt.pcl")
         p["pc_high"] = c2[1].number_input("기여율 초과구간(%)", value=D["special_act"]["rate_high"], step=5.0, min_value=0.0, max_value=100.0, key="apt.pch")

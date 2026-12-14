@@ -9,7 +9,10 @@
     "other_loss_note": "예시값(출처 미확인): UPS·변압·배전 손실과 조명·보조전력의 합(IT 1kW당 kW). 참고 범위: 최고 효율 설계는 UPS 99%·배전/조명 각 0.5% 가정으로 약 0.02 (Zhang·Masanet·Wang, 'AI Surge Accelerates the Transition to Liquid Cooling', arXiv 2611.23903, 2026, https://arxiv.org/pdf/2611.23903, 조회 2026-12-12). 불확실성 범위 0.03~0.12.",
     "tariff_won_kwh": 170.0,
     "tariff_note": "'단일단가' 모드에서만 쓰는 예시값(출처 미확인). 기본은 한전 산업용(을) 요금표 모드(아래 tariff).",
-    "grid_factor_fallback": 0.4173,
+    "sourced": {
+      "grid_factor_fallback": 0.4173,
+      "source": "2023년도 전력배출계수 확정 0.4173 tCO2eq/MWh, 2025-12-17 공표(factors.json KR 전력계수와 동일)"
+    },
     "grid_factor_note": "기본은 factors.json의 KR 전력계수(2023년도 확정 0.4173 tCO2eq/MWh, 2025-12-17 공표)를 사용하고, 읽지 못하면 이 값을 쓴다. 출처·연도는 화면에 표시.",
     "district_heat_factor": 0.15,
     "discount_rate": 0.06,
@@ -25,9 +28,12 @@
     "sigma_c": 5.0,
     "default_station": "KOR_SO_Seoul.WS.471080_TMYx.2011-2025.epw",
     "wet_bulb_method": "습구온도는 EPW 건구온도·상대습도에 Stull(2011) 근사식 적용(Stull, R., 'Wet-Bulb Temperature from Relative Humidity and Air Temperature', J. Appl. Meteor. Climatol. 50(11), 2011; 상대습도 5~99%, -20~50℃ 범위, 오차 약 ±1℃).",
-    "monthly_mean_c": {
-      "수도권": [-1.9, 0.9, 6.0, 12.5, 18.0, 22.4, 25.7, 26.3, 21.6, 14.8, 7.3, 0.2],
-      "비수도권": [0.3, 2.3, 7.0, 13.0, 18.0, 22.0, 25.3, 26.0, 21.6, 15.6, 9.0, 2.5]
+    "monthly_mean": {
+      "source": "GreenLCC 내장 EPW(TMYx 2011-2025, climate.onebuilding.org 계열 https://climate.onebuilding.org) 시간별 건구온도를 월별로 평균한 뒤 관측소 평균: 수도권 = 서울·인천·수원·이천·화성(매산리) 5곳, 비수도권 = 대전·대구·광주·부산(대청동)·제주 5곳. 2026-12-14 산출(소수 첫째 자리 반올림). 외기냉방 시간 대체 추정(EPW 없을 때)에만 쓴다.",
+      "values": {
+        "수도권": [-2.0, 0.6, 6.6, 12.4, 17.9, 22.8, 25.7, 26.6, 21.4, 14.9, 7.9, -0.4],
+        "비수도권": [2.1, 4.3, 8.6, 14.3, 18.9, 23.0, 26.5, 27.5, 22.7, 17.2, 10.7, 4.2]
+      }
     },
     "station_names_ko": {"Seoul": "서울", "Incheon": "인천", "Daejeon": "대전", "Daegu": "대구", "Gwangju": "광주", "Busan": "부산", "Jeju": "제주", "Icheon": "이천", "Maesanri": "화성(매산리)", "Suwon": "수원"}
   },
@@ -51,26 +57,21 @@
     ]
   },
   "cooling_options": [
-    {"id": "air_chiller", "name": "공랭(CRAH+칠러)", "cool_design": 0.40, "cool_econ": 0.40, "econ_threshold_c": null, "econ_basis": "dry",
-     "fan_share": 0.10, "wue_l_kwh": 1.8, "capex_eok_per_mw": 12.0, "min_rack_kw": 0.0, "max_rack_kw": 30.0, "heat_share": 0.0,
-     "load_kn_m2": 7.5,
-     "source": "냉각전력비 0.40: Uptime 2025 신규시설 평균 PUE 1.48(=1+냉각 0.40+기타 0.08), 전체 평균 1.54와 일치하는 범위. 서버 팬 10%: ASHRAE TC9.9 2021(고밀도 서버 10~20%, 최저 2%). WUE 1.8·설비투자 12억/MW·바닥하중은 예시값(출처 미확인)"},
-    {"id": "air_econ", "name": "공랭+외기냉방", "cool_design": 0.40, "cool_econ": 0.12, "econ_threshold_c": 12.0, "econ_basis": "dry",
-     "fan_share": 0.10, "wue_l_kwh": 1.5, "capex_eok_per_mw": 13.5, "min_rack_kw": 0.0, "max_rack_kw": 30.0, "heat_share": 0.0,
-     "load_kn_m2": 7.5,
-     "source": "cool_design은 air_chiller와 동일 근거. cool_econ 0.12, 외기 12℃(건구) 기준, WUE, 설비투자는 예시값(출처 미확인)"},
-    {"id": "dlc", "name": "직접 액체냉각(DLC, 건식 드라이쿨러)", "cool_design": 0.22, "cool_econ": 0.06, "econ_threshold_c": 22.0, "econ_basis": "dry",
-     "fan_share": 0.04, "wue_l_kwh": 0.8, "capex_eok_per_mw": 16.0, "min_rack_kw": 30.0, "max_rack_kw": 140.0, "heat_share": 0.60,
-     "load_kn_m2": 12.0,
-     "source": "cool_design 0.22: 공랭 0.40 대비 냉각에너지 25~56% 절감 범위 안(0.18~0.30), cool_econ 0.06: 완전 자연냉각 시 건식 PUE 중앙값 1.075 - 기타 0.02 = 0.055 (Zhang·Masanet·Wang, arXiv 2611.23903, 2026). 외기 22℃ 기준·팬 4%·WUE 0.8·설비투자·폐열 회수율 60%는 예시값(출처 미확인)"},
-    {"id": "dlc_evap", "name": "직접 액체냉각(DLC, 냉각탑·증발식)", "cool_design": 0.20, "cool_econ": 0.06, "econ_threshold_c": 24.0, "econ_basis": "wet",
-     "fan_share": 0.04, "wue_l_kwh": 1.2, "capex_eok_per_mw": 16.5, "min_rack_kw": 30.0, "max_rack_kw": 140.0, "heat_share": 0.55,
-     "load_kn_m2": 12.0,
-     "source": "수측 이코노마이저: 습구온도 기준. 냉각 전력비 0.06은 증발식 중앙값 PUE 1.083 - 기타 0.02에서 환산(Zhang 외 2026), WUE는 논문 범위 0.38~2.63 L/kWh 안의 예시값 1.2. 습구 24℃ 기준(랙 입구수 30℃ - 냉각탑·열교환기 접근온도 약 6K 가정), 설비투자, 폐열 회수율은 예시값(출처 미확인)"},
-    {"id": "immersion", "name": "액침냉각", "cool_design": 0.10, "cool_econ": 0.05, "econ_threshold_c": 25.0, "econ_basis": "dry",
-     "fan_share": 0.0, "wue_l_kwh": 0.3, "capex_eok_per_mw": 22.0, "min_rack_kw": 50.0, "max_rack_kw": 150.0, "heat_share": 0.70,
-     "load_kn_m2": 16.0,
-     "source": "범위 참고: 액체냉각 PUE 1.10~1.15(Netceed 2025), 차세대 1.03~1.04(Zhang 외 2026), 벤더 최저 1.01(LiquidStack 2021). cool_design 0.10·cool_econ 0.05(기타 0.08 가산 시 PUE 1.13~1.18)는 이 범위를 참고한 예시값(출처 미확인). 서버 팬 제거, 탱크 중량 바닥하중 16kN/㎡·WUE·설비투자·폐열 회수율 70%도 예시값(출처 미확인)"}
+    {"id": "air_chiller", "name": "공랭(CRAH+칠러)", "econ_basis": "dry",
+     "sourced": {"cool_design": 0.4, "cool_econ": 0.4, "fan_share": 0.1, "wue_l_kwh": 2.9, "capex_eok_per_mw": 24.9, "source": "냉각전력비 0.40: Uptime Institute Global Data Center Survey 2025 신규시설 평균 PUE 1.48(=1+냉각 0.40+기타 0.08)과 일치하는 범위(전체 평균 1.54). 서버 팬 10%: ASHRAE TC9.9 2021 백서(고밀도 서버 10~20%, 최저 2%). WUE 2.9: 수냉식 칠러(냉각탑) 중형 데이터센터 중앙값(PUE 약 1.5와 같은 구성), LBNL, '2024 United States Data Center Energy Usage Report'(Shehabi 외, 2024-12) 그림 4.4 사이트 WUE 시뮬레이션 상자그림 판독 https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf (미국 TMY 기후·설계 운전 가정, 판독 오차 약 ±0.2 L/kWh, 한국 기후에서는 다를 수 있음). 설비투자: Terrapin Construction Group, 'Liquid Cooling vs Air Cooling Data Center Cost (2026)' 2026-11-19 https://terrapincg.com/news/liquid-cooling-vs-air-cooling-data-center-cost-2026 (냉각 시스템만, IT 부하 MW당 설치비, 시공사 기획용 범위의 중간값) × 2025년 평균 환율 1,422.16원/달러(뉴시스 2025-12-31 https://www.newsis.com/view/NISX20251231_0003461119) 1.5~2.0백만 달러/MW의 중간 1.75백만 달러 = 24.9억원/MW (일반 공랭 CRAH+냉수)."},
+     "assumed": {"econ_threshold_c": null, "min_rack_kw": 0.0, "max_rack_kw": 30.0, "heat_share": 0.0, "load_kn_m2": 7.5, "source": "예시값(출처 미확인): 랙 상한 30kW, 폐열 회수율 0, 요구 바닥하중 7.5kN/㎡"}},
+    {"id": "air_econ", "name": "공랭+외기냉방", "econ_basis": "dry",
+     "sourced": {"cool_design": 0.4, "fan_share": 0.1, "wue_l_kwh": 1.3, "capex_eok_per_mw": 24.9, "source": "cool_design 0.40과 서버 팬 10%는 공랭(CRAH+칠러)과 같은 근거(Uptime 2025, ASHRAE TC9.9 2021). WUE 1.3: 외기 이코노마이저 + 수냉식 칠러 중형 데이터센터 중앙값, LBNL, '2024 United States Data Center Energy Usage Report'(Shehabi 외, 2024-12) 그림 4.4 사이트 WUE 시뮬레이션 상자그림 판독 https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf (미국 TMY 기후·설계 운전 가정, 판독 오차 약 ±0.2 L/kWh, 한국 기후에서는 다를 수 있음). 설비투자는 공랭과 같은 범위 24.9억원/MW(설비투자: Terrapin Construction Group, 'Liquid Cooling vs Air Cooling Data Center Cost (2026)' 2026-11-19 https://terrapincg.com/news/liquid-cooling-vs-air-cooling-data-center-cost-2026 (냉각 시스템만, IT 부하 MW당 설치비, 시공사 기획용 범위의 중간값) × 2025년 평균 환율 1,422.16원/달러(뉴시스 2025-12-31 https://www.newsis.com/view/NISX20251231_0003461119)); 외기냉방 추가 설비 비용은 이 출처에 없어 반영하지 않음."},
+     "assumed": {"cool_econ": 0.12, "econ_threshold_c": 12.0, "min_rack_kw": 0.0, "max_rack_kw": 30.0, "heat_share": 0.0, "load_kn_m2": 7.5, "source": "예시값(출처 미확인): cool_econ 0.12, 외기 12℃(건구) 기준, 랙 상한 30kW, 폐열 0, 바닥하중"}},
+    {"id": "dlc", "name": "직접 액체냉각(DLC, 건식 드라이쿨러)", "econ_basis": "dry",
+     "sourced": {"cool_design": 0.22, "cool_econ": 0.06, "wue_l_kwh": 0.05, "capex_eok_per_mw": 42.7, "source": "cool_design 0.22: 공랭 0.40 대비 냉각에너지 25~56% 절감 범위 안(0.18~0.30), cool_econ 0.06: 완전 자연냉각 시 건식 PUE 중앙값 1.075 - 기타 0.02 = 0.055 (Zhang·Masanet·Wang, arXiv 2611.23903, 2026 https://arxiv.org/pdf/2611.23903). WUE 0.05: IT 액체냉각 + 건식 드라이쿨러는 그림에서 거의 0(가습만 사용, 판독 근사값), LBNL, '2024 United States Data Center Energy Usage Report'(Shehabi 외, 2024-12) 그림 4.4 사이트 WUE 시뮬레이션 상자그림 판독 https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf (미국 TMY 기후·설계 운전 가정, 판독 오차 약 ±0.2 L/kWh, 한국 기후에서는 다를 수 있음). 설비투자 42.7억원/MW(3.0백만 달러/MW): Terrapin Construction Group 2026-11-19 https://terrapincg.com/news/liquid-cooling-vs-air-cooling-data-center-cost-2026 의 직접 액체냉각 3.0~5.2백만 달러/IT MW(냉각 시스템만, CDU·열배출 포함, 콜드플레이트·전기·건물 제외) 중 하한. 같은 회사의 다른 자료(https://terrapincg.com/news/average-cost-to-build-a-data-center-in-the-usa, 2026-08; 총 건설비 10~13백만 달러/IT MW 중 냉각 15~25%)는 액체냉각을 공랭 냉각 1.5~2.0의 약 2배(3.0~4.0)로 보아 두 자료가 겹치는 구간의 하한을 썼다. 환율 1,422.16원/달러(뉴시스 2025-12-31 https://www.newsis.com/view/NISX20251231_0003461119)."},
+     "assumed": {"econ_threshold_c": 22.0, "fan_share": 0.04, "min_rack_kw": 30.0, "max_rack_kw": 140.0, "heat_share": 0.6, "load_kn_m2": 12.0, "source": "예시값(출처 미확인): 외기 22℃ 기준, 팬 비중 4%, 랙 범위 30~140kW, 폐열 회수율 60%, 바닥하중 12kN/㎡"}},
+    {"id": "dlc_evap", "name": "직접 액체냉각(DLC, 냉각탑·증발식)", "econ_basis": "wet",
+     "sourced": {"cool_econ": 0.06, "wue_l_kwh": 2.0, "capex_eok_per_mw": 42.7, "source": "수측 이코노마이저: 습구온도 기준. 냉각 전력비 0.06은 증발식 중앙값 PUE 1.083 - 기타 0.02에서 환산(Zhang 외 2026 https://arxiv.org/pdf/2611.23903). WUE 2.0: IT 액체냉각 + 수측 이코노마이저(수냉식 칠러) 대규모 시설 중앙값, LBNL, '2024 United States Data Center Energy Usage Report'(Shehabi 외, 2024-12) 그림 4.4 사이트 WUE 시뮬레이션 상자그림 판독 https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf (미국 TMY 기후·설계 운전 가정, 판독 오차 약 ±0.2 L/kWh, 한국 기후에서는 다를 수 있음). 설비투자는 직접 액체냉각과 같은 42.7억원/MW(3.0백만 달러/MW): Terrapin Construction Group 2026-11-19 https://terrapincg.com/news/liquid-cooling-vs-air-cooling-data-center-cost-2026 의 직접 액체냉각 3.0~5.2백만 달러/IT MW(냉각 시스템만, CDU·열배출 포함, 콜드플레이트·전기·건물 제외) 중 하한. 같은 회사의 다른 자료(https://terrapincg.com/news/average-cost-to-build-a-data-center-in-the-usa, 2026-08; 총 건설비 10~13백만 달러/IT MW 중 냉각 15~25%)는 액체냉각을 공랭 냉각 1.5~2.0의 약 2배(3.0~4.0)로 보아 두 자료가 겹치는 구간의 하한을 썼다. 환율 1,422.16원/달러(뉴시스 2025-12-31 https://www.newsis.com/view/NISX20251231_0003461119)."},
+     "assumed": {"cool_design": 0.2, "econ_threshold_c": 24.0, "fan_share": 0.04, "min_rack_kw": 30.0, "max_rack_kw": 140.0, "heat_share": 0.55, "load_kn_m2": 12.0, "source": "예시값(출처 미확인): cool_design 0.20, 습구 24℃ 기준(랙 입구수 30℃ - 접근온도 약 6K 가정), 팬 4%, 랙 범위, 폐열 회수율 55%, 바닥하중"}},
+    {"id": "immersion", "name": "액침냉각", "econ_basis": "dry",
+     "sourced": {"wue_l_kwh": 0.05, "capex_eok_per_mw": 49.8, "source": "WUE 0.05: 액침 전용 공표값은 없어 같은 건식 드라이쿨러 구성의 IT 액체냉각 판독값을 준용(LBNL, '2024 United States Data Center Energy Usage Report'(Shehabi 외, 2024-12) 그림 4.4 사이트 WUE 시뮬레이션 상자그림 판독 https://eta-publications.lbl.gov/sites/default/files/2024-12/lbnl-2024-united-states-data-center-energy-usage-report_1.pdf (미국 TMY 기후·설계 운전 가정, 판독 오차 약 ±0.2 L/kWh, 한국 기후에서는 다를 수 있음)). 설비투자 49.8억원/MW(3.5백만 달러/MW): 단상 액침 3.5~6.0백만 달러/MW(Terrapin 2026-11-19 https://terrapincg.com/news/liquid-cooling-vs-air-cooling-data-center-cost-2026)와 같은 회사의 1MW 액침 블록 2.5~3.5백만 달러(공랭 냉각의 약 2배, https://terrapincg.com/news/average-cost-to-build-a-data-center-in-the-usa, 2026-08; 총 건설비 10~13백만 달러/IT MW 중 냉각 15~25%)가 겹치는 값. 환율 1,422.16원/달러(뉴시스 2025-12-31 https://www.newsis.com/view/NISX20251231_0003461119)."},
+     "assumed": {"cool_design": 0.1, "cool_econ": 0.05, "econ_threshold_c": 25.0, "fan_share": 0.0, "min_rack_kw": 50.0, "max_rack_kw": 150.0, "heat_share": 0.7, "load_kn_m2": 16.0, "source": "예시값(출처 미확인): 냉각전력비 0.10·0.05는 액체냉각 PUE 1.10~1.15(Netceed 2025), 1.03~1.04(Zhang 외 2026), 벤더 1.01(LiquidStack 2021) 범위를 참고한 값, 외기 25℃ 기준, 팬 제거, 랙 범위 50~150kW, 폐열 70%, 탱크 중량 바닥하중 16kN/㎡"}}
   ],
   "rack": {
     "default_kw": 80.0, "min_kw": 10.0, "max_kw": 150.0,
@@ -111,7 +112,8 @@
       },
       "hvB_opt2": {
         "label": "산업용(을) 고압B 선택Ⅱ (154kV, 전력량요금 추정)", "basic_per_kw_month": 7380.0, "estimated": true,
-        "energy": {"summer": {"off": 127.6, "mid": 174.8, "peak": 239.1}, "spring_fall": {"off": 127.6, "mid": 144.8, "peak": 161.9}, "winter": {"off": 134.6, "mid": 174.8, "peak": 214.1}},
+        "energy": {"note": "예시값(추정, 공식 단가표 미확인): 개편 후 고압A 선택Ⅱ에 고압B-고압A 구판 차이를 더한 환산값",
+                   "summer": {"off": 127.6, "mid": 174.8, "peak": 239.1}, "spring_fall": {"off": 127.6, "mid": 144.8, "peak": 161.9}, "winter": {"off": 134.6, "mid": 174.8, "peak": 214.1}},
         "estimate_note": "추정: 고압B 선택Ⅱ 기본요금 7,380원/kW는 확인(한전 한글 전기요금표·ECOK). 전력량요금은 개편 후 고압B 단가표를 구하지 못해 '개편 후 고압A 선택Ⅱ + 한전 2023-11-09 시행표의 고압B-고압A 차이(경부하 +11.6, 중간 +11.0~11.4, 최대 +9.5~11.0원)'로 환산했다. 고압B 선택Ⅰ 여름 최대부하 242.9원(보도·나무위키 인용) 대비 오차 약 2원 수준으로 점검했으나 공식 단가표로 교체 필요."
       }
     },
@@ -159,7 +161,7 @@
   "checklist": {
     "label": "참고용 자체 점검표, 공식 평가 아님; 세부 매뉴얼 2027년 초 예정, 2026-11-16 시행 운영규정 기준",
     "manual_placeholder": "[자리표시] 기후에너지환경부가 세부 매뉴얼(평가항목별 기준·신속심사 절차)을 내면 아래 자체 배점·구간을 그 기준으로 교체할 예정. 보도 2건의 시점이 다르다: 에너지신문 2026-11-15는 '매뉴얼 연내 마련, 통합정보시스템 내년 초'로 전했고, 이 프로그램의 기존 안내는 '2027년 초'다. 공식 문서 확인 필요.",
-    "pass_score": {"수도권": 75.0, "비수도권": 70.0},
+    "pass_score": {"수도권": 75.0, "비수도권": 70.0, "source": "'전력계통영향평가 제도 운영에 관한 규정' 2026-11-16 시행(고시 제2026-284호) 데이터센터 통과점수, 에너지신문 2026-11-15 https://www.energy-news.co.kr/news/articleView.html?idxno=229786 (고시 원문은 직접 확인하지 못함)"},
     "pass_score_source": "'전력계통영향평가 제도 운영에 관한 규정' 2026-11-16 시행(고시 제2026-284호). 데이터센터 수도권 75점(시범운영 70점에서 상향), 비수도권·기타 70점. 에너지신문 2026-11-15 https://www.energy-news.co.kr/news/articleView.html?idxno=229786 ; Shin&Kim 뉴스레터 https://www.shinkim.com/kor/media/newsletter/3607 ; 한국일보 2026-11-15 https://www.hankookilbo.com/news/article/A2026111514030003651 (조회 2026-12-12). 고시 원문은 직접 확인하지 못함.",
     "official_structure": {
       "technical": [["전력공급 여유", "25"], ["전력공급 여유 확보 난이도", "20"], ["적정전압 유지 가능 여부", "가/부"], ["전력공급 영향 최소화 방안(자가발전·xEMS·ESS)", "10"], ["적정전압 신청 여부", "-15 감점"]],

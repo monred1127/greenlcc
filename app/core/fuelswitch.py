@@ -104,13 +104,17 @@ def weights_from_monthly(monthly):
 @lru_cache(maxsize=1)
 def _emission_cached():
     d = _D()["emission_fallback"]
-    ef = {"elec": d["elec"], "gas": d["gas"], "district": d["district"]}
+    ef = {"elec": d["elec"], "gas": d["gas"], "district": d["district"]["value"]}
     try:
         k = db._load("factors.json")["co2"]["KR"]
         ef = {"elec": k.get("electricity", ef["elec"]), "gas": k.get("gas", ef["gas"]),
               "district": k.get("district_heat", ef["district"])}
     except Exception:
         pass
+    # 요금·보일러 효율은 총발열량(HHV) 기준이고 배출계수(IPCC 56.1 kg/GJ x 3.6 = 0.202)는 순발열량(LHV) 기준이므로
+    # 가스 kWh(HHV)에 맞게 NCV/GCV 로 환산한다(v4.7, 약 -9.6%).
+    hv = _V()["gas"]["heating_value"]
+    ef["gas"] = ef["gas"] * hv["ncv_mj_per_nm3"] / hv["gcv_mj_per_nm3"]
     return ef
 
 
@@ -415,6 +419,21 @@ def _validate(p, sysd):
             raise ValueError(f"{k} 가 유한한 숫자가 아닙니다.")
     if not all(math.isfinite(float(v)) for v in p["loads"].values()):
         raise ValueError("열부하 원단위가 유한한 숫자가 아닙니다.")
+    for k in ("gross_area_per_hh", "non_hvac_kwh_hh_month", "facility_won_per_kw", "subsidy_pct", "subsidy_won"):
+        v = p.get(k, 0.0)
+        if v is None or not math.isfinite(float(v)):
+            raise ValueError(f"{k} 가 유한한 숫자가 아닙니다.")
+        if float(v) < 0:
+            raise ValueError(f"{k} 는 음수일 수 없습니다.")
+    if p.get("price_mode", "tariff") == "flat":
+        for f, v in p["prices"].items():
+            if v is None or not math.isfinite(float(v)) or float(v) < 0:
+                raise ValueError(f"단가({f})는 유한한 0 이상의 수여야 합니다.")
+    for k in ("infl", "energy_esc", "carbon_esc"):
+        if float(p[k]) < -1.0:
+            raise ValueError(f"{k} 는 -100% 이상이어야 합니다.")
+    if float(p["carbon_price"]) < 0:
+        raise ValueError("탄소가격은 음수일 수 없습니다.")
     if int(p["years"]) < 1:
         raise ValueError("분석기간은 1년 이상이어야 합니다.")
     if p["discount"] <= -1.0:

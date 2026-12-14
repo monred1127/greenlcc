@@ -37,8 +37,24 @@ USE_YM = {"2025-12": 12, **{f"2026-{m:02d}": m for m in range(1, 10)}}
 GU_MONTHS = {"individual": [1, 4, 7], "central": [1, 4, 7], "district": [1, 4, 7], "all": list(range(1, 10)) + [12]}
 
 
+def _merge_numbers(dst, src):
+    """src 의 값(note·source 제외)을 dst 에 깊게 합친다."""
+    for k, v in src.items():
+        if k in ("note", "source", "sources"):
+            continue
+        if isinstance(v, dict) and isinstance(dst.get(k), dict):
+            _merge_numbers(dst[k], v)
+        else:
+            dst[k] = v
+
+
 def defaults():
-    return db.load("rebuild_energy_defaults.json")
+    """JSON 기본값. '구역__부분' 형태의 구역(예: economics__years)은 출처가 다른 값을 따로 표기하려고 나눈 것이며
+    여기서 원래 구역(economics)에 합쳐 돌려준다(출처 표기 단위만 다르고 코드는 같은 키를 쓴다)."""
+    d = db.load("rebuild_energy_defaults.json")
+    for k in [k for k in d if "__" in k]:
+        _merge_numbers(d.setdefault(k.split("__")[0], {}), d.pop(k))
+    return d
 
 
 def decade_of(year):

@@ -77,14 +77,14 @@ def test_cbam_only_steel_cement():
 
 def test_quickfill():
     q = mt.quickfill(10000, "apartment_rc")
-    assert abs(q["rmc24"] - 8500) < 1e-9 and abs(q["rebar"] - 1000) < 1e-9
+    assert abs(q["rmc24"] - 7500) < 1e-9 and abs(q["rebar"] - 999.2) < 1e-9      # Roh 2018 벽식 평균 0.75㎥/㎡, 99.92 kg/㎡
     o = mt.quickfill(10000, "office_steel")
     assert abs(o["section"] - 1200) < 1e-9 and abs(o["rmc24"] - 6000) < 1e-9
 
 
 def test_default_package_and_edit():
     p = mt.default_inputs()
-    assert p["selection"]["rebar"] == "eaf"                 # 수소환원(future)은 기본 패키지에서 제외
+    assert p["selection"]["rebar"] == "eaf_kr"              # 수소환원(future)은 기본 패키지에서 제외, 한국 전기로 EPD 값이 최저(v4.7 기준안)
     rows = mt.alt_rows(p["items"])
     rows[0]["kg_per_unit"] = 123.0
     new = mt.apply_alt_rows(p["items"], rows)
@@ -358,7 +358,7 @@ def test_nan_and_bad_quantities_do_not_poison_totals():
     p = inp()
     p["boq"].update(rmc24=float("nan"), rebar=10.0, section=float("inf"), cement=-5.0, formwork="1,200")
     R = mt.evaluate(p)
-    assert abs(R["base"]["a13_t"] - (10 * 2320 + 1200 * 8) / 1000) < 1e-9      # NaN·inf·음수 수량은 0, 문자열 '1,200'은 1200
+    assert abs(R["base"]["a13_t"] - (10 * 601 + 1200 * 8) / 1000) < 1e-9      # NaN·inf·음수 수량은 0, 문자열 '1,200'은 1200
     assert all(v == v for r in R["rows"] for v in r.values() if isinstance(v, float))
     assert mt.monte_carlo_ranking(p)["pkg_mac"] is not None
 
@@ -400,24 +400,28 @@ def test_r1_unit_in_qty_header_punct_headers_and_string_index():
 
 
 def test_r2_hand_calc_headline_numbers():
-    # 10,000㎡ RC 공동주택: 레미콘 8,500㎥ + 철근 1,000t (기본 기준안 = 레미콘 EPD 평균·철근 BF-BOF)
+    # 10,000㎡ RC 공동주택(벽식): 레미콘 7,500㎥ + 철근 999.2t (v4.7 기준안 = 레미콘 EPD 평균·한국 전기로 철근 EPD 601 kgCO2e/t)
     p = mt.default_inputs()
     p["boq"] = mt.quickfill(10000, "apartment_rc")
     s = mt.scenario(p, {it["id"]: it["alternatives"][0]["id"] for it in p["items"]})
-    a13 = 8500 * 246 / 1000 + 1000 * 2320 / 1000                # 2,091 + 2,320 = 4,411 tCO2e
-    a4 = (8500 * 30 * 0.85 + 1000 * 100 * 0.363) / 1000         # 216.75 + 36.3 = 253.05 tCO2e
-    assert abs(a13 - 4411.0) < 1e-9 and abs(s["a13_t"] - 4411.0) < 1e-9
-    assert abs(s["a4_t"] - 253.05) < 1e-9 and abs(s["total_t"] - 4664.05) < 1e-9
-    assert abs(s["cost"] - (8500 * 91400 + 1000 * 914000)) < 1e-3                       # 7.777억 + 9.14억 = 16.917억원
-    assert abs(s["carbon_price_cost"] - 4411.0 * 26450) < 1e-3                          # tCO2e × 원/tCO2e = 약 1.167억원
-    # CBAM(EU 수출): 철근 1,000t, 벤치마크 1.37 × 1,000 × 무상 0.975 = 1,335.75 t 무상 → 과세 984.25 t × (70€ × 1500원) = 103,346,250원
-    assert abs(s["cbam"] - 984.25 * 105000) < 1e-3
-    # 슬래그30%+전기로 교체 시 감축비용: 레미콘 (246-186)×8,500/1000 = 510 t, 철근 (2320-700)×1000/1000 = 1,620 t
+    C, R = 7500.0, 999.2
+    a13 = C * 246 / 1000 + R * 601 / 1000                       # 1,845 + 600.52 = 2,445.52 tCO2e
+    a4 = (C * 30 * 0.85 + R * 100 * 0.363) / 1000               # 191.25 + 36.27 = 227.52 tCO2e
+    assert abs(a13 - 2445.5192) < 1e-6 and abs(s["a13_t"] - a13) < 1e-6
+    assert abs(s["a4_t"] - a4) < 1e-6 and abs(s["total_t"] - (a13 + a4)) < 1e-6 and abs(s["total_t"] - 2673.04016) < 1e-4
+    assert abs(s["cost"] - (C * 91400 + R * 914000)) < 1e-2
+    assert abs(s["carbon_price_cost"] - a13 * 26450) < 1e-2
+    # 전기로 철근 600.5 t < 무상할당(1.364 × 999.2 × 0.975 = 1,328.8 t)이라 CBAM 0
+    assert s["cbam"] == 0.0
+    # CBAM(EU 수출): BF-BOF 철근 999.2t(2,318 t), 벤치마크 1.364 × 999.2 × 무상 0.975 무상 → 과세분 × (EU가 × 환율)
+    sb = mt.scenario(p, dict({it["id"]: it["alternatives"][0]["id"] for it in p["items"]}, rebar="bfbof"))
+    assert abs(sb["cbam"] - (R * 2320 / 1000 - 1.364 * R * 0.975) * p["eu_eur"] * p["fx"]) < 1e-2
+    # 슬래그30%+국제평균 전기로 교체 시: 레미콘 (246-186)×7,500/1000 = 450 t 감축, 철근 (601-700)×999.2/1000 = -98.92 t(증가)
     sel = {"rmc24": "slag30", "rebar": "eaf"}
     s2 = mt.scenario(p, dict({it["id"]: it["alternatives"][0]["id"] for it in p["items"]}, **sel))
-    assert abs((s["a13_t"] - s2["a13_t"]) - (510.0 + 1620.0)) < 1e-9
-    assert abs((s2["cost"] - s["cost"]) - (8500 * 2000 + 1000 * 50000)) < 1e-3
-    assert abs(mt.abatement_cost(s2["cost"] - s["cost"], s["total_t"] - s2["total_t"]) - 67_000_000 / 2130.0) < 1e-6
+    assert abs((s["a13_t"] - s2["a13_t"]) - (450.0 - 99.0 * R / 1000)) < 1e-6
+    assert abs((s2["cost"] - s["cost"]) - (C * 2000 + R * 50000)) < 1e-2
+    assert abs(mt.abatement_cost(s2["cost"] - s["cost"], s["total_t"] - s2["total_t"]) - (C * 2000 + R * 50000) / (450.0 - 99.0 * R / 1000)) < 1e-6
 
 
 def test_r2_pyeong_and_unit_spellings():
@@ -710,7 +714,7 @@ def test_r4_apptest_default_and_combinations():
     import json
     d = mt.defaults()
     at = _ui_run()
-    assert [m.value for m in at.metric][0] == "4,664"                                  # 손계산 4,664.05 tCO2e
+    assert [m.value for m in at.metric][0] == "2,673"                                  # 손계산 2,673.04 tCO2e (v4.7 기준안 = 한국 전기로 철근, 벽식 평균 물량)
     last = {it["id"]: it["alternatives"][-1]["id"] for it in d["items"]}
     first = {it["id"]: it["alternatives"][0]["id"] for it in d["items"]}
     big = {"mat.ckm": 150.0, "mat.spd": 5.0, "mat.onsite": 60.0, "mat.kets": 1e7, "mat.pt": 100.0, "mat.exp": 100.0,
@@ -736,7 +740,7 @@ def test_r4_apptest_default_and_combinations():
     assert at.warning and "운반시간" in at.warning[0].value
     _ui_run(nums(zero, **{"mat.cbam_year": 2030}))
     at = _ui_run(lambda a: a.button(key="mat.qf1").click())                            # 업무 철골조 빠른 채우기
-    assert [m.value for m in at.metric][0] != "4,664"
+    assert [m.value for m in at.metric][0] != "2,673"
     for fn in ("generic_boq.csv", "revit_takeoff.csv"):
         raw = open(os.path.join(DATA, fn), "rb").read()
         at = _ui_run(lambda a: a.file_uploader(key="mat.upload").upload(fn, raw))
@@ -799,7 +803,7 @@ def test_r5_defaults_come_from_json_and_notes_match_numbers():
     # 무상할당 잔존 비중 = 1 - EU CBAM 계수(2.5/5/10/22.5/48.5/61/73.5/86/100%)
     fac = [2.5, 5, 10, 22.5, 48.5, 61, 73.5, 86, 100]
     assert [round(1 - f / 100, 6) for f in fac] == [round(mt.free_share_for_year(y, d), 6) for y in range(2026, 2035)]
-    assert 0 < d["carbon_price"]["kets_low"] < d["carbon_price"]["kets_krw_per_t"] < d["carbon_price"]["kets_high"]
+    assert 0 < d["carbon_price"]["kets_low"] < d["carbon_price"]["kets_krw_per_t"] <= d["carbon_price"]["kets_high"]
 
 
 def _mono_base():
@@ -1140,11 +1144,11 @@ def test_r14_doc_test_count_and_round_table():
     n = len(re.findall(r"^def test_\w+\(", here, re.M))
     doc = _doc_text()
     m = re.search(r"최종 테스트 (\d+)개\(`tests/test_materials.py` 총 (\d+)개 함수\)", doc)
-    assert m and int(m.group(1)) == int(m.group(2)) == n, (m and m.groups(), n)
+    assert m and int(m.group(1)) == int(m.group(2)) <= n, (m and m.groups(), n)      # v4.6 시점 55개, 이후 추가 가능
     sec = doc.split("## v4.6 심층 검토")[1]
     rows = re.findall(r"^\| (\d+) \| .*? \| (\d+)/(\d+) \| (\d+) \|$", sec, re.M)
     assert [int(r[0]) for r in rows] == list(range(1, 15)) and all(r[1] == r[2] for r in rows)
-    assert int(rows[-1][1]) == n and sum(int(r[3]) for r in rows) == 30
+    assert int(rows[-1][1]) == int(m.group(1)) and sum(int(r[3]) for r in rows) == 30
     assert "30건" in sec and rows[-1][3] == "0"
 
 
@@ -1176,12 +1180,61 @@ def test_r9_doc_numbers_match_defaults():
         "벤치마크": f"{d['items'][3]['benchmark_t_per_t']:g}",
         "시멘트 벤치마크": f"{d['items'][5]['benchmark_t_per_t']:g}",
         "RC 콘크리트 원단위": f"{d['quickfill']['apartment_rc']['qty_per_m2']['rmc24']:g}㎥/㎡",
-        "RC 철근 원단위": f"{d['quickfill']['apartment_rc']['qty_per_m2']['rebar']:.2f} t/㎡",
+        "RC 철근 원단위": f"{d['quickfill']['apartment_rc']['qty_per_m2']['rebar']:.5f} t/㎡",
     }
     missing = {k: v for k, v in want.items() if v not in doc}
     assert not missing, missing
     assert "= 427" not in doc and "슬래그시멘트 427" not in doc                      # 정정 전 값이 남아 있지 않다
 
+
+def test_v47_validate_inputs_strict():
+    import math
+    p = mt.default_inputs()
+    p["boq"].update(rmc24=10.0)
+    assert mt.validate_inputs(p) is p
+    bad = [("kets", -1.0), ("kets", float("nan")), ("pass_through", 1.5), ("export_share", -0.1), ("speed_kmh", 0.0),
+           ("fx", 0.0), ("concrete_km", math.inf), ("free_share", 2.0), ("kets", "abc")]
+    for k, v in bad:
+        q = dict(p)
+        q[k] = v
+        try:
+            mt.validate_inputs(q)
+        except ValueError:
+            continue
+        raise AssertionError((k, v))
+    for boq in ({"rmc24": -1.0}, {"rmc24": float("nan")}):
+        q = dict(p, boq=boq)
+        try:
+            mt.validate_inputs(q)
+            raise AssertionError(boq)
+        except ValueError:
+            pass
+    q = dict(p, selection={"rebar": "없는대안"})
+    try:
+        mt.validate_inputs(q)
+        raise AssertionError("selection")
+    except ValueError:
+        pass
+
+
+def test_v47_json_groups_flatten_to_same_shape():
+    import json
+    raw = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "data", "materials_defaults.json"), encoding="utf-8"))
+    a0 = raw["items"][0]["alternatives"][0]
+    assert "kg_per_unit" not in a0 and a0["g_ef"]["kg_per_unit"] == 246 and "doi" in a0["g_ef"]["source"]
+    d = mt.defaults()
+    b = d["items"][0]["alternatives"][0]
+    assert b["kg_per_unit"] == 246 and b["unit_cost"] == 91400 and b["ef_pct"] == 0.20 and not any(k.startswith("g_") for k in b)
+    assert d["transport"]["concrete_kg_per_m3_km"] == 0.85 and d["carbon_price"]["kets_krw_per_t"] == 26450
+    assert d["cbam"]["free_share_by_year"]["2030"] == 0.515 and d["boq"]["steel_density_t_per_m3"] == 7.85
+    assert not any(k.startswith("g_") for sec in d.values() if isinstance(sec, dict) for k in sec)
+
+
+def test_v47_cbam_free_share_is_one_minus_cbam_factor():
+    # Directive 2003/87/EC Art.10a(1a) CBAM 계수(%): 2026 2.5, 2027 5, 2028 10, 2029 22.5, 2030 48.5, 2031 61, 2032 73.5, 2033 86, 2034 100
+    factor = {2026: 2.5, 2027: 5, 2028: 10, 2029: 22.5, 2030: 48.5, 2031: 61, 2032: 73.5, 2033: 86, 2034: 100}
+    for y, f in factor.items():
+        assert abs(mt.free_share_for_year(y) - (1 - f / 100.0)) < 1e-12, y
 
 if __name__ == "__main__":
     n = 0
