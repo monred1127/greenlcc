@@ -112,7 +112,7 @@ def test_waste_heat_equivalence():
     h = dc.waste_heat(p, row, opt)
     assert abs(h["mwh_th"] - 87600 * 0.6 * 0.5) < 1e-6          # 26,280 MWh_th
     assert abs(h["households"] - 26280 / 8.0) < 1e-6            # 3,285세대
-    assert abs(h["offset_t"] - 26280 * 0.15) < 1e-6
+    assert abs(h["offset_t"] - 26280 * 0.1301) < 1e-6           # v4.9: 한국지역난방공사 수도권 연계지사 36,136 kgCO2/TJ × 0.0036
     assert dc.waste_heat(dict(p, replace_district_heat=False), row, opt)["offset_t"] == 0.0
     air = dc.waste_heat(p, row, _opt("a", .4, .4, .1, heat=0.0))
     assert air["mwh_th"] == 0.0
@@ -478,9 +478,12 @@ def test_r5_json_code_consistency():
     p = dc.default_inputs()
     assert (p["it_mw"], p["util"], p["gfa_m2"], p["grid_spare_mw"], p["ppa_share"]) == (i["it_mw"], i["util"], i["gfa_m2"], i["grid_spare_mw"], i["ppa_share"])
     # 같은 값이 JSON 여러 곳에 있는 경우 서로 일치
-    assert u["util"][1] == i["util"] and u["other_loss"][1] == g["other_loss_per_it"] and u["tariff_scale"][1] == 1.0 and u["lead_scale"][1] == 1.0
+    # v4.9: 중복 숫자 삭제 — 불확실성 배열의 가운데(기준) 값은 null, PPA 비중은 inputs.ppa_share 하나
+    assert all(u[k][1] is None for k in ("util", "other_loss", "tariff_scale", "lead_scale", "grid_factor"))
     assert u["grid_factor"][0] == d["grid_scenarios"]["ndc2030"]["base"] and u["grid_factor"][2] == d["grid_scenarios"]["previous_official"]["value"]
-    assert next(o for o in d["power_options"] if o["id"] == "ppa")["renewable_share"] == i["ppa_share"]
+    assert "renewable_share" not in next(o for o in d["power_options"] if o["id"] == "ppa")
+    ppa = next(r for r in dc.run_all(dict(p, ppa_share=i["ppa_share"]), with_uncertainty=False)["power"] if r["id"] == "grid_ppa" or r["id"] == "ppa")
+    assert abs(ppa["clean_share"] - i["ppa_share"]) < 1e-12
     assert abs(g["grid_factor_fallback"] - dc.grid_factor()) < 1e-12
     assert d["_meta"]["checklist_label"] == d["checklist"]["label"]
     assert abs(sum(d["checklist"]["weights"].values()) - 100.0) < 1e-9
@@ -712,7 +715,7 @@ def test_r10_no_heat_customer_means_no_households():
     h = dc.waste_heat(p, row, opt)
     assert abs(h["mwh_th"] - 26280.0) < 1e-6 and h["households"] == 0.0 and h["offset_t"] == 0.0
     h2 = dc.waste_heat(dict(p, has_heat_customer=True), row, opt)
-    assert abs(h2["households"] - 3285.0) < 1e-9 and abs(h2["offset_t"] - 26280 * 0.15) < 1e-6
+    assert abs(h2["households"] - 3285.0) < 1e-9 and abs(h2["offset_t"] - 26280 * 0.1301) < 1e-6
 
 def test_r9_doc_matches_code_and_json():
     import re

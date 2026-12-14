@@ -783,10 +783,16 @@ def test_r5_defaults_come_from_json_and_notes_match_numbers():
     assert (p["limit_min"], p["speed_kmh"], p["concrete_km"], p["steel_km"]) == (t["limit_min"], t["speed_kmh"], t["concrete_km"], t["steel_km"])
     assert t["limit_min_cool"] == 120 and d["quickfill"]["default_gfa_m2"] == 10000
     assert mt._pct_defaults() == (d["uncertainty"]["default_ef_pct"], d["uncertainty"]["default_cost_pct"])
-    # 슬래그시멘트 원단위는 노트의 산식 0.5×815 + 0.5×37.7 과 일치(반올림 1 이내)
+    # v4.9: 슬래그시멘트는 공개 EPD 제품군 평균 601 kgCO2e/t(뉴시스 2026-07-21)와 합의가 102,500원/t(이데일리 2023-09-25).
+    # 이전 이론 산정 0.5×815 + 0.5×37.7 = 426 은 공개 평균보다 29% 낮아 교체했다(실제 슬래그 시멘트 단가는 OPC 112,000보다 낮다).
     cem = next(i for i in d["items"] if i["id"] == "cement")
     sc = next(a for a in cem["alternatives"] if a["id"] == "slagcem")
-    assert abs(sc["kg_per_unit"] - (0.5 * 815 + 0.5 * 37.7)) <= 1.0
+    opc = next(a for a in cem["alternatives"] if a["id"] == "base")
+    assert sc["kg_per_unit"] == 601 and sc["unit_cost"] == 102500 and opc["unit_cost"] == 112000
+    assert abs(sc["ef_pct"] - (601 - 516) / 601) < 1e-3          # ± = 제품군 평균 대비 최저 EPD(516) 편차
+    assert sc["kg_per_unit"] < opc["kg_per_unit"] and sc["unit_cost"] < opc["unit_cost"]
+    assert cem["benchmark_t_per_t"] == 0.666                      # 죽은 중복값 0.7(품목 직속)은 v4.9에서 제거: g_bench 0.666이 항상 덮어썼다
+    assert d["carbon_price"]["kets_high"] == 30100 and d["cbam"]["year"] == 2026
     # 30·40MPa 슬래그 대안은 노트대로 24MPa 비율(186/246, 125/246) 적용
     byid = {i["id"]: {a["id"]: a for a in i["alternatives"]} for i in d["items"]}
     for r in ("rmc30", "rmc40"):

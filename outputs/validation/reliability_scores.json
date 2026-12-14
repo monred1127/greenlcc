@@ -27,8 +27,8 @@
     "5/5 허용오차 이내(출처 있는 5건 이상 필요)"
    ],
    "G 기본값 출처": [
-    11.103896103896103,
-    "114/154 출처 표기; 예: ['.design_life.벽식', '.design_life.라멘', '.design_life.무량판', '.remodel_life_ext_years']"
+    10.714285714285714,
+    "110/154 출처 표기; 예: ['.required_rate_sources[0].value', '.required_rate_sources[0].price_year', '.design_life.벽식', '.design_life.라멘']"
    ],
    "H 화면": [
     10.0,
@@ -39,8 +39,8 @@
     "산식, 출처, 한계, 검증, 불확실성"
    ]
   },
-  "total": 96.1,
-  "seconds": 13.3
+  "total": 95.7,
+  "seconds": 14.8
  },
  {
   "tool": "fuelswitch",
@@ -67,11 +67,11 @@
    ],
    "F 외부 대조": [
     16.666666666666668,
-    "5/6 허용오차 이내(출처 있는 5건 이상 필요); ['지역난방 공동주택 난방사용량 서울 강남구 78개 단지, kWh/㎡(난방기): 오차 35% > 30%']"
+    "5/6 허용오차 이내(출처 있는 5건 이상 필요); ['지역난방 공동주택 난방사용량 서울 강남구 78개 단지, kWh/㎡(난방기): 오차 36% > 30%']"
    ],
    "G 기본값 출처": [
-    6.497695852534562,
-    "94/217 출처 표기; 예: ['.defaults.area_m2', '.defaults.custom_scenario_pct.gas', '.defaults.custom_scenario_pct.elec', '.defaults.custom_scenario_pct.district']"
+    4.216589861751152,
+    "61/217 출처 표기; 예: ['.defaults.area_m2', '.defaults.custom_scenario_pct.gas', '.defaults.custom_scenario_pct.elec', '.defaults.custom_scenario_pct.district']"
    ],
    "H 화면": [
     10.0,
@@ -82,8 +82,8 @@
     "산식, 출처, 한계, 검증, 불확실성"
    ]
   },
-  "total": 88.2,
-  "seconds": 18.4
+  "total": 85.9,
+  "seconds": 20.6
  },
  {
   "tool": "materials",
@@ -109,12 +109,12 @@
     "9/9 일치(5건 이상 필요)"
    ],
    "F 외부 대조": [
-    10.0,
-    "11/22 허용오차 이내(출처 있는 5건 이상 필요); ['[레미콘+철근 몫] 벽식 판상형: 0.77㎥×409 + 98.13kg×0.438 = 357.9 kgCO2e/㎡: 오차 31% > 30%', '물량: 벽식 철근+철골 0.061 tonf/㎡ (Hong 외 2010) vs 빠른채우기 벽식 철근: 오차 64% > 30%', '물량: 무량판 철근+철골 0.068 tonf/㎡ (Hong 외 2010) vs 빠른채우기 무량판 철근: 오차 119% > 30%']"
+    10.434782608695652,
+    "12/23 허용오차 이내(출처 있는 5건 이상 필요); ['[레미콘+철근 몫] 벽식 판상형: 0.77㎥×409 + 98.13kg×0.438 = 357.9 kgCO2e/㎡: 오차 31% > 30%', '물량: 벽식 철근+철골 0.061 tonf/㎡ (Hong 외 2010) vs 빠른채우기 벽식 철근: 오차 64% > 30%', '물량: 무량판 철근+철골 0.068 tonf/㎡ (Hong 외 2010) vs 빠른채우기 무량판 철근: 오차 119% > 30%']"
    ],
    "G 기본값 출처": [
-    4.468085106382978,
-    "42/141 출처 표기; 예: ['.items[0].alternatives[0].g_unc_cost.cost_pct', '.items[0].alternatives[1].g_ef.kg_per_unit', '.items[0].alternatives[1].g_cost.unit_cost', '.items[0].alternatives[1].g_unc.ef_pct']"
+    4.5,
+    "42/140 출처 표기; 예: ['.items[0].alternatives[0].g_unc_cost.cost_pct', '.items[0].alternatives[1].g_ef.kg_per_unit', '.items[0].alternatives[1].g_cost.unit_cost', '.items[0].alternatives[1].g_unc.ef_pct']"
    ],
    "H 화면": [
     10.0,
@@ -125,8 +125,8 @@
     "산식, 출처, 한계, 검증, 불확실성"
    ]
   },
-  "total": 79.5,
-  "seconds": 17.6
+  "total": 79.9,
+  "seconds": 18.8
  },
  {
   "tool": "datacenter",
@@ -153,11 +153,11 @@
    ],
    "F 외부 대조": [
     16.666666666666668,
-    "10/12 허용오차 이내(출처 있는 5건 이상 필요); ['Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(증발식) WUE: 오차 641% > 30%', 'Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(건식 드라이쿨러) WUE: 오차 81% > 30%']"
+    "10/12 허용오차 이내(출처 있는 5건 이상 필요); ['Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(냉각탑·증발식) WUE [경계 불일치: 전 시설 평균 대 증발식 전용]: 오차 641% > 30%', 'Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(건식 드라이쿨러) WUE [경계 불일치: 전 시설 평균 대 건식 전용]: 오차 81% > 30%']"
    ],
    "G 기본값 출처": [
-    7.768924302788845,
-    "130/251 출처 표기; 예: ['.general.other_loss_per_it', '.general.tariff_won_kwh', '.general.district_heat_factor', '.general.discount_rate']"
+    8.292682926829269,
+    "136/246 출처 표기; 예: ['.general.other_loss_per_it', '.general.sourced.grid_factor_fallback', '.general.discount_rate', '.general.asset_life_years']"
    ],
    "H 화면": [
     10.0,
@@ -168,8 +168,8 @@
     "산식, 출처, 한계, 검증, 불확실성"
    ]
   },
-  "total": 89.4,
-  "seconds": 24.4
+  "total": 90.0,
+  "seconds": 27.6
  },
  {
   "tool": "rebuild_energy",
@@ -199,8 +199,8 @@
     "7/7 허용오차 이내(출처 있는 5건 이상 필요)"
    ],
    "G 기본값 출처": [
-    11.818181818181818,
-    "26/33 출처 표기; 예: ['.engineering__hot_water.hot_water_reduction.pre1990', '.engineering__hot_water.hot_water_reduction.1990s', '.engineering__hot_water.hot_water_reduction.2000s', '.engineering__hot_water.hot_water_reduction.2010+']"
+    5.454545454545454,
+    "12/33 출처 표기; 예: ['.model__shrink.shrink_k', '.model__clip.factor_clip[0]', '.model__clip.factor_clip[1]', '.model__clip.mix_clip[0]']"
    ],
    "H 화면": [
     10.0,
@@ -211,7 +211,7 @@
     "산식, 출처, 한계, 검증, 불확실성"
    ]
   },
-  "total": 96.8,
-  "seconds": 8.0
+  "total": 90.5,
+  "seconds": 9.1
  }
 ]

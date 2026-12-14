@@ -1,4 +1,4 @@
-# 스크리닝 도구 신뢰성 테스트 (2026-12-14 22:08)
+# 스크리닝 도구 신뢰성 테스트 (2026-12-14 23:45)
 
 채점기: `tools/reliability_score.py` (배점과 규칙은 파일 머리말 참고)
 
@@ -9,64 +9,64 @@
 | C 잘못된 입력 | 5 | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 |
 | D 결정성 | 5 | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 |
 | E 독립 손계산 | 10 | 10.0 | 10.0 | 10.0 | 10.0 | 10.0 |
-| F 외부 대조 | 20 | 20.0 | 16.7 | 10.0 | 16.7 | 20.0 |
-| G 기본값 출처 | 15 | 11.1 | 6.5 | 4.5 | 7.8 | 11.8 |
+| F 외부 대조 | 20 | 20.0 | 16.7 | 10.4 | 16.7 | 20.0 |
+| G 기본값 출처 | 15 | 10.7 | 4.2 | 4.5 | 8.3 | 5.5 |
 | H 화면 | 10 | 10.0 | 10.0 | 10.0 | 10.0 | 10.0 |
 | I 설명서 | 5 | 5.0 | 5.0 | 5.0 | 5.0 | 5.0 |
-| **합계** | 100 | **96.1** | **88.2** | **79.5** | **89.4** | **96.8** |
+| **합계** | 100 | **95.7** | **85.9** | **79.9** | **90.0** | **90.5** |
 
 ## 세부
-### apartment — 96.1점 (13.3 s)
+### apartment — 95.7점 (14.8 s)
 - A 단위 테스트: 15.0/15 — exit 0: OK: 50 tests passed
 - B 무작위 강건성: 15.0/15 — 성공 300/300, 변동 키 57/57, 기본입력 포괄 1.00
 - C 잘못된 입력: 5.0/5 — 100/100 처리, 자체 사례 10건
 - D 결정성: 5.0/5 — 반복 동일 True, 입력 불변 True
 - E 독립 손계산: 10.0/10 — 10/10 일치(5건 이상 필요)
 - F 외부 대조: 20.0/20 — 5/5 허용오차 이내(출처 있는 5건 이상 필요)
-- G 기본값 출처: 11.1/15 — 114/154 출처 표기; 예: ['.design_life.벽식', '.design_life.라멘', '.design_life.무량판', '.remodel_life_ext_years']
+- G 기본값 출처: 10.7/15 — 110/154 출처 표기; 예: ['.required_rate_sources[0].value', '.required_rate_sources[0].price_year', '.design_life.벽식', '.design_life.라멘']
 - H 화면: 10.0/10 — 8/8 렌더 성공, 조합 7개
 - I 설명서: 5.0/5 — 산식, 출처, 한계, 검증, 불확실성
 
-### fuelswitch — 88.2점 (18.4 s)
+### fuelswitch — 85.9점 (20.6 s)
 - A 단위 테스트: 15.0/15 — exit 0: OK: 54 tests passed
 - B 무작위 강건성: 15.0/15 — 성공 300/300, 변동 키 38/38, 기본입력 포괄 1.00
 - C 잘못된 입력: 5.0/5 — 99/99 처리, 자체 사례 12건
 - D 결정성: 5.0/5 — 반복 동일 True, 입력 불변 True
 - E 독립 손계산: 10.0/10 — 9/9 일치(5건 이상 필요)
-- F 외부 대조: 16.7/20 — 5/6 허용오차 이내(출처 있는 5건 이상 필요); ['지역난방 공동주택 난방사용량 서울 강남구 78개 단지, kWh/㎡(난방기): 오차 35% > 30%']
-- G 기본값 출처: 6.5/15 — 94/217 출처 표기; 예: ['.defaults.area_m2', '.defaults.custom_scenario_pct.gas', '.defaults.custom_scenario_pct.elec', '.defaults.custom_scenario_pct.district']
+- F 외부 대조: 16.7/20 — 5/6 허용오차 이내(출처 있는 5건 이상 필요); ['지역난방 공동주택 난방사용량 서울 강남구 78개 단지, kWh/㎡(난방기): 오차 36% > 30%']
+- G 기본값 출처: 4.2/15 — 61/217 출처 표기; 예: ['.defaults.area_m2', '.defaults.custom_scenario_pct.gas', '.defaults.custom_scenario_pct.elec', '.defaults.custom_scenario_pct.district']
 - H 화면: 10.0/10 — 8/8 렌더 성공, 조합 7개
 - I 설명서: 5.0/5 — 산식, 출처, 한계, 검증, 불확실성
 
-### materials — 79.5점 (17.6 s)
+### materials — 79.9점 (18.8 s)
 - A 단위 테스트: 15.0/15 — exit 0: OK 58 tests
 - B 무작위 강건성: 15.0/15 — 성공 300/300, 변동 키 29/29, 기본입력 포괄 1.00
 - C 잘못된 입력: 5.0/5 — 71/71 처리, 자체 사례 8건
 - D 결정성: 5.0/5 — 반복 동일 True, 입력 불변 True
 - E 독립 손계산: 10.0/10 — 9/9 일치(5건 이상 필요)
-- F 외부 대조: 10.0/20 — 11/22 허용오차 이내(출처 있는 5건 이상 필요); ['[레미콘+철근 몫] 벽식 판상형: 0.77㎥×409 + 98.13kg×0.438 = 357.9 kgCO2e/㎡: 오차 31% > 30%', '물량: 벽식 철근+철골 0.061 tonf/㎡ (Hong 외 2010) vs 빠른채우기 벽식 철근: 오차 64% > 30%', '물량: 무량판 철근+철골 0.068 tonf/㎡ (Hong 외 2010) vs 빠른채우기 무량판 철근: 오차 119% > 30%']
-- G 기본값 출처: 4.5/15 — 42/141 출처 표기; 예: ['.items[0].alternatives[0].g_unc_cost.cost_pct', '.items[0].alternatives[1].g_ef.kg_per_unit', '.items[0].alternatives[1].g_cost.unit_cost', '.items[0].alternatives[1].g_unc.ef_pct']
+- F 외부 대조: 10.4/20 — 12/23 허용오차 이내(출처 있는 5건 이상 필요); ['[레미콘+철근 몫] 벽식 판상형: 0.77㎥×409 + 98.13kg×0.438 = 357.9 kgCO2e/㎡: 오차 31% > 30%', '물량: 벽식 철근+철골 0.061 tonf/㎡ (Hong 외 2010) vs 빠른채우기 벽식 철근: 오차 64% > 30%', '물량: 무량판 철근+철골 0.068 tonf/㎡ (Hong 외 2010) vs 빠른채우기 무량판 철근: 오차 119% > 30%']
+- G 기본값 출처: 4.5/15 — 42/140 출처 표기; 예: ['.items[0].alternatives[0].g_unc_cost.cost_pct', '.items[0].alternatives[1].g_ef.kg_per_unit', '.items[0].alternatives[1].g_cost.unit_cost', '.items[0].alternatives[1].g_unc.ef_pct']
 - H 화면: 10.0/10 — 8/8 렌더 성공, 조합 7개
 - I 설명서: 5.0/5 — 산식, 출처, 한계, 검증, 불확실성
 
-### datacenter — 89.4점 (24.4 s)
+### datacenter — 90.0점 (27.6 s)
 - A 단위 테스트: 15.0/15 — exit 0: OK: 31 tests passed
 - B 무작위 강건성: 15.0/15 — 성공 300/300, 변동 키 29/29, 기본입력 포괄 1.00
 - C 잘못된 입력: 5.0/5 — 63/63 처리, 자체 사례 9건
 - D 결정성: 5.0/5 — 반복 동일 True, 입력 불변 True
 - E 독립 손계산: 10.0/10 — 10/10 일치(5건 이상 필요)
-- F 외부 대조: 16.7/20 — 10/12 허용오차 이내(출처 있는 5건 이상 필요); ['Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(증발식) WUE: 오차 641% > 30%', 'Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(건식 드라이쿨러) WUE: 오차 81% > 30%']
-- G 기본값 출처: 7.8/15 — 130/251 출처 표기; 예: ['.general.other_loss_per_it', '.general.tariff_won_kwh', '.general.district_heat_factor', '.general.discount_rate']
+- F 외부 대조: 16.7/20 — 10/12 허용오차 이내(출처 있는 5건 이상 필요); ['Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(냉각탑·증발식) WUE [경계 불일치: 전 시설 평균 대 증발식 전용]: 오차 641% > 30%', 'Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(건식 드라이쿨러) WUE [경계 불일치: 전 시설 평균 대 건식 전용]: 오차 81% > 30%']
+- G 기본값 출처: 8.3/15 — 136/246 출처 표기; 예: ['.general.other_loss_per_it', '.general.sourced.grid_factor_fallback', '.general.discount_rate', '.general.asset_life_years']
 - H 화면: 10.0/10 — 8/8 렌더 성공, 조합 7개
 - I 설명서: 5.0/5 — 산식, 출처, 한계, 검증, 불확실성
 
-### rebuild_energy — 96.8점 (8.0 s)
+### rebuild_energy — 90.5점 (9.1 s)
 - A 단위 테스트: 15.0/15 — exit 0: OK: 27 tests passed
 - B 무작위 강건성: 15.0/15 — 성공 300/300, 변동 키 10/10, 기본입력 포괄 1.00
 - C 잘못된 입력: 5.0/5 — 28/28 처리, 자체 사례 10건
 - D 결정성: 5.0/5 — 반복 동일 True, 입력 불변 True
 - E 독립 손계산: 10.0/10 — 10/10 일치(5건 이상 필요)
 - F 외부 대조: 20.0/20 — 7/7 허용오차 이내(출처 있는 5건 이상 필요)
-- G 기본값 출처: 11.8/15 — 26/33 출처 표기; 예: ['.engineering__hot_water.hot_water_reduction.pre1990', '.engineering__hot_water.hot_water_reduction.1990s', '.engineering__hot_water.hot_water_reduction.2000s', '.engineering__hot_water.hot_water_reduction.2010+']
+- G 기본값 출처: 5.5/15 — 12/33 출처 표기; 예: ['.model__shrink.shrink_k', '.model__clip.factor_clip[0]', '.model__clip.factor_clip[1]', '.model__clip.mix_clip[0]']
 - H 화면: 10.0/10 — 7/7 렌더 성공, 조합 6개
 - I 설명서: 5.0/5 — 산식, 출처, 한계, 검증, 불확실성

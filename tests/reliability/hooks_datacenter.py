@@ -152,9 +152,12 @@ def benchmarks():
                  "source": "https://navercorp.com/en/service/datacenterGak (NAVER, GAK Chuncheon 1.12 PUE)"})
     # 6 Microsoft 평균 WUE 0.27 L/kWh (2025, 블로그). 모델: DLC 증발식 WUE
     m6 = _bm("dlc_evap", rack_kw=80.0)["water_m3"] / (20.0 * 0.7 * 8760.0)
-    rows.append({"label": "Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(증발식) WUE",
+    # v4.9 경계 점검: 2025년 평균 0.27 은 증발 보조 공랭·건식 설계가 섞인 전 시설 평균이라 '증발식 냉각탑 DLC'와 경계가 다르다.
+    #   같은 글의 초기(2000년대 초) 평균 2.3 L/kWh 로 바꾸는 안은 검토했으나, 글이 2.3 의 냉각 방식을 밝히지 않고(추정) 당시 설비는 DLC 도
+    #   아니어서 같은 경계라고 볼 근거가 없다. 관측값을 바꾸면 통과를 위한 교체가 되므로 0.27 그대로 두고 실패를 유지한다(검토: 메인 세션).
+    rows.append({"label": "Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(냉각탑·증발식) WUE [경계 불일치: 전 시설 평균 대 증발식 전용]",
                  "model": m6, "observed": 0.27, "tolerance": 0.30,
-                 "source": "https://blogs.microsoft.com/?p=52563006 (Microsoft On the Issues, 물 사용 강도 20년 추이, 2025 WUE 0.27 L/kWh)"})
+                 "source": "https://blogs.microsoft.com/?p=52563006 (Microsoft Official Blog 2026-06-24, 2025 평균 WUE 0.27 L/kWh; 초기 2.3 L/kWh 는 냉각 방식 미기재라 대조에 쓰지 않음)"})
     # 7 Equinix 2024 증발식 냉각 시설 평균 WUE 1.55 (포트폴리오 전체 0.95). 모델: 공랭(IT 공랭)+외기냉방+수냉 칠러 구성의 WUE.
     # 모델 WUE 는 LBNL 시뮬레이션 판독값이라 다른 출처(운영 실적)와의 대조다.
     m7 = _bm("air_econ", rack_kw=20.0)["water_m3"] / (20.0 * 0.7 * 8760.0)
@@ -163,7 +166,9 @@ def benchmarks():
                  "source": "https://www.equinix.com/resources/data-sheets/sustainability-data-summary (Equinix Sustainability Data Summary, 2024: 증발식 시설 WUE 1.55, 전체 0.95; 검색 요약으로 확인)"})
     # 8 같은 Microsoft 평균 WUE 0.27 을 건식(물을 거의 쓰지 않는) 구성과 대조 — 위 6번(증발식 DLC)과 별개로 유형을 바꿔 본 것
     m8 = _bm("dlc", rack_kw=80.0)["water_m3"] / (20.0 * 0.7 * 8760.0)
-    rows.append({"label": "Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(건식 드라이쿨러) WUE",
+    # v4.9 경계 점검: 0.27 은 전 시설(증발 보조 공랭 포함) 평균이라 건식 전용 구성과 경계가 다르다. Microsoft 의 무증발(zero-water) 설계는
+    #   '거의 0'을 목표로만 밝혔고(2024-12 공식 블로그) 수치 실측 공표가 없어 관측값을 바꿀 수 없다. 경계 불일치 상태로 남겨 실패를 유지한다.
+    rows.append({"label": "Microsoft 평균 WUE 0.27 L/kWh(2025) vs 모델 DLC(건식 드라이쿨러) WUE [경계 불일치: 전 시설 평균 대 건식 전용]",
                  "model": m8, "observed": 0.27, "tolerance": 0.30,
                  "source": "https://blogs.microsoft.com/?p=52563006 (Microsoft On the Issues, 물 사용 강도 20년 추이, 2025 WUE 0.27 L/kWh)"})
     # 9 냉각 설비투자 교차검증(공랭): Turner & Townsend 2026 미국 60MW 설계 총 건설비 12.08달러/W(TrueLook 인용) × 냉각 비중 15~25%의 중간 20%

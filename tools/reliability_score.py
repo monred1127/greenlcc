@@ -20,7 +20,7 @@
   D 결정성·캐시 안전                  5   같은 입력 같은 결과, 다른 입력 사이에 끼어도 같은 결과, 입력 객체 불변
   E 독립 손계산 대조                 10   5건 이상, rtol 1% 이하만 인정
   F 외부 실측·문헌 대조              20   출처(URL·DOI) 있는 5건 이상, 허용오차 30% 이하만 인정
-  G 기본값 출처 표기율               15   JSON 숫자값 중 출처(연도·URL·법령·규격 포함) 있는 비율
+  G 기본값 출처 표기율               15   JSON 숫자값 중 출처·메모 키에 URL·DOI·법령·고시·규격·EPD·통계가 있는 비율(연도만은 불인정)
   H 화면 렌더링                      10   기본 화면 + 위젯 조합 5개 이상, 예외 없음
   I 설명서                            5   산식·출처·한계·검증·불확실성 절
 """
@@ -48,10 +48,13 @@ TOOLS = {
     "rebuild_energy": ("ui_rebuild_energy", "page_rebuild_energy", "rebuild_energy.md"),
 }
 N_FUZZ = 300
+# v4.9: 키 이름이 아니라 내용으로 판정한다. 연도·'기준'만 있는 문구는 출처가 아니다(URL·DOI·법령·고시·규격·EPD·통계 필요).
 SOURCE_KEYS = {"source", "sources", "src", "ref", "refs", "reference", "references", "출처", "근거", "basis",
-               "note", "notes", "_note", "_source", "citation"}
+               "_source", "citation", "note", "notes", "_note"}
+NOTE_KEYS = set()
 BAD_SOURCE = re.compile(r"예시값|예시 값|출처 ?미확인|미확인|placeholder|TODO|임의|가정값", re.I)
-GOOD_SOURCE = re.compile(r"https?://|doi|10\.\d{4,}/|(19|20)\d\d|법|규칙|고시|기준|지침|KS ?[A-Z]|ISO|EN ?\d|ASHRAE|IPCC|EPD|통계")
+GOOD_SOURCE = re.compile(r"https?://|doi|10\.\d{4,}/|법\s*제|법률|시행령|시행규칙|고시|지침|규정|KS ?[A-Z]|ISO ?\d|"
+                         r"EN ?\d|ASHRAE|IPCC|CIBSE|EPD|통계")
 
 
 def _finite_outputs(out):
@@ -206,8 +209,14 @@ def _json_leaves(obj, ctx_sourced, out, path=""):
                     here = True
                 elif BAD_SOURCE.search(txt):
                     here = False
+        for k in obj:
+            if str(k).lower() in NOTE_KEYS:
+                v = obj[k]
+                txt = " ".join(map(str, v)) if isinstance(v, list) else str(v)
+                if BAD_SOURCE.search(txt):
+                    here = False
         for k, v in obj.items():
-            if str(k).startswith("_") or str(k).lower() in SOURCE_KEYS:
+            if str(k).startswith("_") or str(k).lower() in SOURCE_KEYS | NOTE_KEYS:
                 continue
             _json_leaves(v, here, out, f"{path}.{k}")
     elif isinstance(obj, list):

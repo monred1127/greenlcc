@@ -413,7 +413,6 @@
    "name": "시멘트(별도 구매분)",
    "unit": "t",
    "cbam": true,
-   "benchmark_t_per_t": 0.7,
    "alternatives": [
     {
      "id": "base",
@@ -423,10 +422,10 @@
       "source": "koreascience JAKO201113253031023 (2011, 세계 평균 OPC 0.815 tCO2/t; 국가 LCI DB 값 아님)"
      },
      "g_cost": {
-      "unit_cost": 119600,
-      "source": "쌍용C&E 1종 벌크시멘트 공시 인상가 119,600원/t (2023-07 적용, 104,800원에서 +14.1%), 이코노미스트 2023-05-31 https://economist.co.kr/article/view/ecn202305310071. 2차 자료이며 2026 가격 아님(3년 이상 경과)"
+      "unit_cost": 112000,
+      "source": "건설·레미콘업계와 쌍용C&E 최종 합의가: 1종 벌크시멘트 톤당 112,000원, 2023-10-16 적용(쌍용C&E 최초 통보 119,600원에서 하향), 이데일리 2023-09-25 https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03230806635743728. 2차 자료이며 2026 가격 아님(3년 이상 경과)"
      },
-     "note": "원단위: OPC 세계 평균 0.815 tCO2/t(2011 학술논문 인용값, 국가 LCI DB 아님). 단가: 쌍용C&E 1종 벌크 119,600원/t(2023-07 인상가, 2차 자료·2026 시세 아님; v4.8에서 예시값 90,000 교체). 레미콘에 이미 포함된 시멘트와 중복 입력 금지.",
+     "note": "원단위: OPC 세계 평균 0.815 tCO2/t(2011 학술논문 인용값, 국가 LCI DB 아님; 한국 시멘트 업계 평균 환경성적표지 754 kgCO2e/t(아세아시멘트 보도 2026-07-21)와 8% 차이). 단가: 1종 벌크 112,000원/t(2023-10-16 최종 합의가, 2차 자료·2026 시세 아님; v4.9에서 최초 통보가 119,600을 합의가로 교체). 레미콘에 이미 포함된 시멘트와 중복 입력 금지.",
      "g_unc_ef": {
       "ef_pct": 0.12,
       "source": "관측 편차: 한국 시멘트 산업 톤당 배출 720 kg(2022, 보도 https://v.daum.net/v/20240711160310433, 집계 주체 미명시) 대 OPC 815 → (815-720)/815 = 0.117. 2차 자료"
@@ -438,21 +437,24 @@
     },
     {
      "id": "slagcem",
-     "name": "고로슬래그시멘트(슬래그 50% 가정)",
+     "name": "고로슬래그시멘트 1종(환경성적표지 제품군 평균)",
      "g_ef": {
-      "kg_per_unit": 426,
-      "source": "산정 0.5×815 + 0.5×37.7 = 426.35 (OPC 2011 논문 JAKO201113253031023, 고로슬래그미분말 0.0377 kgCO2/kg 대한건축학회 2012 춘계학술발표대회 논문 초록)"
+      "kg_per_unit": 601,
+      "source": "환경성적표지 1종 슬래그시멘트 제품군 평균 601 kgCO2e/t (아세아시멘트 516, 제품군 평균 대비 -14.1%), 뉴시스 2026-07-21 https://www.newsis.com/view/NISX20260721_0003717191 (확인: https://news.nate.com/view/20260721n22993). 2차 자료(보도)이며 슬래그 치환율은 미공개"
      },
      "g_cost": {
-      "unit_cost": 122600,
-      "source": "예시값(출처 미확인): 비고 참조"
+      "unit_cost": 102500,
+      "source": "건설·레미콘업계와 쌍용C&E 최종 합의가: 슬래그시멘트 톤당 102,500원, 2023-10-16 적용(최초 통보 109,300원에서 하향), 이데일리 2023-09-25 https://edaily.co.kr/News/Read?mediaCodeNo=257&newsId=03230806635743728. 2차 자료이며 2026 가격 아님"
      },
-     "g_unc": {
-      "ef_pct": 0.2,
+     "g_unc_ef": {
+      "ef_pct": 0.141,
+      "source": "관측 편차: 1종 슬래그시멘트 EPD 아세아시멘트 516 대 제품군 평균 601 kgCO2e/t, (601-516)/601 = 0.141 (뉴시스 2026-07-21 https://www.newsis.com/view/NISX20260721_0003717191). 한쪽(낮은 쪽) 편차이며 2차 자료"
+     },
+     "g_unc_cost": {
       "cost_pct": 0.2,
       "source": "판단에 의한 ± 비율(예시값, 통계적 신뢰구간 아님)"
      },
-     "note": "산정 추정: 0.5×815 + 0.5×37.7 = 426.35 ≈ 426 kgCO2e/t (클링커 50% 감축 가정; 고로슬래그미분말 0.0377 kgCO2/kg 2012 춘계학술대회 논문 초록). 국가 LCI DB 고로슬래그시멘트 값 미확인. 단가는 OPC 119,600 + 프리미엄 3,000원/t(프리미엄은 예시값, 출처 미확인)."
+     "note": "v4.9 변경: v4.8까지 원단위 426 kgCO2e/t(0.5×815 + 0.5×37.7 이론 산정, 슬래그 50% 가정)와 단가 122,600원(OPC+3,000 예시 프리미엄)이었다. 공개 EPD 제품군 평균 601 kgCO2e/t(이론 산정이 29% 낮게 평가)와 합의가 102,500원(OPC 112,000보다 낮음, 프리미엄 가정과 반대 방향)으로 교체. 조회 2026-12-14"
     },
     {
      "id": "scf",
@@ -587,8 +589,8 @@
   },
   "g_kets_range": {
    "kets_low": 8580,
-   "kets_high": 26450,
-   "source": "관측 범위: 최저 KAU25 8,580원(2025-08, 한국거래소 자료 인용) https://www.eco-business.com/id/news/south-korea-carbon-prices-jump-nearly-50-per-cent-as-tighter-emissions-caps-loom/ ; 최고 경매 낙찰 26,450원(2026-06-10) https://view.asiae.co.kr/article/2026061122461262993. 2026-12 시세는 확인하지 못함, KRX에서 갱신"
+   "kets_high": 30100,
+   "source": "관측 범위: 최저 KAU25 8,580원(2025-08, 한국거래소 자료 인용) https://www.eco-business.com/id/news/south-korea-carbon-prices-jump-nearly-50-per-cent-as-tighter-emissions-caps-loom/ ; 최고 종가 30,100원(2026-08-20, 2022-03 이후 처음 3만원 돌파) 에너지경제 2026-08-25 https://edata.ekn.kr/article/view/ekn202608250002 (v4.9: 기존 최고 경매 낙찰 26,450원은 기본 가격으로 유지). 2026-12 시세는 확인하지 못함, KRX에서 갱신"
   },
   "g_eu": {
    "eu_eur_per_t": 78.27,
@@ -623,8 +625,11 @@
    },
    "source": "무상할당 잔존 비중 = 1 - CBAM 계수. Directive 2003/87/EC Art. 10a(1a) (Directive (EU) 2023/959로 개정), Regulation (EU) 2023/956 Art. 31. 값 대조: European Parliament Research Service 2026-07 https://research.europarl.europa.eu/contents/publications/EPRS/2026/07/EPRS_BRI(2026)789377.html (2026 97.5, 2027 95, 2028 90, 2029 77.5, 2030 51.5, 2031 39, 2032 26.5, 2033 14%, 2034 0). 2026-07 제안 COM(2026) 616은 확정 법이 아님"
   },
-  "g_assume": {
+  "g_year": {
    "year": 2026,
+   "source": "CBAM 정식(definitive) 기간 시작 연도 2026: Regulation (EU) 2023/956(전환기간 2023-10-01~2025-12-31, 2026-01-01부터 인증서 의무). 무상할당 잔존표(2026 97.5% 등)와 같은 연도 체계 https://research.europarl.europa.eu/contents/publications/EPRS/2026/07/EPRS_BRI(2026)789377.html"
+  },
+  "g_assume": {
    "export_share": 1.0,
    "origin_paid_krw_per_t": 0.0,
    "source": "사용자 입력 기본 설정(예시값)"

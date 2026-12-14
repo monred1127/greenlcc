@@ -297,10 +297,16 @@ def benchmarks():
                 "source": "Lee WJ et al., 설비공학논문집 26(10):474-480 (2014), doi:10.6110/KJACR.2014.26.10.474, https://koreascience.kr/article/JAKO201433150756793.page",
                 "note": "주의: v4.7 공동주택 기본 부하(난방+급탕 85)는 같은 연구자의 공급면적 기준 값(Lee 외 2014, 84.2/83.9/86.4)에서 온 것이라 독립 검증이 아니다. 관측은 전용면적 기준 103.7이고 모델은 입력(공급면적 해석)/0.95이므로 차이는 면적 기준(약 20%)과 설비 효율에서 온다."})
     # (2) 서울 강남구 78개 단지 지역난방 난방사용량 평균 98 kWh/㎡ (2010.10~2011.4, 난방만)
-    m = run(_bench_inputs("district_heat", ["ehp"], dhw=0.0))["current_district_kwh_per_m2"]
+    # v4.9 경계 점검(논문 본문 PDF 확인): 자료는 K-apt '난방비용'(급탕 별도 항목)에서 환산, 기간 2010.10~2011.4(7개월), 면적은 '전체난방면적'.
+    # -> 모델 쪽을 같은 경계로: 급탕 0, 현재설비 지역난방 사용량 중 10~4월 월별 합만 집계(월 분포는 모델의 서울 HDD18 가중치).
+    i2 = _bench_inputs("district_heat", ["ehp"], dhw=0.0)
+    _p = _build(copy.deepcopy(i2))
+    _cur = next(r for r in fs.run_all(_p) if r["scenario_id"] == "normal" and r["role"] == "current")
+    _mm = _cur["energy_monthly"]["district"]
+    m = sum(_mm[k] for k in (9, 10, 11, 0, 1, 2, 3)) / _p["area"]
     out.append({"label": "지역난방 공동주택 난방사용량 서울 강남구 78개 단지, kWh/㎡(난방기)", "model": m, "observed": 98.0, "tolerance": 0.30,
                 "source": "Park SH et al., 한국태양에너지학회 학술대회논문집 2012.03a:293-298, https://koreascience.kr/article/CFKO201230533383484.do",
-                "note": "급탕 포함 여부가 초록에 없어 난방만(급탕 0)으로 비교. 노후 단지가 많은 2010-11년 실측(전용면적 기준 추정)이라 대전 31개 단지 평균(공급면적 기준)에서 온 기본 난방 원단위 60.7이 낮게 나온다."})
+                "note": "v4.9 경계 점검: 관측은 K-apt 난방비용 기반 난방만(급탕 별도)·2010.10~2011.4·'전체난방면적' 기준(본문). 모델도 급탕 0, 10~4월 월 합만 사용(연간 대비 약 3% 감소, 오히려 격차 확대). 면적 기준(난방면적이 전용인지 공급인지)은 논문에 정의가 없고 후속 논문(Lee 2014, KJACR 26(8))도 '면적기준 언급 없음'·'관리자 입력 금액 기반이라 정확도 낮음'으로 평가. 전용면적이라면 모델에 x1.25(대전 31개 단지 전용률 80.4%)를 곱해야 하나 확인 불가라 적용하지 않음. 노후 단지(압구정·대치) 실측이라 신축 가정 난방 원단위 60.7이 낮게 나오며, 값 조정은 하지 않아 실패로 유지."})
     # (3) Fraunhofer ISE WP-QS im Bestand 2024: 기존 건물 공기열 히트펌프 SPF 평균 3.4 (난방+급탕 겸용)
     m = run(_bench_inputs("gas_boiler", ["ehp"]))["cand_first_load_per_energy"]
     out.append({"label": "공기열 히트펌프 현장 SPF 평균(독일 기존 단독주택 49대, 2024)", "model": m, "observed": 3.4, "tolerance": 0.30,

@@ -42,10 +42,19 @@ def _flatten(d):
             o.update(g)
         if srcs:
             o["source"] = " / ".join(srcs)
-    gs = d["general"].pop("sourced", None)
-    if gs:
-        gs.pop("source", None)
-        d["general"].update(gs)
+    for k in [k for k in d["general"] if k.startswith("sourced")]:      # v4.9: 출처가 다른 값 묶음마다 sourced_* 로 나눠 적는다
+        gs = d["general"].pop(k)
+        if isinstance(gs, dict):
+            gs.pop("source", None)
+            d["general"].update(gs)
+    for sec in ("climate", "checklist"):                                   # v4.9: 같은 방식(출처 묶음 'sourced')
+        gs = d[sec].pop("sourced", None)
+        if gs:
+            gs.pop("source", None)
+            d[sec].update(gs)
+    for k, v in list(d.get("uncertainty", {}).items()):                    # v4.9: grid_factor 는 출처 있는 {range, source} 묶음
+        if isinstance(v, dict) and "range" in v:
+            d["uncertainty"][k] = v["range"]
     cl = d["climate"]
     mm = cl.pop("monthly_mean", None)
     if mm:
@@ -398,7 +407,7 @@ def eval_power(p, mwh, opts=None, d=None):
             if grid_cost is not None:
                 cost_won = grid_cost
         elif kind == "grid_ppa":
-            sh = p.get("ppa_share", po.get("renewable_share", 0.5))
+            sh = p.get("ppa_share", d["inputs"]["ppa_share"])       # v4.9: PPA 재생 비중 기본값은 inputs.ppa_share 하나만 둔다
             cf, share = p["grid_factor"] * (1 - sh), sh
             if grid_cost is not None:
                 cost_won = grid_cost + po.get("premium_won_kwh", 15.0)

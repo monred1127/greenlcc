@@ -7,25 +7,35 @@
   "general": {
     "other_loss_per_it": 0.08,
     "other_loss_note": "예시값(출처 미확인): UPS·변압·배전 손실과 조명·보조전력의 합(IT 1kW당 kW). 참고 범위: 최고 효율 설계는 UPS 99%·배전/조명 각 0.5% 가정으로 약 0.02 (Zhang·Masanet·Wang, 'AI Surge Accelerates the Transition to Liquid Cooling', arXiv 2611.23903, 2026, https://arxiv.org/pdf/2611.23903, 조회 2026-12-12). 불확실성 범위 0.03~0.12.",
-    "tariff_won_kwh": 170.0,
-    "tariff_note": "'단일단가' 모드에서만 쓰는 예시값(출처 미확인). 기본은 한전 산업용(을) 요금표 모드(아래 tariff).",
+    "tariff_note": "v4.9: '단일단가' 모드의 시작값 181.9원/kWh 는 한전 2025년 산업용 연간 평균 판매단가(이전 예시값 170원 대체). 기본은 한전 산업용(을) 요금표 모드(아래 tariff).",
+    "sourced_tariff": {
+      "tariff_won_kwh": 181.9,
+      "source": "한국전력 2025년 연간 산업용 평균 판매단가 181.9원/kWh(한국경제 2026-02-26 https://www.hankyung.com/article/2026022675027, 2차 보도). 산업용 전체(갑·을) 평균이며 요금제·부하율에 따라 달라지므로 단일단가 모드의 시작값으로만 쓴다. 조회 2026-12-14"
+    },
+    "district_heat_note": "v4.9: 폐열이 대체하는 지역난방 열의 CO2 배출계수. 한국지역난방공사 수도권 연계지사 2025년(4기 배출권 할당 시) CO2 계수 36,136 kgCO2/TJ × 0.0036 TJ/MWh = 0.1301 t/MWh_th. CH4·N2O 미포함(CO2만). 서울·수도권 입지 기준이며 세종 40,026·청주 39,607 kgCO2/TJ 등 지사별로 다르다. 이전 값 0.15는 예시값(출처 미확인).",
+    "sourced_heat": {
+      "district_heat_factor": 0.1301,
+      "source": "한국지역난방공사 '온실가스 통계' 지사별 열 CO2 배출계수, 수도권 연계지사 2025년 4기 배출권 할당 시 36,136 kgCO2/TJ (https://www.kdhc.co.kr/kdhc/main/contents.do?menuNo=200368 ; 공공데이터포털 '한국지역난방공사_온실가스 배출계수 정보' https://www.data.go.kr/data/15090320/fileData.do, 환경부고시 제2025-64호 기준). 환산: 36,136 kgCO2/TJ × 0.0036 TJ/MWh = 130.1 kgCO2/MWh = 0.1301 tCO2/MWh_th. 조회 2026-12-14"
+    },
     "sourced": {
       "grid_factor_fallback": 0.4173,
       "source": "2023년도 전력배출계수 확정 0.4173 tCO2eq/MWh, 2025-12-17 공표(factors.json KR 전력계수와 동일)"
     },
     "grid_factor_note": "기본은 factors.json의 KR 전력계수(2023년도 확정 0.4173 tCO2eq/MWh, 2025-12-17 공표)를 사용하고, 읽지 못하면 이 값을 쓴다. 출처·연도는 화면에 표시.",
-    "district_heat_factor": 0.15,
     "discount_rate": 0.06,
     "asset_life_years": 15,
     "finance_note": "예시값(출처 미확인): 설비 연환산 자본비용 계산용 할인율 6%, 내용연수 15년."
   },
   "inputs": {
     "it_mw": 20.0, "util": 0.7, "gfa_m2": 20000.0, "grid_spare_mw": 30.0, "ppa_share": 0.5,
-    "note": "화면·default_inputs 의 시작 입력값(IT 부하 MW, 평균 가동률, 연면적 ㎡, 인근 계통 여유 MW, PPA 재생 비중). 예시값(출처 미확인). util 은 uncertainty.util 의 기준값(0.7)과, ppa_share 는 power_options ppa.renewable_share 와 같아야 한다(tests)."
+    "note": "화면·default_inputs 의 시작 입력값(IT 부하 MW, 평균 가동률, 연면적 ㎡, 인근 계통 여유 MW, PPA 재생 비중). 예시값(출처 미확인). v4.9: util·ppa_share 는 이 곳 한 군데만 두고 uncertainty·power_options 의 중복 숫자는 삭제했다."
   },
   "climate": {
     "note": "v4.4: 기본은 GreenLCC 내장 EPW(TMYx 2011-2025, climate.onebuilding.org 계열) 시간별 건구·습구온도. 아래 월평균 표와 정규분포는 EPW를 찾지 못할 때의 대체(fallback)이며 월평균값은 예시값(출처 미확인).",
-    "sigma_c": 5.0,
+    "sourced": {
+      "sigma_c": 4.15,
+      "source": "EPW 대체 모드의 월 내 기온 표준편차(℃). GreenLCC 내장 EPW(TMYx 2011-2025, climate.onebuilding.org https://climate.onebuilding.org) 10개 관측소(수도권 5곳: 서울·인천·수원·이천·화성(매산리), 비수도권 5곳: 대전·대구·광주·부산(대청동)·제주)의 시간별 건구온도에서 월별(12개월) 모집단 표준편차를 구해 관측소·월 평균한 값 4.154 ℃(2026-12-14 산출). 관측소별 평균은 제주 2.8, 인천 3.7, 부산 3.2 ~ 이천 4.7 ℃."
+    },
     "default_station": "KOR_SO_Seoul.WS.471080_TMYx.2011-2025.epw",
     "wet_bulb_method": "습구온도는 EPW 건구온도·상대습도에 Stull(2011) 근사식 적용(Stull, R., 'Wet-Bulb Temperature from Relative Humidity and Air Temperature', J. Appl. Meteor. Climatol. 50(11), 2011; 상대습도 5~99%, -20~50℃ 범위, 오차 약 ±1℃).",
     "monthly_mean": {
@@ -53,7 +63,7 @@
     "rows": [
       {"type": "수냉식 원심 칠러 150~300RT 이상(전부하)", "kw_per_ton": 0.544, "cop": 6.46, "source": "FEMP 'Minimum Efficiency Requirements Tables' (ASHRAE 90.1-2019 Table 6.8.1-3 요약), https://www.energy.gov/cmei/femp/articles/minimum-efficiency-requirements-tables-heating-and-cooling-product-categories"},
       {"type": "수냉식 원심 칠러 150RT 미만(전부하, Path A)", "kw_per_ton": 0.610, "cop": 5.77, "source": "ANSI/ASHRAE/IES Addendum x to 90.1-2019, https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/90_1_2019_x_20220204.pdf (표 6.8.1-3; 출처 간 150~300RT 값이 0.544/0.610으로 달라 원표 확인 필요)"},
-      {"type": "공랭식 칠러(EER 10.1, 2차 출처)", "kw_per_ton": 1.19, "cop": 2.96, "source": "예시값(출처 미확인): 블로그 2차 출처의 ASHRAE 90.1 Path A EER 10.1을 환산, 2019 표 원문 미확인"}
+      {"type": "공랭식 칠러(EER 10.1, 2차 출처)", "kw_per_ton": 1.19, "cop": 2.96, "source": "ANSI/ASHRAE/IES Addendum x to 90.1-2019, 표 6.8.1-3 공랭식 칠러(<150RT·≥150RT 모두) Path A 전부하 EER ≥ 10.100 Btu/Wh (https://www.ashrae.org/file%20library/technical%20resources/standards%20and%20guidelines/standards%20addenda/90_1_2019_x_20220204.pdf, v4.9 원문 PDF 확인). 환산: kW/ton = 12 ÷ EER = 1.188 (반올림 1.19), COP = EER ÷ 3.412 = 2.96"}
     ]
   },
   "cooling_options": [
@@ -125,7 +135,7 @@
      "lead_years": {"수도권": 5.0, "비수도권": 3.0},
      "source": "단가는 위 산업용(을) 요금표 계산값(연 평균 단가)으로 대체되며 이 값은 단일단가 모드의 대체값. 접속 대기기간(수도권 5년/비수도권 3년)은 예시값(출처 미확인)"},
     {"id": "ppa", "name": "계통+PPA(재생)", "cost_won_kwh": 185.0, "premium_won_kwh": 15.0, "carbon_kind": "grid_ppa", "carbon_kg_kwh": null, "self_share": null,
-     "renewable_share": 0.5, "lead_years": {"수도권": 5.0, "비수도권": 3.0},
+     "lead_years": {"수도권": 5.0, "비수도권": 3.0},
      "source": "예시값(출처 미확인): 계통 평균단가 + 프리미엄 15원/kWh, 재생 share만큼 배출 0으로 가정"},
     {"id": "gas_turbine", "name": "현장 가스터빈", "cost_won_kwh": 200.0, "carbon_kind": "fixed", "carbon_kg_kwh": 0.50, "self_share": 1.0,
      "lead_years": {"수도권": 2.0, "비수도권": 2.0},
@@ -155,11 +165,15 @@
   },
   "uncertainty": {
     "note": "입력별 낮음/기준/높음. util·other_loss·tariff_scale·lead_scale은 예시 범위(출처 미확인), grid_factor는 위 문헌(낮음=2030 NDC 시나리오 0.294, 높음=종전 공표 0.4541).",
-    "util": [0.5, 0.7, 0.9],
-    "other_loss": [0.03, 0.08, 0.12],
-    "tariff_scale": [0.9, 1.0, 1.1],
-    "lead_scale": [0.6, 1.0, 1.4],
-    "grid_factor": [0.294, null, 0.4541]
+    "util": [0.5, null, 0.9],
+    "other_loss": [0.03, null, 0.12],
+    "tariff_scale": [0.9, null, 1.1],
+    "lead_scale": [0.6, null, 1.4],
+    "range_note": "v4.9: 각 배열의 가운데(기준) 값은 코드가 읽지 않고 사용자 입력(또는 배율 1.0)을 쓴다. 중복 숫자였던 util 0.7(=inputs.util), other_loss 0.08(=general.other_loss_per_it), tariff_scale·lead_scale 1.0 은 삭제(null)했다.",
+    "grid_factor": {
+      "range": [0.294, null, 0.4541],
+      "source": "낮음 0.294 = 2030 NDC 시나리오 B-2 발전부문 CO2 배출강도(Jeong 외, Energies 15(9), 3310, 2022, https://www.mdpi.com/1996-1073/15/9/3310, 위 grid_scenarios.ndc2030.base), 높음 0.4541 = 종전 공표 전력배출계수(2022년도 추정, 2025-12-17 갱신 전; 위 grid_scenarios.previous_official). 기준은 사용자 입력 배출계수(2023년도 확정 0.4173)."
+    }
   },
   "checklist": {
     "label": "참고용 자체 점검표, 공식 평가 아님; 세부 매뉴얼 2027년 초 예정, 2026-11-16 시행 운영규정 기준",
@@ -173,7 +187,10 @@
       "source": "Shin&Kim 뉴스레터(항목명·배점), 에너지신문 2026-11-15(10MW·부적합 요건·경과규정). 두 보도 사이에 항목 설명이 일부 다르다(에너지신문 본문은 '45점이 전력공급 여유·설비보강 난이도'로 서술돼 55/45 배분과 모순) → 항목별 배점은 Shin&Kim 표 기준, 공식 고시로 재확인 필요.",
       "mapping": "자체 점검표 항목 → 공식 항목 대응(근사): 계통 접속 여유 ≈ 전력공급 여유·확보 난이도, 재생/자가발전 비중 ≈ 전력공급 영향 최소화·전력자립도, 지역 ≈ 전력분산효과·비수도권 부지제공, 전력이용밀도 ≈ 전력이용밀도(공식은 -5 감점), 폐열활용 ≈ (공식 항목 없음, 경제·사회 효과에 간접 반영 가능)"
     },
-    "scope_mw": 10.0,
+    "sourced": {
+      "scope_mw": 10.0,
+      "source": "'전력계통영향평가 제도 운영에 관한 규정' 2026-11-16 시행(고시 제2026-284호): 사용전력 10MW 이상 사업이 평가 대상. 에너지신문 2026-11-15 https://www.energy-news.co.kr/news/articleView.html?idxno=229786 (고시 원문은 직접 확인하지 못함, 보도 인용). 조회 2026-12-12"
+    },
     "weights": {"density": 25.0, "grid_margin": 30.0, "region": 10.0, "renewable": 20.0, "heat": 15.0},
     "density_w_m2": [[800.0, 100.0], [1500.0, 60.0], [1.0e9, 30.0]],
     "grid_margin_ratio": [[1.5, 100.0], [1.0, 80.0], [0.5, 50.0], [0.0, 20.0]],

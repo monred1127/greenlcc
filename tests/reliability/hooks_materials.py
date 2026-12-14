@@ -154,12 +154,15 @@ ROH18 = "https://mdpi.com/2071-1050/10/6/1693 (Roh·Tae·Kim 2018, Sustainabilit
 KIM21 = "https://mdpi.com/2071-1050/13/5/2898 (Sustainability 13(5):2898, doi 10.3390/su13052898, 생산 단계만)"
 HONG10 = "https://koreascience.kr/article/JAKO201026039609506.pdf (Hong 외 2010, 한국건축시공학회 논문집 10(1):57-, Green Frame 공동주택 물량·CO2 비교, 지상부 골조 평균)"
 ROH_PART_WALL = {"boundary": "concrete+rebar production only (derived from paper Tables 3 and 6)", "paper_total": 418.0,
+                 "gap_reason": "물량은 같게 맞췄고(논문 Table 3) 격차는 전부 배출계수 차이: 논문 레미콘 409 kgCO2e/㎥·철근 0.438 kgCO2e/kg(논문 Table 6) 대 모형 EPD 246·0.601. 계수 기준(2018 논문 LCI 대 2019-21 EPD)이 달라 경계를 더 맞출 수 없음(v4.9 확인)",
                  "paper_share_note": "논문은 전 단계 합계 418 중 생산 단계 67.96~90.04%라고만 보고, 재료별 GWP 몫은 그림으로만 제시",
                  "compared_portion": "0.77×409.0 + 98.13×0.438 = 357.9 (직접 계산)"}
 ROH_PART_FLAT = {"boundary": "concrete+rebar production only (derived from paper Tables 3 and 6)", "paper_total": 357.0,
                  "paper_share_note": "논문은 전 단계 합계 357 중 생산 단계 최대 90.04%(GWP, 무량판 타워)라고만 보고",
                  "compared_portion": "0.58×409.0 + 158.4×0.438 = 306.6 (직접 계산)"}
-Q_META = {"boundary": "quantity intensity (지상부 골조; Hong은 철근+철골 합, 논문 본문 '기초 및 지하부를 제외한 지상부의 물량만' 계산, 판상형 연구 모델; Roh 2018 범위는 불명확)"}
+Q_META = {"boundary": "quantity intensity (지상부 골조; Hong은 철근+철골 합, 논문 본문 '기초 및 지하부를 제외한 지상부의 물량만' 계산, 판상형 연구 모델; Roh 2018 범위는 불명확)",
+          "unit_check": "단위 문제는 아님: tonf(1,000 kgf)≈t(질량)이라 0.061 tonf/㎡=61 kg/㎡, 모형 철근 0.09992 t/㎡=99.92 kg/㎡. 면적 기준: Roh는 연면적(gross floor area) 명시, Hong은 대상 단지 연면적 9,788~10,643㎡만 표로 싣고 ㎡당 분모(연면적/전용)를 명시하지 않음. Hong은 철근+철골 합이라 철근만인 모형과 비교하면 격차가 오히려 과소평가됨. 경계를 맞출 방법이 없어 실패 그대로 둠(v4.9)"}
+OPC_EPD = "https://news.nate.com/view/20260721n22993 (뉴시스 2026-07-21, 아세아시멘트 환경성적표지 보도: 1종 OPC 704, 업계 평균 754 kgCO2e/t)"
 EP = "https://research.europarl.europa.eu/contents/publications/EPRS/2026/07/EPRS_BRI(2026)789377.html (Directive 2003/87/EC Art.10a(1a))"
 
 
@@ -207,6 +210,10 @@ def benchmarks():
         _bench("한국 시멘트 산업 톤당 배출 720 kg (2022, 시멘트 산업 보도; 집계 주체 미명시, 블렌디드 포함 평균) vs OPC 815", 720.0, 0.30,
                "https://v.daum.net/v/20240711160310433 (시멘트 산업 탄소중립 보도 2024-07-11)", "base_a13_t",
                scale=1000.0, q_cement=1.0, concrete_km=0.0, steel_km=0.0),
+        # v4.9 추가(독립 자료, 같은 경계: 시멘트 1종 A1-A3 kgCO2e/t). 모형 OPC 0.815는 2011 세계 평균 인용값이고, 관측은 한국 업계 평균 EPD 754.
+        _bench("한국 시멘트 업계 평균 1종 OPC 환경성적표지 754 kgCO2e/t (아세아시멘트 보도 2026-07) vs 모형 OPC 815(2011 세계 평균 인용)", 754.0, 0.30,
+               OPC_EPD, "base_a13_t", scale=1000.0, q_cement=1.0, concrete_km=0.0, steel_km=0.0,
+               meta={"boundary": "material (cement 1종 OPC, 업계 평균 EPD, 2차 보도)"}),
         _bench("NRMCA 2014 업계 평균 EPD, 2,501~3,000 psi 레미콘 337 kgCO2e/㎥ vs 24MPa 일반 246", 337.0, 0.30,
                "https://www.buildinggreen.com/newsbrief/industry-average-impacts-concrete-revealed-epd", "base_a13_t",
                scale=1000.0, q_rmc24=1.0, concrete_km=0.0, steel_km=0.0),
