@@ -1,4 +1,4 @@
-﻿"""에너지비용 충격·연료전환 LCC (core/fuelswitch.py) 검증: COP 에너지 손계산, 교체 포함 NPV, 손익분기, 냉매 누설 탄소, 시나리오 배수.
+"""에너지비용 충격·연료전환 LCC (core/fuelswitch.py) 검증: COP 에너지 손계산, 교체 포함 NPV, 손익분기, 냉매 누설 탄소, 시나리오 배수.
 실행: .venv\\Scripts\\python.exe tests\\test_fuelswitch.py
 """
 import math

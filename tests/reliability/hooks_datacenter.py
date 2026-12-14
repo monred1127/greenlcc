@@ -101,11 +101,11 @@ def oracle_cases():
     # 6 물 = IT 에너지 × WUE 1.8
     cases.append({"inputs": p5, "output_key": "water_m3", "expected": 8.0 * 0.8 * 8760.0 * 2.9, "rtol": 0.01,
                   "how": "물(m3) = IT MWh(8×0.8×8760) × WUE 2.9 L/kWh (= m3/MWh)"})
-    # 7 연 총비용 = 전기료 + 설비투자 × CRF(6%, 15년)
-    r, n = 0.06, 15
+    # 7 연 총비용 = 전기료 + 설비투자 × CRF(6%, 20년)
+    r, n = 0.06, 20           # 할인율 6%(예시값), ASHRAE 서비스 수명 하한 20년
     crf = r * (1 + r) ** n / ((1 + r) ** n - 1)
     cases.append({"inputs": p4, "output_key": "total_ann_eok", "expected": mwh4 * 1000.0 * 150.0 / 1e8 + 8.0 * 24.9 * crf, "rtol": 0.01,
-                  "how": "총비용 = 전기료 + 8MW×24.9억/MW × r(1+r)^n/((1+r)^n-1), r=6%, n=15"})
+                  "how": "총비용 = 전기료 + 8MW×24.9억/MW × r(1+r)^n/((1+r)^n-1), r=6%, n=20"})
     # 8 설비투자
     cases.append({"inputs": p4, "output_key": "capex_eok", "expected": 8.0 * 24.9, "rtol": 0.01, "how": "설비투자 = IT 8MW × 24.9억원/MW"})
     # 9 폐열 세대수(직접 액체냉각): IT MWh × 회수율 0.60 × 이용률 ÷ 세대당 열량
@@ -194,6 +194,22 @@ def benchmarks():
     rows.append({"label": "감사원 국내 주요 데이터센터 평균 PUE 1.76 vs 모델 공랭(CRAH+칠러) PUE [국내 노후·소형 포함 평균]",
                  "model": m, "observed": 1.76, "tolerance": 0.30,
                  "source": "https://www.khan.co.kr/article/202608252057015 (경향신문 2026-08-25, 감사원 추정 평균 PUE 1.76; 정부 수요전망 2024년 PUE 2.26)"})
+    # ---- v4.10: 국내 개별 데이터센터 PUE 3건(같은 냉각 유형 '외기냉방 + 여름 냉동기'). 서로 다른 시설·발행처이며 기본값의 근거와 독립.
+    #   모델 = 공랭+외기냉방(air_econ), 기타손실 기본 0.08. 관측값은 바꾸지 않았고 모델 입력도 기상 관측소만 시설 위치에 맞췄다(통과를 위한 조정 아님).
+    # 13 KT 목동 IDC 2센터(서울 양천구): 외기도입방식, PUE 1.4(이투데이 2016-10-12, 개관 보도로 '제공'이라고만 써서 실측/설계 구분 불명).
+    m13 = _bm("air_econ", rack_kw=20.0)["pue"]
+    rows.append({"label": "KT 목동 IDC 2센터 PUE 1.4(외기도입방식, 2016 개관 보도; 실측/설계 불명) vs 모델 공랭+외기냉방(서울 기상)",
+                 "model": m13, "observed": 1.4, "tolerance": 0.30,
+                 "source": "https://www.etoday.co.kr/news/view/1396219 (이투데이 2016-10-12, KT 목동IDC 2센터: 외기도입방식, PUE 1.4)"})
+    # 14 LG CNS 부산 글로벌 클라우드 데이터센터: 빌트업 외기냉방(혹서기 제외 약 8개월), 연평균 PUE 1.39(이투데이 2014-12-15; Uptime Journal 2015-09-02 는 '추정 1.39'로 표기).
+    m14 = _bm("air_econ", rack_kw=20.0, station="KOR_PU_Busan-Daecheongdong.WS.471590_TMYx.2011-2025.epw")["pue"]
+    rows.append({"label": "LG CNS 부산 데이터센터 연평균 PUE 1.39(외기냉방 약 8개월, 2014 보도; Uptime Journal 은 추정치로 표기) vs 모델 공랭+외기냉방(부산 대청동 기상)",
+                 "model": m14, "observed": 1.39, "tolerance": 0.30,
+                 "source": "https://www.etoday.co.kr/news/view/1038329 (이투데이 2014-12-15) ; https://journal.uptimeinstitute.com/lg-cns-deploys-custom-cooling-approach-in-korean-data-centers/ (Uptime Institute Journal 2015-09-02: 연평균 추정 1.39)"})
+    # 15 삼성SDS 춘천 데이터센터: 외기냉방 + 한여름에만 공랭 냉동기, PUE 1.2(ZDNet Korea·iNews24 2019-09-22; 연평균 명시 없음). 춘천 EPW 가 없어 서울 기상 사용(춘천이 더 서늘하므로 모델 PUE 가 실제보다 높게 나오는 쪽, 즉 모델에 유리하지 않은 방향).
+    rows.append({"label": "삼성SDS 춘천 데이터센터 PUE 1.2(외기냉방, 한여름만 냉동기, 2019 개관 보도; 연평균 명시 없음) vs 모델 공랭+외기냉방(서울 기상, 춘천이 더 서늘함)",
+                 "model": m13, "observed": 1.2, "tolerance": 0.30,
+                 "source": "https://zdnet.co.kr/view/?no=20190922094616 (ZDNet Korea 2019-09-22) ; https://www.inews24.com/view/1209827 (iNews24 2019-09-22, 춘천 1.2·수원 1.5·상암 1.3)"})
     return rows
 
 

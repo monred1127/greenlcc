@@ -371,7 +371,7 @@ def test_r2_headline_hand_calc_kepco_and_units():
     assert abs(R["heat"]["mwh_th"] - it_mwh * opt["heat_share"] * 0.7) < 1e-6
     assert abs(R["heat"]["households"] - R["heat"]["mwh_th"] / d["waste_heat"]["household"]["mwh_th_per_household_year"]) < 1e-9
     assert abs(S["capex_eok"] - 20.0 * opt["capex_eok_per_mw"]) < 1e-9
-    crf15 = 0.06 * 1.06 ** 15 / (1.06 ** 15 - 1)
+    crf15 = 0.06 * 1.06 ** 20 / (1.06 ** 20 - 1)      # 6%(예시값), 20년
     assert abs(S["capex_ann_eok"] - S["capex_eok"] * crf15) < 1e-9
 
 def _raises(fn, exc=ValueError):

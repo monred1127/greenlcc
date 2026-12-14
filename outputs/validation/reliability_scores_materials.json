@@ -4,7 +4,7 @@
   "items": {
    "A 단위 테스트": [
     15.0,
-    "exit 0: OK 58 tests"
+    "exit 0: OK 59 tests"
    ],
    "B 무작위 강건성": [
     15.0,
@@ -23,12 +23,12 @@
     "9/9 일치(5건 이상 필요)"
    ],
    "F 외부 대조": [
-    10.434782608695652,
-    "12/23 허용오차 이내(출처 있는 5건 이상 필요); ['[레미콘+철근 몫] 벽식 판상형: 0.77㎥×409 + 98.13kg×0.438 = 357.9 kgCO2e/㎡: 오차 31% > 30%', '물량: 벽식 철근+철골 0.061 tonf/㎡ (Hong 외 2010) vs 빠른채우기 벽식 철근: 오차 64% > 30%', '물량: 무량판 철근+철골 0.068 tonf/㎡ (Hong 외 2010) vs 빠른채우기 무량판 철근: 오차 119% > 30%']"
+    11.666666666666666,
+    "14/24 허용오차 이내(출처 있는 5건 이상 필요); ['[레미콘+철근 몫] 벽식 판상형: 0.77㎥×409 + 98.13kg×0.438 = 357.9 kgCO2e/㎡: 오차 31% > 30%', '물량: 벽식 철근+철골 0.061 tonf/㎡ (Hong 외 2010) vs 빠른채우기 벽식 철근: 오차 64% > 30%', '물량: 무량판 철근+철골 0.068 tonf/㎡ (Hong 외 2010) vs 빠른채우기 무량판 철근: 오차 119% > 30%']"
    ],
    "G 기본값 출처": [
-    4.821428571428571,
-    "45/140 출처 표기; 예: ['.items[0].alternatives[0].g_unc_cost.cost_pct', '.items[0].alternatives[1].g_ef.kg_per_unit', '.items[0].alternatives[1].g_cost.unit_cost', '.items[0].alternatives[1].g_unc.ef_pct']"
+    4.6875,
+    "45/144 출처 표기; 예: ['.items[0].alternatives[1].g_ef.kg_per_unit', '.items[0].alternatives[1].g_cost.unit_cost', '.items[0].alternatives[1].g_unc.ef_pct', '.items[0].alternatives[1].g_unc.cost_pct']"
    ],
    "H 화면": [
     10.0,
@@ -39,7 +39,7 @@
     "산식, 출처, 한계, 검증, 불확실성"
    ]
   },
-  "total": 80.3,
-  "seconds": 21.7
+  "total": 81.4,
+  "seconds": 22.7
  }
 ]

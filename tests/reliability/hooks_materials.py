@@ -201,7 +201,15 @@ def benchmarks():
         _bench("현대제철 철근 EPD 0.451 kgCO2e/kg vs v4.7 기준 철근(0.601)", 451.0, 0.30,
                "https://www.hyundaimotorgroup.com/ko/news/CONT0000000000165912 (현대제철 보도, 2024-10 기준)",
                "base_a13_t", scale=1000.0, q_rebar=1.0, concrete_km=0.0, steel_km=0.0),
-        _bench("한국 EPD 인증 형강 평균 1.76 kgCO2e/kg (현대제철 보도) vs 모형 형강 기준 BF-BOF 2.32", 1760.0, 0.30,
+        # v4.10: 독립 논문(Wang·Tae 2025, EPD 인증 한국 자재 기준 56개 공동주택 평균 A1-A3). 논문 값은 전 자재(레미콘·철근 외 포함) 합이라
+        # 모형(레미콘+철근)은 하한에 가깝다. 물량은 논문 Table 7(레미콘 2184.72 kg/㎡, 철근 63.64 kg/㎡), 밀도 2.35 t/㎥는 모형 가정.
+        # 같은 논문의 LCI DB 기준 477 kgCO2e/㎡는 배출계수 체계가 모형(EPD)과 달라 비교하지 않았다(note 참조).
+        _bench("한국 공동주택 56개 평균 기준건물 EPD 자재 A1-A3 296 kgCO2e/㎡ (Wang·Tae 2025) vs 모형(레미콘 2184.72 kg/㎡, 철근 63.64 kg/㎡)", 296.0, 0.30,
+               "https://mdpi.com/2076-3417/15/12/6533 (Wang·Tae 2025, Appl. Sci. 15(12):6533, doi 10.3390/app15126533, Section 6.1)",
+               "base_a13_t", scale=1000.0, q_rmc24=2184.72 / 2350.0, q_rebar=0.06364, concrete_km=0.0, steel_km=0.0,
+               meta={"boundary": "concrete+rebar subset of all-material A1-A3 (EPD average products)",
+                     "note": "같은 논문의 LCI DB 기준 기준건물 477 kgCO2e/㎡는 EPD 계수가 아니라 비교에서 제외(같은 출처 분할 방지); 논문 값에는 다른 자재가 포함돼 모형은 과소 방향"}),
+        _bench("한국 EPD 인증 형강 평균 1.76 kgCO2e/kg (현대제철 보도) vs 모형 형강 기준(v4.10: 한국 EPD 평균 1.76)", 1760.0, 0.30,
                "https://www.hyundaimotorgroup.com/ko/news/CONT0000000000165912 (현대제철 보도, 검색 요약으로만 확인)",
                "base_a13_t", scale=1000.0, q_section=1.0, concrete_km=0.0, steel_km=0.0),
         _bench("현대제철 H형강 EPD 0.555 kgCO2e/kg vs 모형 형강 전기로 국제평균 0.70", 555.0, 0.30,

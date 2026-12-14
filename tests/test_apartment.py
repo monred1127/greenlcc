@@ -110,7 +110,7 @@ def test_forced_rebuild_year_and_cost():
     assert c[17] > now[1]                                   # 지연된 만큼 물가 반영
     assert S["keep"]["embodied_t"] > 0
     p["structure"] = "라멘"
-    assert apt.remaining_life(p) == 26
+    assert apt.remaining_life(p) == apt.defaults()["design_life"]["라멘"] - 34 == 16      # v4.10: 구조별 설계수명 차등 근거가 없어 EN 1990 50년으로 통일
     p["remaining_life"] = 5
     assert apt.compare(p)["keep"]["forced_year"] == 2031
 

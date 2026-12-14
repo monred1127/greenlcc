@@ -27,8 +27,8 @@
     "5/6 허용오차 이내(출처 있는 5건 이상 필요); ['지역난방 공동주택 난방사용량 서울 강남구 78개 단지, kWh/㎡(난방기): 오차 36% > 30%']"
    ],
    "G 기본값 출처": [
-    6.497695852534562,
-    "94/217 출처 표기; 예: ['.defaults.area_m2', '.defaults.custom_scenario_pct.gas', '.defaults.custom_scenario_pct.elec', '.defaults.custom_scenario_pct.district']"
+    3.525345622119816,
+    "51/217 출처 표기; 예: ['.defaults.area_m2', '.defaults.custom_scenario_pct.cooling_load', '.building_types.apartment.heat', '.building_types.apartment.cool']"
    ],
    "H 화면": [
     10.0,
@@ -39,7 +39,7 @@
     "산식, 출처, 한계, 검증, 불확실성"
    ]
   },
-  "total": 88.2,
+  "total": 85.2,
   "seconds": 23.3
  }
 ]

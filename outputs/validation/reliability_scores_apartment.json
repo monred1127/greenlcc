@@ -27,8 +27,8 @@
     "5/5 허용오차 이내(출처 있는 5건 이상 필요)"
    ],
    "G 기본값 출처": [
-    11.103896103896103,
-    "114/154 출처 표기; 예: ['.design_life.벽식', '.design_life.라멘', '.design_life.무량판', '.remodel_life_ext_years']"
+    11.2012987012987,
+    "115/154 출처 표기; 예: ['.remodel_life_ext_years', '.carbon.embodied_new_kg_m2', '.carbon.demolition_kg_m2', '.carbon.remodel_ratio']"
    ],
    "H 화면": [
     10.0,
@@ -39,7 +39,7 @@
     "산식, 출처, 한계, 검증, 불확실성"
    ]
   },
-  "total": 96.1,
-  "seconds": 15.3
+  "total": 96.2,
+  "seconds": 13.3
  }
 ]

@@ -30,6 +30,7 @@ def _D():
     for it in d["repair_items"]:
         it["unit_cost"] = cost[it["id"]]
     d["repair_cost_multiplier"] = d["repair_cost_calibration"]["repair_cost_multiplier"]      # 출처 묶음(repair_cost_calibration.source)에서 꺼내 최상위 키로 쓴다
+    d["carbon"].update({k: v for k, v in d["carbon_sourced"].items() if k != "note"})      # 출처가 확인된 탄소 값(carbon_sourced)과 예시값(carbon)을 나눠 두고 합쳐 쓴다
     d["limits"].update({k: v for k, v in d["limits_assumed"].items() if k != "note"})     # 법령 값(limits)과 예시값(limits_assumed)을 출처별로 나눠 두고 합쳐 쓴다
     return d
 

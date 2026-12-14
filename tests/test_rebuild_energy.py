@@ -137,7 +137,7 @@ def test_gu_factor_shrinkage():
         n = m0.gu_n[key]
         for k, v in f0.items():
             if np.isfinite(n) and 0.4 < v < 2.5 and abs(v - 1) > 1e-9:
-                w = n / (n + 15.0)
+                w = n / (n + float(base["model"]["shrink_k"]))
                 assert abs(m15.gu_f[key][k] - (1 + (v - 1) * w)) < 1e-9
 
 
@@ -584,12 +584,12 @@ def test_v47_sourced_defaults():
     di, df = d["defaults_input"], re_.load_df()
     row = df[(df.row_type == "complex_month_total_only") & (df.complex_id == "A13971501")].iloc[0]
     assert row.gu == di["gu"] and int(row.approval_year) == di["year"] and row.heating_type == di["heat"]
-    assert (di["households"], di["unit_area"], di["post_heat"]) == (1000, 59.0, "district")
+    assert (di["households"], di["unit_area"], di["post_heat"]) == (600, 87.57, "district")
     assert re_.default_post_heat(di["gu"]) == di["post_heat"]
     # 근거 없는 값이 든 구역(원본 JSON)의 노트는 '예시값'을 밝히고, 출처 있는 구역은 source 를 가진다
     import json
     raw = json.load(open(os.path.join(re_.db.DATA_DIR, "rebuild_energy_defaults.json"), encoding="utf-8"))
-    for sec in ("economics__years", "engineering__hot_water", "defaults_input__scale", "defaults_input__post"):
+    for sec in ("economics__years", "engineering__hot_water", "defaults_input__post"):
         notes = " ".join(str(v) for k, v in raw[sec].items() if k.endswith("note"))
         assert "예시값" in notes, sec
     for sec in ("model__shrink", "model__clip", "model__minbase", "model__district", "model__trim", "validation", "individual_base",
@@ -599,8 +599,11 @@ def test_v47_sourced_defaults():
     assert "model" not in raw  # v4.8: 한계·절사·기준값은 출처가 다른 model__* 구역으로 나눔
     assert re_.defaults()["model"]["district_min_complexes"] == 3 and re_.defaults()["model"]["min_base_won_m2"] == 30
     assert "__" not in "".join(re_.defaults())  # 합쳐서 읽는다
-    assert re_.defaults()["model"]["shrink_k"] == 15 and re_.defaults()["economics"]["years"] == 30
+    assert re_.defaults()["model"]["shrink_k"] == 20 and re_.defaults()["economics"]["years"] == 30
     assert re_.defaults()["engineering"]["hot_water_reduction"]["pre1990"] == 0.15
+    sc = raw["defaults_input__scale"]  # v4.10: 상계미도 실제 규모(600세대, 87.57㎡); 교차 산식 52,542/600
+    assert sc["households"] == 600 and sc["unit_area"] == 87.57 and "52,542" in sc["source"] and "k-apt.go.kr" in sc["source"]
+    assert abs(52542.0 / sc["households"] - sc["unit_area"]) < 0.005
 
 
 def test_reliability_hooks_match_page_core():

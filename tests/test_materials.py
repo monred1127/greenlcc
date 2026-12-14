@@ -1230,7 +1230,7 @@ def test_v47_json_groups_flatten_to_same_shape():
     assert "kg_per_unit" not in a0 and a0["g_ef"]["kg_per_unit"] == 246 and "doi" in a0["g_ef"]["source"]
     d = mt.defaults()
     b = d["items"][0]["alternatives"][0]
-    assert b["kg_per_unit"] == 246 and b["unit_cost"] == 91400 and b["ef_pct"] == 0.57 and b["cost_pct"] == 0.05 and not any(k.startswith("g_") for k in b)
+    assert b["kg_per_unit"] == 246 and b["unit_cost"] == 91400 and b["ef_pct"] == 0.57 and b["cost_pct"] == 0.09 and not any(k.startswith("g_") for k in b)
     assert d["transport"]["concrete_kg_per_m3_km"] == 0.85 and d["carbon_price"]["kets_krw_per_t"] == 26450
     assert d["cbam"]["free_share_by_year"]["2030"] == 0.515 and d["boq"]["steel_density_t_per_m3"] == 7.85
     assert not any(k.startswith("g_") for sec in d.values() if isinstance(sec, dict) for k in sec)
@@ -1241,6 +1241,18 @@ def test_v47_cbam_free_share_is_one_minus_cbam_factor():
     factor = {2026: 2.5, 2027: 5, 2028: 10, 2029: 22.5, 2030: 48.5, 2031: 61, 2032: 73.5, 2033: 86, 2034: 100}
     for y, f in factor.items():
         assert abs(mt.free_share_for_year(y) - (1 - f / 100.0)) < 1e-12, y
+
+def test_v410_section_base_is_korean_epd_average():
+    # 결함 수정: 형강 기준안이 국제 BF-BOF 2,320 이어서 한국 EPD 평균 1.76 kgCO2e/kg(현대제철 보도, 2024)과 32% 어긋났다.
+    p = mt.default_inputs()
+    sec = next(it for it in p["items"] if it["id"] == "section")
+    assert sec["alternatives"][0]["id"] == "kr_epd" and sec["alternatives"][0]["kg_per_unit"] == 1760
+    assert {"bfbof", "eaf", "dri"} <= {a["id"] for a in sec["alternatives"]}
+    p["boq"]["section"] = 100.0
+    s = mt.scenario(p, {"section": "kr_epd"})
+    assert abs(s["a13_t"] - 100 * 1760 / 1000) < 1e-9
+    assert mt.defaults()["transport"]["concrete_kg_per_m3_km"] == 0.85       # 분리된 g_emission_concrete 도 같은 모양으로 펼쳐짐
+
 
 if __name__ == "__main__":
     n = 0
