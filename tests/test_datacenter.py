@@ -203,7 +203,11 @@ def test_tariff_hourly_rates_hand_check():
     o = d["tariff"]["options"]
     assert o["hvA_opt1"]["basic_per_kw_month"] < o["hvA_opt2"]["basic_per_kw_month"] < o["hvA_opt3"]["basic_per_kw_month"]
     assert dc.rate_hourly("hvA_opt1", d).mean() > dc.rate_hourly("hvA_opt3", d).mean()
-    assert o["hvB_opt2"]["estimated"] is True and o["hvA_opt2"]["estimated"] is False
+    assert not any(v.get("estimated") for v in o.values())      # v4.11: 한전 2026-04-16 종합표 원표로 고압B 확정
+    # 한전 원표 대조값(고압B 선택Ⅰ·Ⅱ·Ⅲ 여름 최대부하, 선택Ⅱ 겨울 경부하, 기본요금)
+    assert (o["hvB_opt1"]["energy"]["summer"]["peak"], o["hvB_opt2"]["energy"]["summer"]["peak"], o["hvB_opt3"]["energy"]["summer"]["peak"]) == (242.9, 239.1, 237.5)
+    assert o["hvB_opt2"]["energy"]["winter"]["off"] == 134.6
+    assert (o["hvB_opt1"]["basic_per_kw_month"], o["hvB_opt2"]["basic_per_kw_month"], o["hvB_opt3"]["basic_per_kw_month"]) == (6630.0, 7380.0, 8190.0)
 
 
 def test_tariff_cost_basic_plus_energy():
@@ -352,7 +356,7 @@ def _slow_rate(tid, d):
 
 def test_r2_headline_hand_calc_kepco_and_units():
     d = dc.defaults()
-    for tid in ("hvA_opt1", "hvA_opt2", "hvA_opt3", "hvB_opt2"):
+    for tid in ("hvA_opt1", "hvA_opt2", "hvA_opt3", "hvB_opt1", "hvB_opt2", "hvB_opt3"):
         assert np.max(np.abs(_slow_rate(tid, d) - dc.rate_hourly(tid, d))) < 1e-9, tid
     # 헤드라인 1: IT 10MW 가동률 100%, 냉각·기타 0 -> PUE=1 일정. 연 전기료(억원) = [Σ rate_t × 10,000kW + 10,000kW × 기본요금 × 12] × 1.027 / 1e8
     p = base(it_mw=10.0, util=1.0, other_loss=0.0, tariff_id="hvA_opt2", include_vat=False)
@@ -459,7 +463,7 @@ def test_r4_ui_combinations():
         return at
     at0 = go([])
     n = {k: len(at0.selectbox(key=k).options) for k in ("dc.st", "dc.ti", "dc.pw", "dc.sel", "dc.rg")}
-    assert n == {"dc.st": 11, "dc.ti": 4, "dc.pw": 4, "dc.sel": 6, "dc.rg": 2}
+    assert n == {"dc.st": 11, "dc.ti": 6,"dc.pw": 4, "dc.sel": 6, "dc.rg": 2}
     gm1 = at0.radio(key="dc.gm").options[1]
     for k, cnt in n.items():
         for i in range(cnt):
